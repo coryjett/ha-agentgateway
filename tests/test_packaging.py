@@ -149,10 +149,19 @@ def test_translations_cover_every_strings_key():  # verifier: guard-test
     assert not extra, "strings.json lacks %s" % sorted(extra)
 
 
-def test_brand_icon_is_a_png():  # verifier: guard-test
-    data = (COMPONENT / "brand" / "icon.png").read_bytes()
-    assert data.startswith(b"\x89PNG\r\n\x1a\n"), (
-        "brand/icon.png must be a real PNG")
+def test_brand_icons_are_pngs():  # verifier: guard-test
+    """HA 2026.x serves brand/icon.png and brand/icon@2x.png from the
+    integration folder; both must exist and be real PNGs."""
+    for name in ("icon.png", "icon@2x.png"):
+        data = (COMPONENT / "brand" / name).read_bytes()
+        assert data.startswith(b"\x89PNG\r\n\x1a\n"), (
+            "brand/%s must be a real PNG" % name)
+
+
+def test_license_is_apache_2():  # verifier: guard-test
+    text = (ROOT / "LICENSE").read_text(encoding="utf-8")
+    assert "Apache License" in text and "Version 2.0" in text, (
+        "the repo is Apache-2.0 licensed; keep the license file real")
 
 
 # --- README and docs shape ----------------------------------------------------
