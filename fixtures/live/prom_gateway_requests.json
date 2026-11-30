@@ -1,0 +1,48 @@
+{
+ "captured_at": "2026-11-30T18:25:20Z",
+ "capture": "prom_query",
+ "request": {
+  "method": "GET",
+  "url": "http://kube-prometheus-stack-prometheus.telemetry.svc:9090/api/v1/query",
+  "params": {
+   "query": "sum by (gateway) (increase({__name__=~\"agentgateway_requests|agentgateway_requests_total\"}[24h]))"
+  }
+ },
+ "note": "Captured with the Prometheus capture tool for #928 (brief item 8): promql_gateway_requests exactly as the code sends it. internal ~1.73M, external ~101k, cluster-internal ~69k — the brief's 1.66M / 99k / 69k.",
+ "status": 200,
+ "response": {
+  "status": "success",
+  "data": {
+   "resultType": "vector",
+   "result": [
+    {
+     "metric": {
+      "gateway": "ingress/external-gateway"
+     },
+     "value": [
+      1796063120.478,
+      "101331.48014066645"
+     ]
+    },
+    {
+     "metric": {
+      "gateway": "default/cluster-internal"
+     },
+     "value": [
+      1796063120.478,
+      "68940.11857863386"
+     ]
+    },
+    {
+     "metric": {
+      "gateway": "ingress/internal-gateway"
+     },
+     "value": [
+      1796063120.478,
+      "1728436.9501557513"
+     ]
+    }
+   ]
+  }
+ }
+}

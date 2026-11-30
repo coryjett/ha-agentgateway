@@ -1,0 +1,53 @@
+{
+  "_note": "HAND-MADE fixture in the standard Prometheus /api/v1/query response shape (#928 brief): the answer to promql_mcp_tools — sum by (resource, server) (increase(agentgateway_mcp_requests_total{method=\"tools/call\"}[24h])). The brief's live values 2026-11-30 start web_search 365, fetch_url 211, grep_repo 141; the rest are representative. Ten tools, more than the default top_n of 8: capture_metrics and read_issue fall outside the cap. mr_reply appears under TWO servers — the per-tool value sums across servers and the servers ride as an attribute.",
+  "status": "success",
+  "data": {
+    "resultType": "vector",
+    "result": [
+      {
+        "metric": {"resource": "web_search", "server": "researcher-mcp"},
+        "value": [1764489600, "365"]
+      },
+      {
+        "metric": {"resource": "fetch_url", "server": "researcher-mcp"},
+        "value": [1764489600, "211"]
+      },
+      {
+        "metric": {"resource": "grep_repo", "server": "labtools-mcp"},
+        "value": [1764489600, "141"]
+      },
+      {
+        "metric": {"resource": "mr_read", "server": "labtools-mcp"},
+        "value": [1764489600, "120"]
+      },
+      {
+        "metric": {"resource": "mr_comments", "server": "labtools-mcp"},
+        "value": [1764489600, "98"]
+      },
+      {
+        "metric": {"resource": "promql", "server": "labtools-mcp"},
+        "value": [1764489600, "77"]
+      },
+      {
+        "metric": {"resource": "mr_list", "server": "labtools-mcp"},
+        "value": [1764489600, "61"]
+      },
+      {
+        "metric": {"resource": "mr_reply", "server": "labtools-mcp"},
+        "value": [1764489600, "40"]
+      },
+      {
+        "metric": {"resource": "mr_reply", "server": "labtools-write"},
+        "value": [1764489600, "15"]
+      },
+      {
+        "metric": {"resource": "capture_metrics", "server": "labtools-mcp"},
+        "value": [1764489600, "12"]
+      },
+      {
+        "metric": {"resource": "read_issue", "server": "labtools-mcp"},
+        "value": [1764489600, "4"]
+      }
+    ]
+  }
+}

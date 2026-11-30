@@ -1,0 +1,451 @@
+{
+ "captured_at": "2026-11-30T18:25:05Z",
+ "capture": "prom_query",
+ "request": {
+  "method": "GET",
+  "url": "http://kube-prometheus-stack-prometheus.telemetry.svc:9090/api/v1/query",
+  "params": {
+   "query": "sum by (resource, server) (increase(agentgateway_mcp_requests_total{method=\"tools/call\"}[24h]))"
+  }
+ },
+ "note": "Captured with the Prometheus capture tool for #928: promql_mcp_tools exactly as the code sends it (the brief's verified _total spelling). 43 tool series across the labtools and netops servers — more than top_n, so the cap is exercised on live data; the top is web_search at ~369, matching the brief's 365.",
+ "status": 200,
+ "response": {
+  "status": "success",
+  "data": {
+   "resultType": "vector",
+   "result": [
+    {
+     "metric": {
+      "resource": "ask_researcher",
+      "server": "labtools"
+     },
+     "value": [
+      1796063105.246,
+      "9.008884595354177"
+     ]
+    },
+    {
+     "metric": {
+      "resource": "ask_researcher_reviewer",
+      "server": "labtools"
+     },
+     "value": [
+      1796063105.246,
+      "15.01480765892363"
+     ]
+    },
+    {
+     "metric": {
+      "resource": "capture_gitlab",
+      "server": "labtools"
+     },
+     "value": [
+      1796063105.246,
+      "23.02270507701623"
+     ]
+    },
+    {
+     "metric": {
+      "resource": "capture_prom",
+      "server": "labtools"
+     },
+     "value": [
+      1796063105.246,
+      "6.005923063569451"
+     ]
+    },
+    {
+     "metric": {
+      "resource": "capture_strata",
+      "server": "labtools"
+     },
+     "value": [
+      1796063105.246,
+      "0"
+     ]
+    },
+    {
+     "metric": {
+      "resource": "capture_tempo",
+      "server": "labtools"
+     },
+     "value": [
+      1796063105.246,
+      "0"
+     ]
+    },
+    {
+     "metric": {
+      "resource": "dsm_replication",
+      "server": "netops"
+     },
+     "value": [
+      1796063105.246,
+      "1.0009871772615753"
+     ]
+    },
+    {
+     "metric": {
+      "resource": "dsm_storage",
+      "server": "netops"
+     },
+     "value": [
+      1796063105.246,
+      "1.0009871772615753"
+     ]
+    },
+    {
+     "metric": {
+      "resource": "fetch_file",
+      "server": "labtools"
+     },
+     "value": [
+      1796063105.246,
+      "24.023692254277805"
+     ]
+    },
+    {
+     "metric": {
+      "resource": "fetch_url",
+      "server": "labtools"
+     },
+     "value": [
+      1796063105.246,
+      "218.2152046430234"
+     ]
+    },
+    {
+     "metric": {
+      "resource": "grep_repo",
+      "server": "labtools"
+     },
+     "value": [
+      1796063105.246,
+      "110.10858949877328"
+     ]
+    },
+    {
+     "metric": {
+      "resource": "idrac_power",
+      "server": "netops"
+     },
+     "value": [
+      1796063105.246,
+      "0"
+     ]
+    },
+    {
+     "metric": {
+      "resource": "idrac_sel",
+      "server": "netops"
+     },
+     "value": [
+      1796063105.246,
+      "1.0009871772615753"
+     ]
+    },
+    {
+     "metric": {
+      "resource": "idrac_thermal",
+      "server": "netops"
+     },
+     "value": [
+      1796063105.246,
+      "0"
+     ]
+    },
+    {
+     "metric": {
+      "resource": "issue_list",
+      "server": "labtools"
+     },
+     "value": [
+      1796063105.246,
+      "3.0029615317847256"
+     ]
+    },
+    {
+     "metric": {
+      "resource": "issue_read",
+      "server": "labtools"
+     },
+     "value": [
+      1796063105.246,
+      "6.005923063569451"
+     ]
+    },
+    {
+     "metric": {
+      "resource": "kubectl_get",
+      "server": "labtools"
+     },
+     "value": [
+      1796063105.246,
+      "93.0918074853265"
+     ]
+    },
+    {
+     "metric": {
+      "resource": "kubectl_read",
+      "server": "labtools"
+     },
+     "value": [
+      1796063105.246,
+      "119.11747409412746"
+     ]
+    },
+    {
+     "metric": {
+      "resource": "list_files",
+      "server": "labtools"
+     },
+     "value": [
+      1796063105.246,
+      "17.01678201344678"
+     ]
+    },
+    {
+     "metric": {
+      "resource": "mr_comments",
+      "server": "labtools"
+     },
+     "value": [
+      1796063105.246,
+      "20.019743545231506"
+     ]
+    },
+    {
+     "metric": {
+      "resource": "mr_list",
+      "server": "labtools"
+     },
+     "value": [
+      1796063105.246,
+      "13.012833304400479"
+     ]
+    },
+    {
+     "metric": {
+      "resource": "mr_read",
+      "server": "labtools"
+     },
+     "value": [
+      1796063105.246,
+      "2.0019743545231505"
+     ]
+    },
+    {
+     "metric": {
+      "resource": "mr_reply",
+      "server": "labtools"
+     },
+     "value": [
+      1796063105.246,
+      "2.0019743545231505"
+     ]
+    },
+    {
+     "metric": {
+      "resource": "netbox_drift",
+      "server": "netops"
+     },
+     "value": [
+      1796063105.246,
+      "2.0019743545231505"
+     ]
+    },
+    {
+     "metric": {
+      "resource": "netbox_search",
+      "server": "netops"
+     },
+     "value": [
+      1796063105.246,
+      "9.008884595354177"
+     ]
+    },
+    {
+     "metric": {
+      "resource": "opnsense_dhcp_leases",
+      "server": "netops"
+     },
+     "value": [
+      1796063105.246,
+      "2.0019743545231505"
+     ]
+    },
+    {
+     "metric": {
+      "resource": "opnsense_firewall_rules",
+      "server": "netops"
+     },
+     "value": [
+      1796063105.246,
+      "3.0029615317847256"
+     ]
+    },
+    {
+     "metric": {
+      "resource": "opnsense_gateways",
+      "server": "netops"
+     },
+     "value": [
+      1796063105.246,
+      "1.0009871772615753"
+     ]
+    },
+    {
+     "metric": {
+      "resource": "pod_logs",
+      "server": "labtools"
+     },
+     "value": [
+      1796063105.246,
+      "47.04639733129404"
+     ]
+    },
+    {
+     "metric": {
+      "resource": "promql",
+      "server": "labtools"
+     },
+     "value": [
+      1796063105.246,
+      "59.05824345843294"
+     ]
+    },
+    {
+     "metric": {
+      "resource": "promql_range",
+      "server": "labtools"
+     },
+     "value": [
+      1796063105.246,
+      "3.0029615317847256"
+     ]
+    },
+    {
+     "metric": {
+      "resource": "pve_ha",
+      "server": "netops"
+     },
+     "value": [
+      1796063105.246,
+      "1.0009871772615753"
+     ]
+    },
+    {
+     "metric": {
+      "resource": "pve_resources",
+      "server": "netops"
+     },
+     "value": [
+      1796063105.246,
+      "2.0019743545231505"
+     ]
+    },
+    {
+     "metric": {
+      "resource": "read_file",
+      "server": "labtools"
+     },
+     "value": [
+      1796063105.246,
+      "29.02862814058568"
+     ]
+    },
+    {
+     "metric": {
+      "resource": "repo_diff",
+      "server": "labtools"
+     },
+     "value": [
+      1796063105.246,
+      "1.0009871772615753"
+     ]
+    },
+    {
+     "metric": {
+      "resource": "review_issue",
+      "server": "labtools"
+     },
+     "value": [
+      1796063105.246,
+      "21.02073072249308"
+     ]
+    },
+    {
+     "metric": {
+      "resource": "review_kubectl",
+      "server": "labtools"
+     },
+     "value": [
+      1796063105.246,
+      "7.006910240831027"
+     ]
+    },
+    {
+     "metric": {
+      "resource": "review_logql",
+      "server": "labtools"
+     },
+     "value": [
+      1796063105.246,
+      "0"
+     ]
+    },
+    {
+     "metric": {
+      "resource": "review_mr",
+      "server": "labtools"
+     },
+     "value": [
+      1796063105.246,
+      "2.0019743545231505"
+     ]
+    },
+    {
+     "metric": {
+      "resource": "review_promql",
+      "server": "labtools"
+     },
+     "value": [
+      1796063105.246,
+      "20.019743545231506"
+     ]
+    },
+    {
+     "metric": {
+      "resource": "search_lab",
+      "server": "labtools"
+     },
+     "value": [
+      1796063105.246,
+      "28.027640963324107"
+     ]
+    },
+    {
+     "metric": {
+      "resource": "unknown",
+      "server": "unknown"
+     },
+     "value": [
+      1796063105.246,
+      "14.013820481662053"
+     ]
+    },
+    {
+     "metric": {
+      "resource": "web_search",
+      "server": "labtools"
+     },
+     "value": [
+      1796063105.246,
+      "369.3642684095213"
+     ]
+    }
+   ]
+  }
+ }
+}

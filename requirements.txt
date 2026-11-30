@@ -1,0 +1,5 @@
+# agw_client.py talks HTTP with a requests.Session (the same session
+# object the tests stub). requests is what HA core itself ships, so the
+# installed integration needs no extra requirement — this file is for
+# the CI matrix pod, which is a bare python:3.12-slim.
+requests>=2.31

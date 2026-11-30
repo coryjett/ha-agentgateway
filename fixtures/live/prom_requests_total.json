@@ -1,0 +1,28 @@
+{
+ "captured_at": "2026-11-30T04:40:41Z",
+ "capture": "prom_query",
+ "request": {
+  "method": "GET",
+  "url": "http://kube-prometheus-stack-prometheus.telemetry.svc:9090/api/v1/query",
+  "params": {
+   "query": "sum(increase(agentgateway_requests_total[24h]))"
+  }
+ },
+ "note": "Captured with the Prometheus capture tool for the #901 review (finding 3). The live counter in this lab's Prometheus is agentgateway_requests_total: a scrape that parses the exposition as OpenMetrics normalizes counters to the _total suffix, even though the pods' :15020 text serves the bare agentgateway_requests (#901's measurement, fixtures/metrics_15020.txt). Hence PROMQL_REQUESTS matches both spellings.",
+ "status": 200,
+ "response": {
+  "status": "success",
+  "data": {
+   "resultType": "vector",
+   "result": [
+    {
+     "metric": {},
+     "value": [
+      1796013640.901,
+      "1687976.6057364526"
+     ]
+    }
+   ]
+  }
+ }
+}

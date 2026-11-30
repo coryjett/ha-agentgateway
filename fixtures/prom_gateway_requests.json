@@ -1,0 +1,21 @@
+{
+  "_note": "HAND-MADE fixture in the standard Prometheus /api/v1/query response shape (#928 brief item 8, live values 2026-11-30): the answer to promql_gateway_requests — sum by (gateway) (increase({__name__=~\"agentgateway_requests|agentgateway_requests_total\"}[24h])). ingress/internal-gateway 1.66M, ingress/external-gateway 99k, default/cluster-internal 69k. These are this lab's gateway label values; the code hard-codes none of them.",
+  "status": "success",
+  "data": {
+    "resultType": "vector",
+    "result": [
+      {
+        "metric": {"gateway": "ingress/internal-gateway"},
+        "value": [1764489600, "1660000"]
+      },
+      {
+        "metric": {"gateway": "ingress/external-gateway"},
+        "value": [1764489600, "99000"]
+      },
+      {
+        "metric": {"gateway": "default/cluster-internal"},
+        "value": [1764489600, "69000"]
+      }
+    ]
+  }
+}

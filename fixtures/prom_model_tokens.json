@@ -1,0 +1,16 @@
+{
+  "status": "success",
+  "data": {
+    "resultType": "vector",
+    "result": [
+      {
+        "metric": {"gen_ai_request_model": "qwen3.8-flash-next"},
+        "value": [1764489600, "19294100"]
+      },
+      {
+        "metric": {"gen_ai_request_model": "gpt-4o-mini"},
+        "value": [1764489600, "1050"]
+      }
+    ]
+  }
+}

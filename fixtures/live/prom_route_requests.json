@@ -1,0 +1,417 @@
+{
+ "captured_at": "2026-11-30T18:24:49Z",
+ "capture": "prom_query",
+ "request": {
+  "method": "GET",
+  "url": "http://kube-prometheus-stack-prometheus.telemetry.svc:9090/api/v1/query",
+  "params": {
+   "query": "sum by (route) (increase({__name__=~\"agentgateway_requests|agentgateway_requests_total\"}[24h]))"
+  }
+ },
+ "note": "Captured with the Prometheus capture tool for #928: promql_route_requests exactly as the code sends it. 44 route series (more than top_n, so the cap is exercised on live data); the top is gitlab-agent/gitlab at ~1.26M, matching the brief's 1.23M.",
+ "status": 200,
+ "response": {
+  "status": "success",
+  "data": {
+   "resultType": "vector",
+   "result": [
+    {
+     "metric": {
+      "route": "llm/strata"
+     },
+     "value": [
+      1796063088.886,
+      "22133.063391281412"
+     ]
+    },
+    {
+     "metric": {
+      "route": "home-dashboard/blog-route"
+     },
+     "value": [
+      1796063088.886,
+      "7137.81983106084"
+     ]
+    },
+    {
+     "metric": {
+      "route": "dungeon-door/dungeon-door-route"
+     },
+     "value": [
+      1796063088.886,
+      "7283.264010638696"
+     ]
+    },
+    {
+     "metric": {
+      "route": "agents/home"
+     },
+     "value": [
+      1796063088.886,
+      "51608.98406379604"
+     ]
+    },
+    {
+     "metric": {
+      "route": "agents/home-page"
+     },
+     "value": [
+      1796063088.886,
+      "5423.416215159234"
+     ]
+    },
+    {
+     "metric": {
+      "route": "gonefungi/gonefungi-route"
+     },
+     "value": [
+      1796063088.886,
+      "2149.4124981085965"
+     ]
+    },
+    {
+     "metric": {
+      "route": "roguebyte/roguebyte-route"
+     },
+     "value": [
+      1796063088.886,
+      "1074.506856726254"
+     ]
+    },
+    {
+     "metric": {
+      "route": "unknown"
+     },
+     "value": [
+      1796063088.886,
+      "43.022155445839694"
+     ]
+    },
+    {
+     "metric": {
+      "route": "agents/agents"
+     },
+     "value": [
+      1796063088.886,
+      "910.8107434743242"
+     ]
+    },
+    {
+     "metric": {
+      "route": "dungeon-door/dungeon-door-www-redirect"
+     },
+     "value": [
+      1796063088.886,
+      "32.026072960708355"
+     ]
+    },
+    {
+     "metric": {
+      "route": "gonefungi/gonefungi-www-redirect"
+     },
+     "value": [
+      1796063088.886,
+      "162.0616886142245"
+     ]
+    },
+    {
+     "metric": {
+      "route": "unskunked/unskunked-route"
+     },
+     "value": [
+      1796063088.886,
+      "2259.5196685253045"
+     ]
+    },
+    {
+     "metric": {
+      "route": "agentregistry-system/registry-api"
+     },
+     "value": [
+      1796063088.886,
+      "6893.798689800468"
+     ]
+    },
+    {
+     "metric": {
+      "route": "agents/coder"
+     },
+     "value": [
+      1796063088.886,
+      "397.3919093728454"
+     ]
+    },
+    {
+     "metric": {
+      "route": "agents/coder-0"
+     },
+     "value": [
+      1796063088.886,
+      "14513.308670483642"
+     ]
+    },
+    {
+     "metric": {
+      "route": "agents/coder-1"
+     },
+     "value": [
+      1796063088.886,
+      "12834.657586847918"
+     ]
+    },
+    {
+     "metric": {
+      "route": "agents/coder-2"
+     },
+     "value": [
+      1796063088.886,
+      "12504.331818351597"
+     ]
+    },
+    {
+     "metric": {
+      "route": "agents/coder-3"
+     },
+     "value": [
+      1796063088.886,
+      "12579.405856646217"
+     ]
+    },
+    {
+     "metric": {
+      "route": "agents/mcp"
+     },
+     "value": [
+      1796063088.886,
+      "2924.8870414957737"
+     ]
+    },
+    {
+     "metric": {
+      "route": "agents/netops"
+     },
+     "value": [
+      1796063088.886,
+      "290.28628140585687"
+     ]
+    },
+    {
+     "metric": {
+      "route": "agents/releaser"
+     },
+     "value": [
+      1796063088.886,
+      "287.2833198740721"
+     ]
+    },
+    {
+     "metric": {
+      "route": "agents/researcher"
+     },
+     "value": [
+      1796063088.886,
+      "338.33366591441245"
+     ]
+    },
+    {
+     "metric": {
+      "route": "agents/reviewer"
+     },
+     "value": [
+      1796063088.886,
+      "338.33366591441245"
+     ]
+    },
+    {
+     "metric": {
+      "route": "agents/scribe"
+     },
+     "value": [
+      1796063088.886,
+      "289.28529422859526"
+     ]
+    },
+    {
+     "metric": {
+      "route": "agents/sentinel"
+     },
+     "value": [
+      1796063088.886,
+      "336.3316915598893"
+     ]
+    },
+    {
+     "metric": {
+      "route": "agents/sysadmin"
+     },
+     "value": [
+      1796063088.886,
+      "292.28825576037997"
+     ]
+    },
+    {
+     "metric": {
+      "route": "agents/verifier"
+     },
+     "value": [
+      1796063088.886,
+      "443.43731952687784"
+     ]
+    },
+    {
+     "metric": {
+      "route": "keycloak/registry-token"
+     },
+     "value": [
+      1796063088.886,
+      "3023.982262507219"
+     ]
+    },
+    {
+     "metric": {
+      "route": "llm/anthropic"
+     },
+     "value": [
+      1796063088.886,
+      "641.6327806246697"
+     ]
+    },
+    {
+     "metric": {
+      "route": "home-dashboard/http-to-https-redirect"
+     },
+     "value": [
+      1796063088.886,
+      "0"
+     ]
+    },
+    {
+     "metric": {
+      "route": "agentregistry-system/agentregistry-ui"
+     },
+     "value": [
+      1796063088.886,
+      "238.16826929512493"
+     ]
+    },
+    {
+     "metric": {
+      "route": "battlecats/battlecats"
+     },
+     "value": [
+      1796063088.886,
+      "5990.97269829839"
+     ]
+    },
+    {
+     "metric": {
+      "route": "gitlab-agent/registry"
+     },
+     "value": [
+      1796063088.886,
+      "1375.986603704674"
+     ]
+    },
+    {
+     "metric": {
+      "route": "gitlab-agent/gitlab"
+     },
+     "value": [
+      1796063088.886,
+      "1263350.8460804457"
+     ]
+    },
+    {
+     "metric": {
+      "route": "headlamp/headlamp-route"
+     },
+     "value": [
+      1796063088.886,
+      "238.1703936926669"
+     ]
+    },
+    {
+     "metric": {
+      "route": "agents/home-lan"
+     },
+     "value": [
+      1796063088.886,
+      "89386.51902321263"
+     ]
+    },
+    {
+     "metric": {
+      "route": "ingress/github-api"
+     },
+     "value": [
+      1796063088.886,
+      "95890.72557027159"
+     ]
+    },
+    {
+     "metric": {
+      "route": "keycloak/keycloak"
+     },
+     "value": [
+      1796063088.886,
+      "10.007157589221206"
+     ]
+    },
+    {
+     "metric": {
+      "route": "telemetry/grafana-route"
+     },
+     "value": [
+      1796063088.886,
+      "17504.300257832117"
+     ]
+    },
+    {
+     "metric": {
+      "route": "telemetry/prometheus-route"
+     },
+     "value": [
+      1796063088.886,
+      "1570.0902875377064"
+     ]
+    },
+    {
+     "metric": {
+      "route": "pkgproxy/nexus-route"
+     },
+     "value": [
+      1796063088.886,
+      "5701.8125735777585"
+     ]
+    },
+    {
+     "metric": {
+      "route": "portainer/portainer"
+     },
+     "value": [
+      1796063088.886,
+      "246237.82559983834"
+     ]
+    },
+    {
+     "metric": {
+      "route": "agents/home-lan-http-redirect"
+     },
+     "value": [
+      1796063088.886,
+      "216.12745817848634"
+     ]
+    },
+    {
+     "metric": {
+      "route": "keycloak/keycloak-http-redirect"
+     },
+     "value": [
+      1796063088.886,
+      "0"
+     ]
+    }
+   ]
+  }
+ }
+}

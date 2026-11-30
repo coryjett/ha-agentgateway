@@ -1,0 +1,21 @@
+{
+  "_note": "HAND-MADE fixture in the standard Prometheus /api/v1/query response shape (#901 brief: no live Prometheus carries a per-agent label yet; #904 adds one to this lab's gateway). The answer to sum by (agent) (increase(agentgateway_gen_ai_client_token_usage_sum[24h])). Consistent with prom_token_types.json's total of 19295150: 18000000 + 1200000 + 95150. The third series carries NO agent label: it must group under `unknown`.",
+  "status": "success",
+  "data": {
+    "resultType": "vector",
+    "result": [
+      {
+        "metric": {"agent": "coder"},
+        "value": [1764489600, "18000000"]
+      },
+      {
+        "metric": {"agent": "boss"},
+        "value": [1764489600, "1200000"]
+      },
+      {
+        "metric": {},
+        "value": [1764489600, "95150"]
+      }
+    ]
+  }
+}

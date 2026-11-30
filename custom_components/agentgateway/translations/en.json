@@ -1,0 +1,68 @@
+{
+  "config": {
+    "step": {
+      "user": {
+        "title": "Agentgateway LLM route",
+        "description": "Base URL of an OpenAI-compatible route served by agentgateway, ending in /v1 (for example https://gateway.example/v1). The key is a bearer token sent only in the Authorization header.",
+        "data": {
+          "base_url": "Route base URL (…/v1)",
+          "api_key": "API key (optional if the route is open)"
+        }
+      },
+      "metrics": {
+        "title": "Gateway metrics (optional)",
+        "description": "Where to read agentgateway's own Prometheus metrics — the source for the token, request and latency sensors.",
+        "menu_options": {
+          "endpoints": "Pod endpoints (:15020/metrics)",
+          "prometheus": "Prometheus server",
+          "skip": "Skip — conversation only"
+        }
+      },
+      "endpoints": {
+        "title": "Metrics endpoints",
+        "description": "One or more data-plane endpoints, one per line. Several gateway replicas sum into one view.",
+        "data": {
+          "metrics_endpoints": "Endpoints (http://<host>:15020/metrics, one per line)"
+        }
+      },
+      "prometheus": {
+        "title": "Prometheus server",
+        "description": "For gateways whose pods are not reachable from Home Assistant: a Prometheus that already scrapes them. Sensors read increase() values over the configured window (default 24 h).",
+        "data": {
+          "prometheus_url": "Prometheus base URL"
+        }
+      }
+    },
+    "error": {
+      "auth": "The endpoint answered 401/403 — check the API key.",
+      "cannot_connect": "Could not reach the route, or it did not answer the OpenAI model list.",
+      "invalid_metrics": "That metrics source did not answer with agentgateway metrics."
+    },
+    "abort": {
+      "already_configured": "This gateway route is already configured."
+    }
+  },
+  "options": {
+    "step": {
+      "init": {
+        "title": "Agentgateway conversation",
+        "description": "The model Assist talks to, how often the metrics are polled, an optional label to break the token and request sensors down by, and the Prometheus query options: the increase() window, how many per-route / per-tool / per-gateway sensors each group creates, and whether the breakdown-label request sensors count only LLM traffic.",
+        "data": {
+          "model": "Model",
+          "prompt": "System prompt (optional)",
+          "ha_llm_api": "Home Assistant LLM API",
+          "max_tokens": "Max tokens",
+          "temperature": "Temperature",
+          "poll_interval": "Metrics poll interval (seconds)",
+          "breakdown_label": "Breakdown label (optional — a metric label like \"agent\"; empty = off)",
+          "window": "Metrics window (Prometheus source: the increase() window of every query — 1h, 6h, 24h or 7d)",
+          "top_n": "Top N (max sensors per route / MCP-tool / gateway group)",
+          "llm_only_breakdown": "LLM-only breakdown (on: breakdown request sensors count only protocol=\"llm\" traffic, not all gateway traffic)"
+        }
+      }
+    },
+    "error": {
+      "invalid_breakdown_label": "Not a valid Prometheus label name: letters, digits and underscores only, not starting with a digit."
+    }
+  }
+}
