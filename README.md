@@ -10,7 +10,7 @@
 
 <p align="center">
   <a href="https://hacs.xyz"><img src="https://img.shields.io/badge/HACS-Custom-41BDF5.svg" alt="HACS Custom"></a>
-  <a href="https://github.com/coryjett/ha-agentgateway/releases"><img src="https://img.shields.io/github/v/release/coryjett/ha-agentgateway?include_prereleases" alt="Release"></a>
+  <img src="https://img.shields.io/badge/Home%20Assistant-2026.10%2B-18BCF2.svg" alt="Home Assistant 2026.10+">
   <a href="LICENSE"><img src="https://img.shields.io/github/license/coryjett/ha-agentgateway" alt="License"></a>
 </p>
 
