@@ -1,24 +1,24 @@
-"""The metrics coordinator for the Agentgateway integration (#901).
+"""The metrics coordinator for the Agentgateway integration.
 
 Polls whichever metrics source the entry picked — the data-plane pods'
 :15020/metrics text (summed across replicas, since-start counters plus
 per-minute rates) or a Prometheus server's /api/v1/query (increases
-over the configured window, #928) — through agw_client, in the
+over the configured window) — through agw_client, in the
 executor so HA's event loop never blocks on HTTP.
 
 A failed poll raises UpdateFailed: HA marks every entity of this
 coordinator UNAVAILABLE. The sensors never fall back to zero — "the
 gateway stopped reporting" and "the gateway served zero tokens" are
-different facts, and showing zero for the first is a lie
-(docs/false-green.md). One failed Prometheus query is not a failed
-poll (#928): it hands its group's results in as None, which makes
+different facts, and showing zero for the first is a lie. One
+failed Prometheus query is not a failed poll: it hands its group's
+results in as None, which makes
 that group's sensors unavailable while the groups that answered keep
 reporting. Every query failing is a failed poll — a Prometheus that
 answers nothing should say so in HA's log, not sit silently with
 every sensor unknown.
 
 The poll interval, the optional breakdown label and the Prometheus
-query options — window, top_n, llm_only_breakdown (#928) — come from
+query options — window, top_n, llm_only_breakdown — come from
 entry.options (what the options flow writes), with entry.data as the
 fallback; __init__ reloads the entry when options change, so a new
 interval or window takes effect without a restart.
@@ -90,7 +90,7 @@ class AgentgatewayMetricsCoordinator(DataUpdateCoordinator):
     def __init__(self, hass: HomeAssistant, entry: ConfigEntry):
         # entry.options FIRST: the options flow saves poll_interval and
         # breakdown_label there, and an option that only ever read
-        # entry.data would silently do nothing (#901 review). entry.data
+        # entry.data would silently do nothing (review). entry.data
         # stays the fallback for entries configured without options.
         super().__init__(
             hass,
@@ -109,7 +109,7 @@ class AgentgatewayMetricsCoordinator(DataUpdateCoordinator):
             entry.options.get(CONF_BREAKDOWN_LABEL,
                               DEFAULT_BREAKDOWN_LABEL) or "").strip()
         self._breakdown_label = self._breakdown_label or None
-        # #928: the Prometheus query options, options-first like the
+        # the Prometheus query options, options-first like the
         # interval above. A window outside PROM_WINDOWS raises in the
         # query builders at every poll — the options flow's vol.In is
         # what keeps it one of the four.
@@ -157,7 +157,7 @@ class AgentgatewayMetricsCoordinator(DataUpdateCoordinator):
                                      breakdown_label=self._breakdown_label)
         if self._source == SOURCE_PROMETHEUS:
             w = self._window
-            # one query per group, all with the chosen window (#928);
+            # one query per group, all with the chosen window;
             # the unpack below is positional on this list — keep the
             # order and the names in step
             queries = [promql_token_types(w), promql_requests(w),
@@ -208,7 +208,7 @@ class AgentgatewayMetricsCoordinator(DataUpdateCoordinator):
         raise ConnectError("no metrics source configured")
 
     def _query_or_none(self, query):
-        """One Prometheus query; None when it fails. #928: a failed
+        """One Prometheus query; None when it fails. A failed
         query marks ITS group's sensors unavailable (the summarizers
         read None exactly like an empty vector), not the whole
         entry's — the groups that answered keep reporting. The

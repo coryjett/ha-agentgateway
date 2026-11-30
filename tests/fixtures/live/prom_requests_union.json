@@ -1,0 +1,28 @@
+{
+ "captured_at": "2026-11-30T04:43:17Z",
+ "capture": "prom_query",
+ "request": {
+  "method": "GET",
+  "url": "http://kube-prometheus-stack-prometheus.telemetry.svc:9090/api/v1/query",
+  "params": {
+   "query": "sum(increase({__name__=~\"agentgateway_requests|agentgateway_requests_total\"}[24h]))"
+  }
+ },
+ "note": "Captured with the Prometheus capture tool for the review. This is PROMQL_REQUESTS as the code sends it: the union of both counter spellings. This lab's Prometheus answers it with one series (~1.69e6 requests/24h), where the brief's bare-name query answers nothing (see prom_requests_bare_empty.json) and agentgateway_requests_total answers on its own (prom_requests_total.json). The pods' :15020 exposition meanwhile serves the BARE name (fixtures/metrics_15020.txt, measured 2026-11-30 in) — which is why the endpoints parser and the Prometheus query spell the counter differently.",
+ "status": 200,
+ "response": {
+  "status": "success",
+  "data": {
+   "resultType": "vector",
+   "result": [
+    {
+     "metric": {},
+     "value": [
+      1796013797.088,
+      "1688003.0209465655"
+     ]
+    }
+   ]
+  }
+ }
+}
