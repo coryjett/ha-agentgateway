@@ -19,7 +19,7 @@ conversation agent backed by any model your gateway serves, and sensors built fr
 the gateway's own Prometheus metrics. No extra services are needed.
 
 <p align="center">
-  <img src="docs/images/dashboard-sample.png" alt="Example dashboard built from the integration's sensors (sample data)" width="100%">
+  <img src="docs/images/dashboard-dark.png" alt="Example dashboard built from the integration's sensors (sample data)" width="100%">
 </p>
 
 ## Features
