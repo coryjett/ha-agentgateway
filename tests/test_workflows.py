@@ -2,10 +2,12 @@
 here: validate.yml keeps all four triggers, no token permissions, the
 HACS validation of the integration category with no ignored checks,
 and hassfest on the checked-out repo; tests.yml runs the suite on
-Python 3.14 with the harness pinned in requirements_test.txt. A
+Python 3.14 with the harness pinned in requirements_test.txt, and the
+root pytest.ini carries the asyncio options that harness needs. A
 trigger or check dropped from a workflow is invisible in GitHub's UI
 until the next push; here it fails on the spot.
 """
+import configparser
 import pathlib
 
 import yaml
@@ -103,3 +105,20 @@ def test_tests_workflow_installs_the_pinned_harness_and_runs_pytest():
     assert "pytest -q" in runs
     assert HARNESS_PIN in (ROOT / "requirements_test.txt").read_text(), (
         "the harness pin tests.yml installs must stay exact")
+
+
+# --- root pytest.ini (read by `pytest -q` in tests.yml) ----------------------
+
+def test_pytest_ini_gives_the_harness_its_asyncio_mode():
+    """pytest-homeassistant-custom-component autouses an async
+    fixture (configure_event_loop) over every test; pytest-asyncio
+    only handles it in auto mode, so without these options every
+    test errors with PytestRemovedIn9Warning before it runs."""
+    parser = configparser.ConfigParser()
+    assert parser.read(ROOT / "pytest.ini"), "the root pytest.ini is missing"
+    options = parser["pytest"]
+    assert options["asyncio_mode"] == "auto", (
+        "the harness needs pytest-asyncio auto mode")
+    assert options["asyncio_default_fixture_loop_scope"] == "function", (
+        "the per-test event loop scope must stay pinned, or the "
+        "harness warns on every run")

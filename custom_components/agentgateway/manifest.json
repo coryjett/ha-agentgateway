@@ -1,14 +1,14 @@
 {
   "domain": "agentgateway",
   "name": "Agentgateway",
-  "version": "0.2.0",
-  "documentation": "https://github.com/coryjett/ha-agentgateway",
-  "issue_tracker": "https://github.com/coryjett/ha-agentgateway/issues",
-  "codeowners": ["@coryjett"],
   "categories": ["ai_voice.ai_models", "computers_network.monitoring"],
-  "dependencies": ["conversation"],
+  "codeowners": ["@coryjett"],
   "config_flow": true,
+  "dependencies": ["conversation"],
+  "documentation": "https://github.com/coryjett/ha-agentgateway",
   "integration_type": "service",
   "iot_class": "local_polling",
-  "requirements": []
+  "issue_tracker": "https://github.com/coryjett/ha-agentgateway/issues",
+  "requirements": [],
+  "version": "0.2.0"
 }

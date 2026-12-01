@@ -118,6 +118,19 @@ def test_manifest_marketplace_fields():
                for owner in manifest["codeowners"])
 
 
+def test_manifest_keys_in_hassfest_order():
+    """hassfest fails the whole validation job on key order alone:
+    domain, name, then every remaining key in alphabetical order.
+    json.load keeps the file's key order, so this reads exactly what
+    hassfest reads."""
+    keys = list(load_manifest())
+    expected = ["domain", "name"] + sorted(
+        key for key in keys if key not in ("domain", "name"))
+    assert keys == expected, (
+        "manifest keys must be domain, name, then alphabetical: %s"
+        % keys)
+
+
 def test_manifest_version_is_plain_semver():  # verifier: guard-test
     """The release tag is v + this version (docs/development.md); the
     marketplace refuses a manifest whose version does not match the
@@ -181,6 +194,28 @@ def test_strings_selector_is_top_level():
         assert not urls, (
             "%s puts a URL in flow text (%s): use the docs and "
             "description placeholders" % (name, urls))
+
+
+def test_no_urls_or_html_in_strings():  # verifier: guard-test
+    """hassfest's translation check rejects a string that reads as
+    HTML — an example host written as <host> is a tag to it — and a
+    URL in flow text is rejected the same way: HA shows descriptions
+    as-is. Examples reach the UI through description placeholders
+    ({example_base}, {mode_help}) instead. Check every string value
+    of both files, which must stay identical."""
+    html = re.compile(r"<[^>]*>")
+    docs = {name: json.loads((COMPONENT / name).read_text(encoding="utf-8"))
+            for name in ("strings.json", "translations/en.json")}
+    for name, doc in docs.items():
+        for value in string_values(doc):
+            assert not html.search(value), (
+                "%s has HTML-ish text %r: no <...> in strings"
+                % (name, value))
+            assert "http://" not in value and "https://" not in value, (
+                "%s has a URL in flow text %r: use the docs and "
+                "description placeholders" % (name, value))
+    assert docs["strings.json"] == docs["translations/en.json"], (
+        "strings.json and translations/en.json must stay identical")
 
 
 def test_brand_icons_are_pngs():  # verifier: guard-test
