@@ -16,10 +16,42 @@ tests touch — RequestException and its subclasses, aliased at the
 top level the way requests itself aliases them, plus the
 requests.exceptions module. Nothing else is faked: the session is
 always the tests' own fake, and where the real package is installed
-this file changes nothing.
+the stand-in changes nothing.
+
+The one HA-side piece this file carries is the enabling of custom-
+integration loading for the HA-backed tests in test_init.py, through
+the harness's own enable_custom_integrations fixture (below).
 """
 import sys
 import types
+
+
+# --- custom integrations for the HA-backed tests -----------------------------
+#
+# With the CI harness installed (requirements_test.txt), the tests in
+# test_init.py run the integration inside a real Home Assistant, and
+# HA's loader only sees custom_components/agentgateway once the
+# harness's own enable_custom_integrations fixture has cleared its
+# cached component list. Pulling that fixture in lazily — only for a
+# test that requests `hass` itself — keeps every plain-pytest test in
+# this suite free of a full HA instance, exactly as before: an
+# autouse fixture with a direct enable_custom_integrations (hence
+# hass) dependency would stand Home Assistant up and tear it back
+# down for all ~180 HA-free tests, for a loader patch only the
+# HA-backed ones can use. Without the harness the fixture does not
+# exist and nothing here registers: the plain suite is unchanged.
+try:
+    import homeassistant  # noqa: F401
+except ImportError:
+    pass
+else:
+    import pytest
+
+    @pytest.fixture(autouse=True)
+    def _enable_custom_integrations(request):
+        """Enable custom integrations for HA-backed tests only."""
+        if "hass" in request.fixturenames:
+            request.getfixturevalue("enable_custom_integrations")
 
 
 def _install_requests_stand_in():
