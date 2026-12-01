@@ -28,6 +28,6 @@ and structure-checked; everything that can run without Home Assistant is tested 
 
 The `version` in `custom_components/agentgateway/manifest.json` is the
 release version, and the release tag is `v` followed by it: version
-`0.1.0` is tagged `v0.1.0`. HACS and the Home Assistant Marketplace
+`0.2.1` is tagged `v0.2.1`. HACS and the Home Assistant Marketplace
 read both, so they must agree; bump the manifest and tag the same
 commit.

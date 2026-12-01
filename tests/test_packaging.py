@@ -140,6 +140,25 @@ def test_manifest_version_is_plain_semver():  # verifier: guard-test
         "manifest version %r is not X.Y.Z" % version)
 
 
+def test_manifest_version_matches_docs():
+    """Every X.Y.Z version the README or docs state is the release
+    version: the tag is v + the manifest version and HACS and the
+    marketplace refuse a release whose tag and manifest disagree, so a
+    version written into the docs that drifts from the manifest is a
+    broken release waiting to happen. Home Assistant minimums are
+    two-part (2026.10) and are not release versions, so they are not
+    matched by this scan."""
+    version = load_manifest().get("version") or ""
+    semver = re.compile(r"[0-9]+\.[0-9]+\.[0-9]+")
+    docs = [ROOT / "README.md"] + sorted((ROOT / "docs").glob("*.md"))
+    for doc in docs:
+        text = doc.read_text(encoding="utf-8")
+        for stated in semver.findall(text):
+            assert stated == version, (
+                "%s states version %s, the manifest says %s"
+                % (doc.relative_to(ROOT), stated, version))
+
+
 def test_manifest_categories_are_documented_values():
     categories = load_manifest().get("categories")
     assert isinstance(categories, list), "categories must be a list"
