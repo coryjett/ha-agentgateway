@@ -36,10 +36,14 @@ Which way the steps are driven depends on what is installed:
   applies it to a real one.
 
 Either way the voluptuous stand-in constructs forms (its Markers
-carry .schema/.default like the real ones) but does not validate —
-HA validates in production, and these tests call the steps with
-already-valid input, as HA does — and it prefers the real package
-whenever that is importable. What this file installs into
+carry the key in .schema like the real ones; the real voluptuous
+keeps a Marker's default in a zero-arg factory and marks "no
+default" with its UNDEFINED sentinel, the stand-in keeps the
+value and its own sentinel, and _field_defaults unwraps both
+spellings) but does not validate — HA validates in production,
+and these tests call the steps with already-valid input, as HA
+does — and it prefers the real package whenever that is
+importable. What this file installs into
 sys.modules it removes once the module is loaded, and it removes
 only what it installed: a name that was already in sys.modules
 before this file ran is never replaced or deleted (the guard test
@@ -156,8 +160,11 @@ def _voluptuous_stand_in():
             return data
 
     class _Marker:
-        # like the real Marker: the validated key in .schema, the
-        # default (or the module-level `default` sentinel) in .default
+        # the validated key in .schema like the real Marker; the
+        # default (or the module-level `default` sentinel) in
+        # .default as the value itself — the real voluptuous wraps
+        # it in a zero-arg factory instead, which _field_defaults
+        # unwraps
         def __init__(self, schema, default=unset, description=None,
                      msg=None):
             self.schema = schema
@@ -400,15 +407,27 @@ def _ha_reconfigure_flow(hass, entry, routes):
 
 
 def _field_defaults(data_schema):
-    """{field: default} for the schema fields that carry one — the
-    real voluptuous Marker and the stand-in both keep the key in
-    .schema and the default in .default."""
-    unset = getattr(vol, "default", None)
+    """{field: default} for the schema fields that carry one.
+
+    The two spellings of "carries a default" are both read here:
+    the real voluptuous Marker keeps the key in .schema and the
+    default in .default as a zero-arg factory (Optional(k,
+    default=v).default is default_factory(v) — the value wrapped
+    in a lambda unless it is already callable — and its UNDEFINED
+    sentinel marks a field with no default), the stand-in keeps
+    the value itself and its own sentinel (vol.default). Unwrap
+    the factory so either way the dict maps field -> the value
+    the form was built with."""
+    no_default = (None, getattr(vol, "UNDEFINED", None),
+                  getattr(vol, "default", None))
     out = {}
     for key in data_schema.schema:
         default = getattr(key, "default", None)
-        if default is not None and default is not unset:
-            out[getattr(key, "schema", key)] = default
+        if any(default is sentinel for sentinel in no_default):
+            continue
+        if callable(default):
+            default = default()
+        out[getattr(key, "schema", key)] = default
     return out
 
 
