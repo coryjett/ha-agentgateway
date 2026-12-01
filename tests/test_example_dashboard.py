@@ -10,7 +10,11 @@ least one such entity; keep the breakdown table inside a conditional
 card whose gate selects only the top <label> sensor — never the
 fixed top tool sensor, which exists with or without a breakdown —
 and head that section "By <label>" with the configured label, as the
-"By gateway" and "By model" sections are; and carry no lab-specific
+"By gateway" and "By model" sections are; carry every section the
+brief names — the Overview with its tiles, errors-by-reason split and
+history graph, and the By gateway / By model / MCP tools / Routes
+tables, each selecting by pattern and sorting numerically; point the
+README's Dashboard section at the example; and carry no lab-specific
 strings.
 
 Needles for the lab scan are built from parts so this file passes the
@@ -214,6 +218,67 @@ def test_every_exact_entity_id_is_a_created_sensor():
             "%s is not an entity the integration creates" % entity_id)
 
 
+def test_overview_has_every_element_the_brief_names():
+    """The brief's Overview: requests and per-minute rate, error rate
+    and errors per minute, the three latency sensors, the four token
+    sensors, the errors-by-reason split read from the Errors sensor's
+    by_reason attribute, and a history graph of the two per-minute
+    rates."""
+    overview = example_doc()["views"][0]["sections"][0]
+    cards = list(iter_cards(overview))
+    tiled = {card["entity"] for card in cards if card["type"] == "tile"}
+    for entity in (
+            "sensor.requests", "sensor.requests_per_minute",
+            "sensor.error_rate", "sensor.errors",
+            "sensor.errors_per_minute",
+            "sensor.mean_time_to_first_token",
+            "sensor.mean_time_per_output_token",
+            "sensor.mean_request_duration",
+            "sensor.tokens_input", "sensor.tokens_output",
+            "sensor.tokens_input_cache_read",
+            "sensor.tokens_input_cache_write"):
+        assert entity in tiled, "the Overview tiles no %s" % entity
+    assert any(card["type"] == "markdown"
+               and "by_reason" in (card.get("content") or "")
+               for card in cards), (
+        "no errors-by-reason table reading the by_reason attribute")
+    graphs = [card for card in cards if card["type"] == "history-graph"]
+    assert graphs, "the Overview has no history graph"
+    assert {"sensor.requests_per_minute",
+            "sensor.errors_per_minute"} <= set(graphs[0]["entities"]), (
+        "the history graph must show requests and errors per minute")
+
+
+def test_every_named_table_section_selects_by_pattern_and_sorts():
+    """By gateway, By model, MCP tools and Routes are markdown tables
+    built from entity-id patterns and sorted by value, per the brief;
+    the Routes table also names the slowest route."""
+    named = {"By gateway", "By model", "MCP tools", "Routes"}
+    seen = set()
+    for section in example_doc()["views"][0]["sections"]:
+        headings = {card["heading"] for card in iter_cards(section)
+                    if card["type"] == "heading"}
+        wanted = headings & named
+        if not wanted:
+            continue
+        seen |= wanted
+        contents = [card.get("content") or ""
+                    for card in iter_cards(section)
+                    if card["type"] == "markdown"]
+        assert contents, "the %s section has no markdown table" % wanted
+        for content in contents:
+            assert search_patterns(content), (
+                "the %s table does not select sensors by pattern" % wanted)
+            assert "sort(reverse=true)" in content, (
+                "the %s table does not sort rows numerically" % wanted)
+        if "Routes" in wanted:
+            assert any("sensor.slowest_route" in content
+                       for content in contents), (
+                "the Routes table must name the slowest route")
+    assert seen == named, "the view is missing sections: %s" % (
+        sorted(named - seen))
+
+
 def test_breakdown_table_is_wrapped_in_a_conditional():
     doc = example_doc()
     conditionals = [node for node in iter_cards(doc)
@@ -299,6 +364,17 @@ def test_breakdown_gate_and_table_exclude_the_fixed_top_tool():
     assert any(re.search(pattern, entity_id)
                for pattern in patterns for entity_id in top_label_ids), (
         "no conditional pattern selects the top <label> sensor")
+
+
+def test_readme_dashboard_section_points_at_the_example():
+    """The brief: a README "Dashboard" section pointing at the example,
+    and the note that mushroom cards work as well."""
+    readme = (ROOT / "README.md").read_text(encoding="utf-8")
+    assert "## Dashboard" in readme, "the README has no Dashboard section"
+    assert "examples/dashboard-gateway.yaml" in readme, (
+        "the README Dashboard section must point at the example")
+    assert "mushroom" in readme.lower(), (
+        "the README must mention that mushroom cards work too")
 
 
 def test_example_has_no_lab_identity():
