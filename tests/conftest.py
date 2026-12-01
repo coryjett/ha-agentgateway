@@ -23,9 +23,12 @@ import types
 def _install_requests_stand_in():
     try:
         import requests  # noqa: F401
-        return
     except ImportError:
-        pass
+        # not installed here (the bare-python test pod): fall
+        # through and stand in with the hierarchy below
+        requests = None
+    if requests is not None:
+        return
 
     mod = types.ModuleType("requests")
     exc_mod = types.ModuleType("requests.exceptions")

@@ -221,10 +221,11 @@ async def async_setup_entry(
                 specs.add(("gateway_tokens", gateway))
             for gateway in data.get("gateway_error_rates") or {}:
                 specs.add(("gateway_error_rates", gateway))
-            # p95 per route: the summarizer already capped the
-            # set at top_n and clamped the +Inf-bucket quantiles, so
-            # the sensors follow that cap; the endpoints dict carries
-            # no p95 (the clamp needs a Prometheus quantile)
+            # p95 per route: the summarizer already capped the set
+            # at top_n and clamped the runaway quantiles — +Inf-bucket
+            # and float-max-top-bucket alike — so the sensors follow
+            # that cap; the endpoints dict carries no p95 (the clamp
+            # needs a Prometheus quantile)
             for route in data.get("route_p95") or {}:
                 specs.add(("route_p95", route))
         # spend: created for either source; a gateway with no
@@ -318,8 +319,8 @@ class AgentgatewaySensor(CoordinatorEntity, SensorEntity):
         # ---- the per-value cost and p95 groups ----
         if key == "route_p95":
             # clamped upstream: a capped route's state is the
-            # largest finite bucket bound (read it as "> x"), with
-            # capped=true as an attribute — never ~1e308
+            # largest usable finite bucket bound (read it as "> x"),
+            # with capped=true as an attribute — never ~1e308
             return ("%s p95 duration" % suffix, "s",
                     SensorDeviceClass.DURATION, SensorStateClass.MEASUREMENT)
         if key == "cost_models":
@@ -368,9 +369,11 @@ class AgentgatewaySensor(CoordinatorEntity, SensorEntity):
             return {"servers": (data.get("mcp_tool_servers") or {}).get(
                 self._suffix) or []}
         if self._key == "route_p95":
-            # capped: the quantile landed in the histogram's +Inf
-            # bucket and the state is the largest finite bucket
-            # bound — read it as "> x seconds"
+            # capped: the quantile ran away — into the histogram's
+            # +Inf bucket, or interpolating inside the gateway's
+            # float-max-sized top bucket — and the state is the
+            # largest usable finite bucket bound; read it as
+            # "> x seconds"
             return {"capped": bool(
                 (data.get("route_p95_capped") or {}).get(self._suffix))}
         return super().extra_state_attributes
