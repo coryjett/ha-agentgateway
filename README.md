@@ -29,6 +29,8 @@ the gateway's own Prometheus metrics. No extra services are needed.
 - **Breakdowns**: by route, model, gateway, error reason and MCP tool
 - **Per-caller view (optional)**: group tokens and requests by any metric label, such as an API key's caller
 - **Two metric sources**: read the gateway pods directly or a Prometheus that already scrapes them
+- **Cost and p95**: total and per-model spend when the gateway reports cost, per-route p95 latency (clamped to the histogram's top bucket)
+- **Config inventory (optional)**: binds, routes, policies, backends, models and a config-synced sensor from the gateway's admin API; standalone or Kubernetes deployments
 
 ## Dashboard
 

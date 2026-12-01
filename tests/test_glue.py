@@ -132,6 +132,19 @@ def test_client_ships_inside_the_package():
         "tests/agw_client.py must load the package copy by path")
 
 
+def test_requests_exception_surface_the_core_catches():  # verifier: guard-test
+    """The whole requests surface the suite leans on: the core catches
+    requests.RequestException around every HTTP call, and the fake
+    sessions raise requests.ConnectionError through it. On a bare
+    pod with no requests installed, tests/conftest.py stands in for
+    that hierarchy; if either the package or the stand-in loses it,
+    every network test fails in a confusing cascade — pin the cause
+    here, where the name says what broke."""
+    import requests
+    assert issubclass(requests.ConnectionError,
+                      requests.RequestException)
+
+
 def test_glue_files_use_only_names_they_import_or_define():
     """The review's failing case: coordinator.py read
     DEFAULT_BREAKDOWN_LABEL without importing it — ast.parse is happy
@@ -310,9 +323,17 @@ def test_strings_describe_every_flow_step():
     strings = load_json(COMPONENT / "strings.json")
     steps = set(strings["config"]["step"])
     assert {"user", "metrics", "endpoints", "prometheus"} <= steps, steps
+    user = strings["config"]["step"]["user"]["data"]
+    # the first step carries the deployment mode choice
+    assert "deployment_mode" in user, user
+    for step in ("endpoints", "prometheus"):
+        data = strings["config"]["step"][step]["data"]
+        # the optional admin URL is described in both source steps
+        assert "admin_url" in data, (step, data)
     options = strings["options"]["step"]["init"]["data"]
     for field in ("model", "prompt", "ha_llm_api", "max_tokens",
-                  "temperature", "poll_interval", "breakdown_label"):
+                  "temperature", "poll_interval", "breakdown_enabled",
+                  "breakdown_label"):
         assert field in options, options
 
 
@@ -346,15 +367,18 @@ def test_options_flow_hook_is_not_a_coroutine():
 def test_options_flow_offers_every_named_option():
     """The options flow the brief names — model, prompt, HA LLM API,
     max tokens, temperature, poll interval (default 60 s), the
-    breakdown label (empty by default), and the Prometheus
-    options: window (default 24 h, from 1h/6h/24h/7d), top_n
-    (default 8) and llm_only_breakdown (default on) — pinned at both
-    ends: the schema in config_flow.py builds on these CONF_*
-    constants, and their values are the fields strings.json
-    describes."""
+    per-caller breakdown checkbox (off by default) with its
+    label (default "agent"), and the Prometheus options: window
+    (default 24 h, from 1h/6h/24h/7d), top_n (default 8) and
+    llm_only_breakdown (default on) — pinned at both ends: the schema
+    in config_flow.py builds on these CONF_* constants, and their
+    values are the fields strings.json describes."""
     const = load_const()
     assert const.DEFAULT_POLL_INTERVAL == 60
-    assert const.DEFAULT_BREAKDOWN_LABEL == ""
+    # the breakdown is an explicit checkbox, off by default,
+    # and the label field is pre-filled with "agent"
+    assert const.DEFAULT_BREAKDOWN_ENABLED is False
+    assert const.DEFAULT_BREAKDOWN_LABEL == "agent"
     assert const.TOOL_CALL_ROUNDS == 10
     assert const.DEFAULT_WINDOW == "24h"
     assert const.DEFAULT_TOP_N == 8
@@ -365,14 +389,16 @@ def test_options_flow_offers_every_named_option():
         if isinstance(n, ast.Name)}
     for conf in ("CONF_MODEL", "CONF_PROMPT", "CONF_HA_LLM_API",
                  "CONF_MAX_TOKENS", "CONF_TEMPERATURE",
-                 "CONF_POLL_INTERVAL", "CONF_BREAKDOWN_LABEL",
+                 "CONF_POLL_INTERVAL", "CONF_BREAKDOWN_ENABLED",
+                 "CONF_BREAKDOWN_LABEL",
                  "CONF_WINDOW", "CONF_TOP_N", "CONF_LLM_ONLY_BREAKDOWN"):
         assert conf in names, "options schema does not use %s" % conf
     strings = load_json(COMPONENT / "strings.json")
     described = set(strings["options"]["step"]["init"]["data"])
     assert described == {getattr(const, c) for c in (
         "CONF_MODEL", "CONF_PROMPT", "CONF_HA_LLM_API", "CONF_MAX_TOKENS",
-        "CONF_TEMPERATURE", "CONF_POLL_INTERVAL", "CONF_BREAKDOWN_LABEL",
+        "CONF_TEMPERATURE", "CONF_POLL_INTERVAL", "CONF_BREAKDOWN_ENABLED",
+        "CONF_BREAKDOWN_LABEL",
         "CONF_WINDOW", "CONF_TOP_N", "CONF_LLM_ONLY_BREAKDOWN")}
 
 
@@ -475,17 +501,27 @@ def test_coordinator_poll_interval_reads_options_first():
 
 
 def test_coordinator_passes_breakdown_label_and_reloads_on_options():
-    """The breakdown label is an option, so the coordinator must read
-    it from entry.options and hand it to both summarizers; and an
-    options change must reload the entry, or a saved poll interval
-    still would not take effect until a restart."""
+    """The breakdown label is an option, so the coordinator must
+    derive it from entry.options through the ONE helper
+    (effective_breakdown_label — a second read of the raw keys here
+    would drift from what the options flow shows) and hand it to both
+    summarizers; and an options change must reload the entry, or a
+    saved poll interval still would not take effect until a
+    restart."""
     coord = (COMPONENT / "coordinator.py").read_text()
     tree = ast.parse(coord)
     kwargs = {n.arg for n in ast.walk(tree) if isinstance(n, ast.keyword)}
     assert "breakdown_label" in kwargs, (
         "the coordinator never passes breakdown_label")
-    assert "CONF_BREAKDOWN_LABEL" in {
-        n.id for n in ast.walk(tree) if isinstance(n, ast.Name)}
+    eff = [n for n in ast.walk(tree)
+           if isinstance(n, ast.Call) and isinstance(n.func, ast.Name)
+           and n.func.id == "effective_breakdown_label"]
+    assert eff, (
+        "the coordinator does not derive the label through the one "
+        "helper")
+    assert any(isinstance(a, ast.Attribute) and a.attr == "options"
+               for n in eff for a in n.args), (
+        "effective_breakdown_label is not fed entry.options")
     init = (COMPONENT / "__init__.py").read_text()
     assert "add_update_listener" in init, (
         "options changes never reach the running coordinator")
@@ -503,6 +539,148 @@ def test_sensor_builds_breakdown_and_top_sensors():
     for key in ("breakdown_tokens", "breakdown_requests",
                 "top_breakdown", "breakdown_label"):
         assert key in strings, "sensor.py never mentions %s" % key
+
+
+# --- the per-caller breakdown option --------------------------------
+
+def test_breakdown_option_defaults_off_with_agent_label():
+    """The per-caller breakdown is an explicit option —
+    the checkbox defaults OFF, and the label field is pre-filled with
+    "agent", so a new user can discover the feature instead of
+    guessing a free-text label name."""
+    const = load_const()
+    assert const.CONF_BREAKDOWN_ENABLED == "breakdown_enabled"
+    assert const.CONF_BREAKDOWN_LABEL == "breakdown_label"
+    assert const.DEFAULT_BREAKDOWN_ENABLED is False
+    assert const.DEFAULT_BREAKDOWN_LABEL == "agent"
+
+
+def test_effective_breakdown_needs_the_checkbox_keeps_old_entries():
+    """The breakdown is on only when the checkbox is ticked AND
+    the label is non-empty — disabled with a label set is OFF.
+    Migration: an entry whose options carry a non-empty
+    breakdown_label and NO breakdown_enabled key (every install
+    predating the checkbox) counts as enabled, so its sensors
+    survive the upgrade; an entry that never saved options has
+    neither key and stays off."""
+    const = load_const()
+    eff = const.effective_breakdown_label
+    label, enabled = const.CONF_BREAKDOWN_LABEL, const.CONF_BREAKDOWN_ENABLED
+    assert eff({label: "agent"}) == "agent", (
+        "the pre-checkbox migration: saved label, no checkbox key = on")
+    assert eff({enabled: False, label: "agent"}) is None, (
+        "disabled with a label set must be off")
+    assert eff({enabled: True, label: "route"}) == "route"
+    assert eff({enabled: True, label: "  "}) is None, (
+        "enabled with an empty label is no breakdown")
+    assert eff({enabled: True}) == "agent", (
+        "enabled with no label key takes the pre-filled default")
+    assert eff({}) is None, "an entry that never saved options stays off"
+    assert eff({label: ""}) is None, (
+        "a pre-checkbox entry that saved the empty label stays off")
+
+
+def test_options_flow_rejects_enabled_breakdown_with_empty_label():
+    """The options validation rejects the checkbox on with an
+    empty label (error breakdown_label_required, stringed in
+    options.error), and validates the label as a PromQL name only
+    while the breakdown is on — an inert label is not worth an
+    error."""
+    tree = ast.parse((COMPONENT / "config_flow.py").read_text())
+    fns = {n.name: n for n in ast.walk(tree)
+           if isinstance(n, (ast.FunctionDef, ast.AsyncFunctionDef))}
+    init = fns["async_step_init"]
+    names = {n.id for n in ast.walk(init) if isinstance(n, ast.Name)}
+    assert "CONF_BREAKDOWN_ENABLED" in names, (
+        "the options flow never reads the breakdown checkbox")
+    assert "DEFAULT_BREAKDOWN_ENABLED" in names, (
+        "the checkbox has no default in the validation")
+    assert "effective_breakdown_label" in names, (
+        "the checkbox default does not show the effective state, so "
+        "saving a migrated entry's options would silently switch its "
+        "sensors off")
+    strs = {n.value for n in ast.walk(init)
+            if isinstance(n, ast.Constant) and isinstance(n.value, str)}
+    assert "breakdown_label_required" in strs, (
+        "enabled + empty label is not rejected by the options flow")
+    assert "invalid_breakdown_label" in strs
+    strings = load_json(COMPONENT / "strings.json")
+    assert "breakdown_label_required" in strings["options"]["error"], (
+        "the new options error has no text the flow will show")
+
+
+def test_coordinator_issues_no_breakdown_queries_when_off():
+    """Off means NO breakdown queries, not empty ones. The
+    coordinator derives the label through the one helper from
+    entry.options (None when the checkbox is off — pinned in the
+    helper test above), and _poll builds the two breakdown queries
+    only inside the label gate: a builder outside the gate would run
+    even with the checkbox off."""
+    tree = ast.parse((COMPONENT / "coordinator.py").read_text())
+    fns = {n.name: n for n in ast.walk(tree)
+           if isinstance(n, (ast.FunctionDef, ast.AsyncFunctionDef))}
+    eff = [n for n in ast.walk(fns["__init__"])
+           if isinstance(n, ast.Call) and isinstance(n.func, ast.Name)
+           and n.func.id == "effective_breakdown_label"]
+    assert eff, "the coordinator does not derive the label via the helper"
+    assert any(isinstance(a, ast.Attribute) and a.attr == "options"
+               for a in eff[0].args), "the helper is not fed entry.options"
+    poll = fns["_poll"]
+    gates = [n for n in ast.walk(poll)
+             if isinstance(n, ast.If)
+             and isinstance(n.test, ast.Attribute)
+             and n.test.attr == "_breakdown_label"]
+    assert gates, "_poll runs the breakdown queries ungated by the label"
+    inside = {n.func.id for g in gates for n in ast.walk(g)
+              if isinstance(n, ast.Call) and isinstance(n.func, ast.Name)}
+    builders = {n.func.id for n in ast.walk(poll)
+                if isinstance(n, ast.Call) and isinstance(n.func, ast.Name)
+                and n.func.id in ("promql_breakdown_tokens",
+                                  "promql_breakdown_requests")}
+    assert {"promql_breakdown_tokens",
+            "promql_breakdown_requests"} <= builders, (
+        "the coordinator builds no breakdown queries at all")
+    assert builders <= inside, (
+        "a breakdown query sits outside the label gate: it would run "
+        "even with the checkbox off")
+
+
+def test_breakdown_registry_cleanup_selects_exactly_breakdown_entities():
+    """Turning the breakdown off must remove its entities from
+    the entity registry on the options-save reload — and only its.
+    The helper picks exactly the three breakdown kinds sensor.py
+    registers ("<entry_id>-<key>-<suffix>") and nothing else: not
+    any other sensor of the same entry, not another entry's
+    breakdown entities (id-prefix trap), not a key that merely
+    starts like a breakdown key."""
+    const = load_const()
+    keep = [
+        "01AB-requests-", "01AB-request_rate-", "01AB-error_rate-",
+        "01AB-tokens-input", "01AB-token_rates-input",
+        "01AB-models-m1", "01AB-top_tool-", "01AB-slowest_route-",
+        "01AB-routes-/v1/chat", "01AB-mcp_tools-read_file",
+        "01AB-gateways-gw1", "01AB-gateway_tokens-gw1",
+        "01AB-gateway_error_rates-gw1",
+        "01ABC-breakdown_tokens-coder",    # another entry, id-prefix trap
+        "01AB-breakdown_tokensX-coder",    # a key that starts like one
+        "01AB-breakdown_label",            # an option name, never an entity
+    ]
+    remove = ["01AB-breakdown_tokens-coder",
+              "01AB-breakdown_requests-boss",
+              "01AB-top_breakdown-agent"]
+    picked = [u for u in keep + remove
+              if const.is_breakdown_entity_unique_id("01AB", u)]
+    assert picked == remove, (
+        "the cleanup picked %s; it must select exactly the breakdown "
+        "entities" % picked)
+    # and sensor.py runs it, through HA's entity registry, when the
+    # effective breakdown is off
+    src = (COMPONENT / "sensor.py").read_text()
+    assert "is_breakdown_entity_unique_id" in src, (
+        "sensor.py never uses the cleanup helper")
+    assert "async_entries_for_config_entry" in src and \
+        "async_remove" in src, (
+        "sensor.py never removes the stale entities from the registry")
 
 
 # --- the error-rate, route, MCP-tool and per-gateway wiring ---------
@@ -525,7 +703,9 @@ def test_coordinator_builds_every_parity_query_with_the_window():
                     "promql_time_per_output_token",
                     "promql_gateway_requests", "promql_gateway_tokens",
                     "promql_gateway_errors", "promql_breakdown_tokens",
-                    "promql_breakdown_requests"):
+                    "promql_breakdown_requests", "promql_cost_total",
+                    "promql_cost_by_model", "promql_config_synchronized",
+                    "promql_route_p95", "promql_route_buckets"):
         assert builder in called, "coordinator never calls %s" % builder
     for node in ast.walk(tree):
         if isinstance(node, ast.ImportFrom) and node.module == "agw_client":
@@ -539,7 +719,9 @@ def test_coordinator_builds_every_parity_query_with_the_window():
                "error_rate", "errors_by_reason",
                "route_requests", "route_duration", "mcp_tools",
                "time_per_output_token", "gateway_requests",
-               "gateway_tokens", "gateway_errors"):
+               "gateway_tokens", "gateway_errors",
+               "cost_total", "cost_by_model", "config_synchronized",
+               "route_p95", "route_buckets"):
         assert kw in kwargs, "a call is not passed %s" % kw
 
 
@@ -578,6 +760,11 @@ def test_coordinator_query_order_matches_the_unpack():
         ("promql_gateway_requests", "gateway_requests"),
         ("promql_gateway_tokens", "gateway_tokens"),
         ("promql_gateway_errors", "gateway_errors"),
+        ("promql_cost_total", "cost_total"),
+        ("promql_cost_by_model", "cost_by_model"),
+        ("promql_config_synchronized", "config_synchronized"),
+        ("promql_route_p95", "route_p95"),
+        ("promql_route_buckets", "route_buckets"),
     ]
     assert builders[:len(expected)] == [b for b, _ in expected], builders
     assert names == [n for _, n in expected], names
@@ -640,7 +827,7 @@ def test_coordinator_isolates_a_failed_query_to_its_group():
               and isinstance(n.exc.func, ast.Name)}
     assert "ConnectError" in raised, (
         "every-query-failed must still fail the poll, not report "
-        "fourteen empty groups")
+        "nineteen empty groups")
 
 
 def test_sensor_builds_the_parity_sensors():
@@ -673,6 +860,197 @@ def test_sensor_builds_the_parity_sensors():
         "only")
     assert "by_reason" in strings, (
         "the Errors sensor carries no by_reason attribute")
+
+
+# --- deployment mode, admin URL, inventory, cost, clamped p95 -----------
+
+def _flow_fns():
+    """(tree, {name: node}) for config_flow.py — the steps are
+    async, so both function node types count."""
+    tree = ast.parse((COMPONENT / "config_flow.py").read_text())
+    return tree, {n.name: n for n in ast.walk(tree)
+                  if isinstance(n, (ast.FunctionDef, ast.AsyncFunctionDef))}
+
+
+def test_deployment_mode_defaults_to_standalone():
+    """The mode is a selector on the first step, standalone FIRST
+    and standalone the default — a plain agentgateway process is
+    what most people run, and the choice must reach entry data so
+    the entry keeps its defaults after setup."""
+    const = load_const()
+    assert const.MODE_CHOICES == ["standalone", "kubernetes"], (
+        "the selector order is the default: standalone first")
+    assert const.DEFAULT_DEPLOYMENT_MODE == "standalone"
+    assert const.CONF_DEPLOYMENT_MODE == "deployment_mode"
+    assert const.CONF_ADMIN_URL == "admin_url"
+    _, fns = _flow_fns()
+    user = fns["async_step_user"]
+    unames = {n.id for n in ast.walk(user) if isinstance(n, ast.Name)}
+    for name in ("CONF_DEPLOYMENT_MODE", "DEFAULT_DEPLOYMENT_MODE",
+                 "MODE_CHOICES"):
+        assert name in unames, "the user step never offers %s" % name
+    assert any(isinstance(n, ast.Call)
+               and isinstance(n.func, ast.Attribute) and n.func.attr == "In"
+               and any(isinstance(a, ast.Name) and a.id == "MODE_CHOICES"
+                       for a in n.args)
+               for n in ast.walk(user)), (
+        "the mode is not a vol.In(MODE_CHOICES) selector")
+    assert any(k.arg == "default" and isinstance(k.value, ast.Name)
+               and k.value.id == "DEFAULT_DEPLOYMENT_MODE"
+               for n in ast.walk(user) if isinstance(n, ast.Call)
+               for k in n.keywords), (
+        "the mode selector does not default to standalone")
+    create = fns["_create_entry"]
+    assert "CONF_DEPLOYMENT_MODE" in {n.id for n in ast.walk(create)
+                                      if isinstance(n, ast.Name)}, (
+        "the mode never reaches entry data: nothing downstream would "
+        "see it after setup")
+
+
+def test_mode_defaults_endpoints_for_standalone_prometheus_for_kubernetes():
+    """The mode drives the step defaults, it does not lock anything:
+    a standalone gateway's stats server (config.statsAddr, :15020)
+    and admin API (config.adminAddr, :15000) are on the route's
+    host, so those fields pre-fill; in Kubernetes the pods are
+    elsewhere, so they start blank. Each mode just lists its usual
+    metrics source first — both stay selectable in both modes."""
+    const = load_const()
+    assert const.default_metrics_source("standalone") == \
+        const.SOURCE_ENDPOINTS
+    assert const.default_metrics_source(None) == const.SOURCE_ENDPOINTS, (
+        "an entry with no stored mode behaves as standalone")
+    assert const.default_metrics_source("kubernetes") == \
+        const.SOURCE_PROMETHEUS
+    assert const.default_metrics_endpoint(
+        "https://gateway.example/v1") == \
+        "http://gateway.example:15020/metrics"
+    assert const.default_admin_url("https://gateway.example/v1") == \
+        "http://gateway.example:15000"
+    for junk in ("not a url", ""):
+        assert const.default_metrics_endpoint(junk) == "", (
+            "a route host that cannot be parsed must pre-fill nothing, "
+            "not a broken URL")
+        assert const.default_admin_url(junk) == ""
+    _, fns = _flow_fns()
+    orders = [[e.id for e in node.elts if isinstance(e, ast.Name)]
+              for node in ast.walk(fns["async_step_metrics"])
+              if isinstance(node, ast.List)]
+    assert ["SOURCE_PROMETHEUS", "SOURCE_ENDPOINTS"] in orders, (
+        "the Kubernetes menu does not list Prometheus first")
+    assert ["SOURCE_ENDPOINTS", "SOURCE_PROMETHEUS"] in orders, (
+        "the standalone menu does not list the stats endpoint first")
+    helper = fns["_mode_defaults"]
+    hnames = {n.id for n in ast.walk(helper) if isinstance(n, ast.Name)}
+    assert {"MODE_KUBERNETES", "default_metrics_endpoint",
+            "default_admin_url"} <= hnames, (
+        "_mode_defaults does not route both fields through the "
+        "const helpers")
+    ep = fns["async_step_endpoints"]
+    assert any(isinstance(n, ast.Attribute) and n.attr == "_mode_defaults"
+               for n in ast.walk(ep)), (
+        "the endpoints step ignores the mode defaults")
+    assert "CONF_ADMIN_URL" in {n.id for n in ast.walk(ep)
+                                if isinstance(n, ast.Name)}, (
+        "the endpoints step never offers the admin URL")
+
+
+def test_inventory_gated_on_the_admin_url():
+    """The inventory sensors exist only when an admin URL is
+    configured: the coordinator adds them through ONE helper gated
+    on the stored admin URL, and a failed dump marks just the
+    inventory sensors unavailable (caught like every other query
+    failure) instead of failing the whole poll. Both flow steps
+    offer the field; sensor.py builds the sensors only when the
+    result says the inventory is on."""
+    tree = ast.parse((COMPONENT / "coordinator.py").read_text())
+    fns = {n.name: n for n in ast.walk(tree)
+           if isinstance(n, (ast.FunctionDef, ast.AsyncFunctionDef))}
+    helper = fns.get("_with_inventory")
+    assert helper, (
+        "no single place adds the inventory to a poll result")
+    gates = [n for n in ast.walk(helper)
+             if isinstance(n, ast.If)
+             and isinstance(n.test, ast.Attribute)
+             and n.test.attr == "_admin_url"]
+    assert gates, "the inventory is not gated on the admin URL"
+    inside = {n.func.id for g in gates for n in ast.walk(g)
+              if isinstance(n, ast.Call) and isinstance(n.func, ast.Name)}
+    assert {"config_dump", "summarize_config_dump"} <= inside, (
+        "the gated branch never fetches or summarizes the dump")
+    caught = set()
+    for node in ast.walk(helper):
+        if isinstance(node, ast.ExceptHandler) and node.type is not None:
+            caught.update(n.id for n in ast.walk(node.type)
+                          if isinstance(n, ast.Name))
+    assert {"AuthError", "ConnectError", "ResponseError"} <= caught, (
+        "a failed dump would fail the whole poll instead of marking "
+        "just the inventory sensors unavailable")
+    sstrings = {n.value for n in ast.walk(
+        ast.parse((COMPONENT / "sensor.py").read_text()))
+        if isinstance(n, ast.Constant) and isinstance(n.value, str)}
+    assert "inventory_enabled" in sstrings, (
+        "sensor.py does not check whether the inventory is on")
+    for key in ("inventory_binds", "inventory_routes",
+                "inventory_policies", "inventory_backends",
+                "inventory_models", "config_synchronized"):
+        assert key in sstrings, "sensor.py never builds %s sensors" % key
+    _, flow = _flow_fns()
+    for step in ("async_step_endpoints", "async_step_prometheus"):
+        assert "CONF_ADMIN_URL" in {n.id for n in ast.walk(flow[step])
+                                    if isinstance(n, ast.Name)}, (
+            "%s never offers the admin URL" % step)
+
+
+def test_cost_p95_and_inventory_sensors_are_built():
+    """The new sensors exist for the Prometheus source in either
+    mode (cost and p95 ride the same queries; the config sensors
+    ride the admin URL): pinned by the data keys and name shapes
+    sensor.py builds from, the p95 capped attribute, the synced /
+    not synced text state, and MONETARY — a device class HA has
+    (the parity scan above checks every class named in the
+    component against the HA fixture)."""
+    src = (COMPONENT / "sensor.py").read_text()
+    strings = {n.value for n in ast.walk(ast.parse(src))
+               if isinstance(n, ast.Constant) and isinstance(n.value, str)}
+    for key in ("cost_usd", "cost_models", "route_p95",
+                "route_p95_capped"):
+        assert key in strings, "sensor.py never builds %s sensors" % key
+    for name in ("Total spend", "%s spend", "%s p95 duration",
+                 "config synchronized", "synced", "not synced",
+                 "config binds", "config routes", "config policies",
+                 "config backends", "config models"):
+        assert name in strings, "no %r sensor name in sensor.py" % name
+    assert "MONETARY" in sensor_device_class_names(src), (
+        "the cost sensors carry no monetary device class")
+
+
+def test_open_source_only_wording():  # verifier: guard-test
+    """Everything here drives the OPEN-SOURCE agentgateway: no
+    wording from a commercial edition or its marketing metrics
+    anywhere in the tree — docs and fixtures included, not just
+    the sources. The needles are built from adjacent literals so
+    this file itself stays clean (the packaging scan checks the
+    same thing for its own needles)."""
+    needles = ("enter" "prise", "click" "house", "solo" ".io")
+    planted = "an enter" "prise gateway, click" "house storage, solo" ".io"
+    assert all(n in planted for n in needles), (
+        "the planted string does not contain every needle: the scan "
+        "would pass on a broken needle list")
+    checked = 0
+    for path in sorted(TOOL.rglob("*")):
+        if path.suffix not in (".py", ".md", ".json"):
+            continue
+        if "__pycache__" in path.parts or ".git" in path.parts:
+            continue
+        checked += 1
+        text = path.read_text(encoding="utf-8").lower()
+        for needle in needles:
+            assert needle not in text, (
+                "%r appears in %s: everything here is the open-source "
+                "gateway" % (needle, path))
+    assert checked >= 20, (
+        "the scan covered only %d files: it is not looking at the "
+        "tree" % checked)
 
 
 # --- the sensor device classes are ones HA has (review) -------------------

@@ -149,6 +149,40 @@ def test_translations_cover_every_strings_key():  # verifier: guard-test
     assert not extra, "strings.json lacks %s" % sorted(extra)
 
 
+def string_values(obj):
+    """Every string value in a nested JSON object."""
+    if isinstance(obj, dict):
+        for value in obj.values():
+            yield from string_values(value)
+    elif isinstance(obj, list):
+        for value in obj:
+            yield from string_values(value)
+    elif isinstance(obj, str):
+        yield obj
+
+
+def test_strings_selector_is_top_level():
+    """hassfest reads selector translations from the TOP level of
+    strings.json; a "selector" block nested under config or options
+    is invisible to HA, and the fields render with no labels. And no
+    flow text carries a URL: HA shows descriptions as-is, so the
+    example URLs live in the docs and reach the UI through
+    description placeholders instead."""
+    for name in ("strings.json",
+                 "translations/en.json"):
+        doc = json.loads((COMPONENT / name).read_text(encoding="utf-8"))
+        nested = sorted(p for p in flat_keys(doc)
+                        if p[-1] == "selector" and len(p) > 1)
+        assert not nested, (
+            "%s nests selectors under %s: they belong at the top level"
+            % (name, nested))
+        urls = sorted(v for v in string_values(doc)
+                      if "http://" in v or "https://" in v)
+        assert not urls, (
+            "%s puts a URL in flow text (%s): use the docs and "
+            "description placeholders" % (name, urls))
+
+
 def test_brand_icons_are_pngs():  # verifier: guard-test
     """HA 2026.x serves brand/icon.png and brand/icon@2x.png from the
     integration folder; both must exist and be real PNGs."""

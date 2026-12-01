@@ -1,6 +1,7 @@
 """agw_client: the testable core of the Agentgateway Home Assistant
-integration. Two halves in one module, and NO homeassistant
-imports -- everything here runs and is tested with plain pytest.
+integration. Three halves in one module -- chat, metrics,
+and the admin-API inventory -- and NO homeassistant imports: everything
+here runs and is tested with plain pytest.
 
 Chat half: talk to any OpenAI-compatible LLM route agentgateway serves.
 base_url ends at /v1; the route answers GET <base>/models and POST
@@ -42,7 +43,21 @@ tokens / error rate per gateway -- each group capped at top_n
 values, biggest first, and each query built through the promql_*
 builders with the chosen window. Mean durations are ratios of
 increases, never histogram_quantile: the quantile answers ~1e308
-for long-running routes because their requests pass the top bucket.
+for long-running routes -- from inside the +Inf bucket, or
+interpolating inside the gateway's float-max-sized top finite
+bucket (measured 2026-12-01).
+
+Everything all three halves read is open-source agentgateway:
+the metric families above plus
+`agentgateway_gen_ai_client_cost_usd_total`
+(cost, total and per model over the window) and the
+`agentgateway_config_synchronized` gauge, the request-duration
+histogram for a clamped per-route p95 (a quantile that runs away --
+into the +Inf bucket or the gateway's float-max-sized top bucket --
+reports the largest usable finite bucket bound with capped=True, a
+"> x seconds" reading, never ~1e308), and the admin API's
+`GET /config_dump`, whose stores give the inventory counts (binds,
+routes, policies, backends, models) in both deployment modes.
 
 The API key travels only in the Authorization header. It never reaches
 an exception message, a log line or a repr: error text carries the URL
@@ -70,8 +85,9 @@ TIME_TO_FIRST_TOKEN = "agentgateway_gen_ai_server_time_to_first_token"
 REQUESTS = "agentgateway_requests"
 # The gateway-wide request duration histogram ("slowest paths").
 # Distinct from REQUEST_DURATION, which times the LLM requests; the
-# route query below is what the slowest-paths panel
-# reads, verified 2026-11-30 against this lab's Prometheus.
+# route queries below read it for the slowest-paths view and,
+# through its _bucket series, for the clamped per-route p95.
+# Verified 2026-11-30 against this lab's Prometheus.
 REQUEST_DURATION_SECONDS = "agentgateway_request_duration_seconds"
 # The MCP request counter. Verified 2026-11-30 with the _total
 # spelling: sum by (resource, server) (increase(...{method=
@@ -81,6 +97,13 @@ MCP_REQUESTS_TOTAL = "agentgateway_mcp_requests_total"
 # The per-output-token timer: ratio of increases, verified
 # 2026-11-30 (0.008 s in this lab).
 TIME_PER_OUTPUT_TOKEN = "agentgateway_gen_ai_server_time_per_output_token"
+# The spend counter and the config-synchronization gauge. Both
+# are open-source agentgateway families (agentgateway's
+# schema/metrics.md, checked 2026-11-30): cost carries the
+# gen_ai_request_model label, so spend reads per model as well as in
+# total; the gauge is 1 when the gateway has its config applied.
+COST = "agentgateway_gen_ai_client_cost_usd_total"
+CONFIG_SYNCHRONIZED = "agentgateway_config_synchronized"
 # The requests counter's OTHER spelling. The pods' :15020 text serves
 # the bare name (measured 2026-11-30, fixtures/metrics_15020.txt), but
 # a Prometheus that parsed the scrape as OpenMetrics normalizes
@@ -104,6 +127,17 @@ DEFAULT_WINDOW = "24h"
 # How many per-value sensors each per-route / per-tool / per-gateway
 # group creates; values beyond the cap are not created.
 DEFAULT_TOP_N = 8
+# The p95 clamp threshold: measured 2026-11-30 and again
+# 2026-12-01 (fixtures/live/prom_route_p95_trap_routes.json), a
+# histogram_quantile over the duration histogram answers ~1e308 for
+# long-running routes -- the quantile extrapolates without bound
+# inside +Inf, and the gateway also serves a float-max-sized TOP
+# FINITE le (a 300+ digit label), inside which the quantile
+# interpolates to ~1e308 as well. A quantile at or above this is
+# read as "beyond the usable histogram": the sensor reports the
+# route's largest finite bucket bound BELOW this threshold with
+# capped=True instead -- a "> x" reading, never a ~1e300 one.
+P95_CLAMP_THRESHOLD = 1e300
 
 
 def _bad_window(window):
@@ -282,6 +316,48 @@ def promql_gateway_errors(window=DEFAULT_WINDOW):
     return ('sum by (gateway) (increase({__name__=~"%s|%s",'
             'status=~"5.."}%s))'
             % (REQUESTS, REQUESTS_TOTAL, _window_clause(window)))
+
+
+# The open-source additions: cost, the config-synchronization
+# gauge, and the per-route p95. Every family here is one an
+# open-source agentgateway serves (its schema/metrics.md), in both
+# deployment modes.
+def promql_cost_total(window=DEFAULT_WINDOW):
+    return "sum(increase(%s%s))" % (COST, _window_clause(window))
+
+
+def promql_cost_by_model(window=DEFAULT_WINDOW):
+    return ("sum by (gen_ai_request_model) (increase(%s%s))"
+            % (COST, _window_clause(window)))
+
+
+def promql_config_synchronized():
+    """The config-synchronization gauge: min across the gateways, so
+    one replica that never synced its config reads 0. A gauge of the
+    current state — no window clause."""
+    return "min(%s)" % CONFIG_SYNCHRONIZED
+
+
+def promql_route_p95(window=DEFAULT_WINDOW):
+    """The p95 request duration per route. Unlike the mean
+    duration (a ratio of increases, see promql_route_duration), this
+    IS a histogram_quantile — which is exactly why its answer is
+    clamped downstream: long-running routes answer ~1e308 (their
+    quantile interpolates inside the +Inf bucket or inside the
+    gateway's float-max-sized top finite bucket, measured
+    2026-12-01), and summarize_prometheus replaces that with the
+    usable bucket bound, capped (see P95_CLAMP_THRESHOLD)."""
+    return ('histogram_quantile(0.95, sum by (route, le) '
+            '(increase(%s_bucket%s)))'
+            % (REQUEST_DURATION_SECONDS, _window_clause(window)))
+
+
+def promql_route_buckets(window=DEFAULT_WINDOW):
+    """The same histogram's bucket increases by route and `le`: the
+    source of the largest finite bucket bound the p95 clamp
+    reports."""
+    return ('sum by (route, le) (increase(%s_bucket%s))'
+            % (REQUEST_DURATION_SECONDS, _window_clause(window)))
 
 
 class GatewayError(Exception):
@@ -687,6 +763,12 @@ def summarize_metrics(samples_by_endpoint, previous=None, now=None,
     breakdown_request_totals = {}
     sums = {TIME_TO_FIRST_TOKEN: 0.0, REQUEST_DURATION: 0.0}
     counts = {TIME_TO_FIRST_TOKEN: 0.0, REQUEST_DURATION: 0.0}
+    # the spend counter (since-start here, like every other
+    # endpoints counter) and the config-synchronization gauge
+    cost_seen = False
+    cost_total = 0.0
+    cost_by_model = {}
+    sync_values = []
     for _url, samples in samples_by_endpoint.items():
         for s in samples:
             if s.name == TOKEN_USAGE + "_sum":
@@ -711,6 +793,15 @@ def summarize_metrics(samples_by_endpoint, previous=None, now=None,
                             or BREAKDOWN_UNKNOWN)
                     breakdown_request_totals[bkey] = \
                         breakdown_request_totals.get(bkey, 0.0) + s.value
+            elif s.name == COST:
+                cost_seen = True
+                cost_total += s.value
+                model = s.labels.get("gen_ai_request_model")
+                if model:
+                    cost_by_model[model] = \
+                        cost_by_model.get(model, 0.0) + s.value
+            elif s.name == CONFIG_SYNCHRONIZED:
+                sync_values.append(s.value)
             elif s.name.startswith((TIME_TO_FIRST_TOKEN + "_sum",
                                     TIME_TO_FIRST_TOKEN + "_count",
                                     REQUEST_DURATION + "_sum",
@@ -774,6 +865,13 @@ def summarize_metrics(samples_by_endpoint, previous=None, now=None,
         "request_rate": rate(requests_total, prev.get("requests")),
         "mean_ttft": window_mean(TIME_TO_FIRST_TOKEN),
         "mean_duration": window_mean(REQUEST_DURATION),
+        # spend (since-start here) and the sync gauge — min
+        # across replicas, so one replica that never synced reads 0;
+        # an absent metric is None (unavailable), never 0
+        "cost_usd": cost_total if cost_seen else None,
+        "cost_by_model": cost_by_model,
+        "config_synchronized": (min(sync_values) if sync_values
+                                else None),
         "breakdown_label": breakdown_label if breakdown else None,
         # what the NEXT poll diffs against; the coordinator keeps the
         # whole dict and hands it back as `previous`.
@@ -870,6 +968,38 @@ def _top_grouped(values, top_n):
     return dict(ordered[:top_n])
 
 
+def _largest_finite_le(buckets):
+    """{route: largest usable finite `le` bucket bound} for a bucket
+    vector (the p95 clamp). The bound comes from the series'
+    labels, not its value: a bucket exists whether or not it saw
+    traffic in the window. "+Inf" is not a bound — and neither is a
+    float-max-sized one: measured 2026-12-01 against this lab's
+    gateway, the top finite le is a 300+ digit string (fixtures/
+    live/prom_route_buckets.json, redacted there to "<redacted>" by
+    the capture tool's secret scrubber), which is what makes the
+    quantile answer ~1e308 in the first place. A bound at or above
+    P95_CLAMP_THRESHOLD would re-report the very number the clamp
+    exists to remove, so it is skipped along with unparseable labels
+    (that redacted one included); a route with no usable bound has
+    none."""
+    out = {}
+    for item in buckets or []:
+        metric = item.get("metric") or {}
+        le = metric.get("le")
+        if le is None or le == "+Inf":
+            continue
+        try:
+            bound = float(le)
+        except ValueError:
+            continue
+        if not math.isfinite(bound) or bound >= P95_CLAMP_THRESHOLD:
+            continue
+        route = metric.get("route") or BREAKDOWN_UNKNOWN
+        if bound > out.get(route, float("-inf")):
+            out[route] = bound
+    return out
+
+
 def summarize_prometheus(token_types, requests_result, models,
                          ttft=None, duration=None,
                          breakdown_tokens=None, breakdown_requests=None,
@@ -879,7 +1009,10 @@ def summarize_prometheus(token_types, requests_result, models,
                          route_requests=None, route_duration=None,
                          mcp_tools=None, time_per_output_token=None,
                          gateway_requests=None, gateway_tokens=None,
-                         gateway_errors=None):
+                         gateway_errors=None,
+                         cost_total=None, cost_by_model=None,
+                         config_synchronized=None,
+                         route_p95=None, route_buckets=None):
     """The same metrics dict as summarize_metrics, built from recorded
     instant-vector results: increases over `window` for the totals,
     and those totals divided by the window's minutes for the rates.
@@ -903,6 +1036,19 @@ def summarize_prometheus(token_types, requests_result, models,
     gateway_tokens + gateway_error_rates (each gateway's own 5xx over
     its own requests, ×100 — a gateway absent from the error series
     has no rate, not a 0).
+
+    The open-source results add: cost_usd + cost_by_model (the
+    spend counter over the window; an absent metric is None / {},
+    unavailable, never 0), config_synchronized (the gauge, min
+    across gateways; None when absent), and route_p95 +
+    route_p95_capped — the p95 over the same top_n-by-requests route
+    set, with the clamp: a quantile at or above P95_CLAMP_THRESHOLD
+    (~1e308 — answered from inside the +Inf bucket, or, measured
+    2026-12-01, from inside the gateway's float-max-sized top
+    finite bucket) comes back as that route's largest usable finite
+    `le` bucket bound with capped=True, and a capped route with no
+    usable bound to clamp against is left out (unavailable) rather
+    than reported as ~1e308.
 
     An EMPTY result vector — or a failed query, which the coordinator
     hands in as None — is None, never 0.0: "this Prometheus has no
@@ -959,6 +1105,32 @@ def summarize_prometheus(token_types, requests_result, models,
         result["slowest_route"] = {"route": slowest,
                                    "seconds": durations_all[slowest]}
 
+    # --- p95 per route, on the same top_n-by-requests set ---
+    p95 = _group_values(route_p95, "route")
+    le_bounds = _largest_finite_le(route_buckets)
+    p95_out = {}
+    p95_capped = {}
+    for route in routes:
+        if route not in p95:
+            continue
+        value = p95[route]
+        if value >= P95_CLAMP_THRESHOLD:
+            # the quantile ran away — inside +Inf, or (measured
+            # 2026-12-01) interpolating inside the gateway's
+            # float-max-sized top finite bucket: report the largest
+            # usable finite bound and mark it capped (a "> x
+            # seconds" reading) — never ~1e308; and with no usable
+            # bound there is nothing to report, so the route stays
+            # unavailable
+            bound = le_bounds.get(route)
+            if bound is None:
+                continue
+            value = bound
+            p95_capped[route] = True
+        p95_out[route] = value
+    result["route_p95"] = p95_out
+    result["route_p95_capped"] = p95_capped
+
     # --- MCP tool calls ---
     tools = _top_grouped(_group_values(mcp_tools, "resource"), top_n)
     result["mcp_tools"] = tools
@@ -1000,6 +1172,15 @@ def summarize_prometheus(token_types, requests_result, models,
         g: gw_errors[g] / gateways[g] * 100 for g in gateways
         if g in gw_errors and gateways[g] > 0}
 
+    # --- cost and the sync gauge (open-source families) ---
+    # an absent cost metric is None / {} — unavailable, not 0 spend
+    cost_map = _vector_values(cost_total)
+    result["cost_usd"] = cost_map.get("") if cost_map else None
+    result["cost_by_model"] = _group_values(cost_by_model,
+                                            "gen_ai_request_model")
+    sync_map = _vector_values(config_synchronized)
+    result["config_synchronized"] = sync_map.get("") if sync_map else None
+
     if breakdown_label:
         btoken_map = _group_values(breakdown_tokens, breakdown_label)
         breq_map = _group_values(breakdown_requests, breakdown_label)
@@ -1018,3 +1199,45 @@ def summarize_prometheus(token_types, requests_result, models,
             "top_breakdown": top_breakdown,
         })
     return result
+
+
+# ---------------------------------------------------------------------------
+# inventory: the admin API's /config_dump
+# ---------------------------------------------------------------------------
+
+# The five stores the inventory sensors count. The admin dump is the
+# open-source StoresDump (agentgateway's schema/admin.json): top-level
+# keys workloads, services, binds, routes, policies, backends,
+# models, version, config — served by both the standalone adminAddr
+# and the Kubernetes data-plane admin.
+INVENTORY_KEYS = ("inventory_binds", "inventory_routes",
+                  "inventory_policies", "inventory_backends",
+                  "inventory_models")
+
+
+def config_dump(admin_url, session):
+    """GET <admin>/config_dump -> the StoresDump dict. Errors are the
+    module's usual ones: the admin API is a plain HTTP endpoint, no
+    key, and a non-object answer is a ResponseError (a list or a
+    string is not a dump, and counting it would invent numbers)."""
+    url = admin_url.rstrip("/") + "/config_dump"
+    data = _json_or_raise(_request("GET", url, session), url)
+    if not isinstance(data, dict):
+        raise ResponseError("%s answered JSON that is not an object"
+                            % url)
+    return data
+
+
+def summarize_config_dump(dump):
+    """The inventory counts from a StoresDump: {"inventory_<store>":
+    int}. A store the dump does not carry — or one that is not a
+    list/dict — reads None: unavailable, not 0.
+    A gateway whose dump genuinely has 3 routes says 3; one that
+    never answered a `policies` store says nothing about policies."""
+    out = {}
+    for store in ("binds", "routes", "policies", "backends", "models"):
+        value = (dump or {}).get(store)
+        out["inventory_" + store] = (len(value)
+                                     if isinstance(value, (list, dict))
+                                     else None)
+    return out

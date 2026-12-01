@@ -9,9 +9,14 @@ Setup has two steps.
 |---|---|
 | Base URL | An OpenAI-compatible route on your gateway, ending in `/v1` (for example `https://gateway.example/v1`). |
 | API key | The bearer key the route expects. Leave it empty if the route is open. |
+| Deployment mode | `standalone` (default) or `kubernetes`. |
 
 The flow calls `GET /v1/models` once to check the URL and key. The key is sent only in the
 `Authorization` header and never appears in logs or error messages.
+
+The deployment mode only shapes the next step's defaults and help: a standalone gateway's stats
+and admin servers sit on the route's host, so those fields pre-fill; in Kubernetes the pods are
+elsewhere, so they start blank. Both metrics sources stay selectable in either mode.
 
 ## 2. Metrics source (optional)
 
@@ -22,6 +27,17 @@ The flow calls `GET /v1/models` once to check the URL and key. The key is sent o
 | **Skip** | Conversation agent only, no sensors. |
 
 The source is polled once during setup. A source that returns nothing is rejected there instead of showing zeros.
+
+### Admin API URL (optional)
+
+Both metric sources also ask for an **Admin API URL**: the gateway's admin address
+(`config.adminAddr`, conventionally port `15000`), pre-filled in standalone mode and blank in
+Kubernetes. Set, it enables the config inventory sensors — `config binds`, `config routes`,
+`config policies`, `config backends`, `config models` and `config synchronized` — read from the
+admin API's `GET /config_dump`. By default the admin API listens only on `localhost`, on the
+gateway's host or inside its pod, so it must be reachable from Home Assistant for those sensors
+to exist; leave the field empty and they are never created. A configured admin API that is
+unreachable marks only the inventory sensors unavailable.
 
 ## Options
 
@@ -35,7 +51,8 @@ Open the integration's **⋮ → Configure** menu. Saving reloads the entry, so 
 | Max tokens | 4096 | Reply length limit. |
 | Temperature | 0.7 | Sampling temperature. |
 | Poll interval | 60 s | How often metrics are read. |
-| Breakdown label | (empty, off) | See [Per-caller breakdown](#per-caller-breakdown-optional). |
+| Per-caller breakdown | off | Ticks the breakdown on or off. See [Per-caller breakdown](#per-caller-breakdown-optional). |
+| Breakdown label | `agent` | The metric label to group by, while the breakdown is on. |
 | Window | `24h` | Prometheus only: `1h`, `6h`, `24h` or `7d`. Per-minute values divide by the window's minutes. |
 | Top N | 8 | Prometheus only: how many route, MCP-tool and gateway sensors each group creates. |
 | LLM-only breakdown | on | Prometheus only: breakdown request counts include only `protocol="llm"` traffic. |
@@ -45,10 +62,15 @@ is kept by Home Assistant, so follow-up questions work, and replies stream token
 
 ## Per-caller breakdown (optional)
 
-The breakdown is off by default. Set **Breakdown label** to any label your gateway's metrics carry,
-such as `route`, `gen_ai_system`, or one you add yourself. Tokens and requests are then also grouped
-by that label: the integration creates a `<value> tokens` and a `<value> requests` sensor for each
-value it sees, plus a `top <label>` sensor naming the value with the most tokens.
+The breakdown is off by default: tick **Per-caller breakdown** and set **Breakdown label** to any
+label your gateway's metrics carry, such as `route`, `gen_ai_system`, or one you add yourself
+(the label field comes pre-filled with `agent`). Tokens and requests are then also grouped by
+that label: the integration creates a `<value> tokens` and a `<value> requests` sensor for each
+value it sees, plus a `top <label>` sensor naming the value with the most tokens. Turning the
+checkbox off removes those sensors again.
+
+Installs that set a breakdown label before the checkbox existed keep their sensors through the
+upgrade: a saved non-empty label with no checkbox saved yet counts as enabled.
 
 To see usage per caller, label traffic with API-key metadata in agentgateway. Give each API key
 entry a caller name in its metadata:

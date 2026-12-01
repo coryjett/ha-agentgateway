@@ -1,0 +1,27 @@
+{
+ "captured_at": "2026-12-01T08:21:18Z",
+ "capture": "prom_query",
+ "request": {
+  "method": "GET",
+  "url": "http://kube-prometheus-stack-prometheus.telemetry.svc:9090/api/v1/query",
+  "params": {
+   "query": "min(agentgateway_config_synchronized)"
+  }
+ },
+ "status": 200,
+ "response": {
+  "status": "success",
+  "data": {
+   "resultType": "vector",
+   "result": [
+    {
+     "metric": {},
+     "value": [
+      1796113278.101,
+      "1"
+     ]
+    }
+   ]
+  }
+ }
+}

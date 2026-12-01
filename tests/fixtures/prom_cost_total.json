@@ -1,0 +1,13 @@
+{
+  "_note": "HAND-MADE fixture in the standard Prometheus /api/v1/query response shape: the answer to promql_cost_total — sum(increase(agentgateway_gen_ai_client_cost_usd_total[24h])). The metric family is open-source agentgateway (its schema/metrics.md, checked 2026-11-30); the value is representative, not a live capture. An agentgateway that does not track cost answers an EMPTY vector — the sensor goes unavailable, never $0.",
+  "status": "success",
+  "data": {
+    "resultType": "vector",
+    "result": [
+      {
+        "metric": {},
+        "value": [1764489600, "12.34"]
+      }
+    ]
+  }
+}

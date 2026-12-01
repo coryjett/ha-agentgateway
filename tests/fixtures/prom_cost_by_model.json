@@ -1,0 +1,17 @@
+{
+  "_note": "HAND-MADE fixture in the standard Prometheus /api/v1/query response shape: the answer to promql_cost_by_model — sum by (gen_ai_request_model) (increase(agentgateway_gen_ai_client_cost_usd_total[24h])). The per-model values sum to prom_cost_total's 12.34; the model names are generic, the integration hard-codes none.",
+  "status": "success",
+  "data": {
+    "resultType": "vector",
+    "result": [
+      {
+        "metric": {"gen_ai_request_model": "model-a"},
+        "value": [1764489600, "8.0"]
+      },
+      {
+        "metric": {"gen_ai_request_model": "model-b"},
+        "value": [1764489600, "4.34"]
+      }
+    ]
+  }
+}

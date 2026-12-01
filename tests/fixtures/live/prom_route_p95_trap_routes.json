@@ -1,0 +1,80 @@
+{
+ "captured_at": "2026-12-01T08:25:23Z",
+ "capture": "prom_query",
+ "request": {
+  "method": "GET",
+  "url": "http://kube-prometheus-stack-prometheus.telemetry.svc:9090/api/v1/query",
+  "params": {
+   "query": "histogram_quantile(0.95, sum by (route, le) (increase(agentgateway_request_duration_seconds_bucket{route=~\"agents/mcp|agents/reviewer|agents/verifier|agents/researcher|llm/strata|home-dashboard/http-to-https-redirect\"}[24h])))"
+  }
+ },
+ "status": 200,
+ "response": {
+  "status": "success",
+  "data": {
+   "resultType": "vector",
+   "result": [
+    {
+     "metric": {
+      "route": "agents/reviewer"
+     },
+     "value": [
+      1796113523.155,
+      "1.0225936204073788e+308"
+     ]
+    },
+    {
+     "metric": {
+      "route": "agents/verifier"
+     },
+     "value": [
+      1796113523.155,
+      "1.1574559016754748e+308"
+     ]
+    },
+    {
+     "metric": {
+      "route": "home-dashboard/http-to-https-redirect"
+     },
+     "value": [
+      1796113523.155,
+      "NaN"
+     ]
+    },
+    {
+     "metric": {
+      "route": "llm/strata"
+     },
+     "value": [
+      1796113523.155,
+      "55.179313871294994"
+     ]
+    },
+    {
+     "metric": {
+      "route": "agents/mcp"
+     },
+     "value": [
+      1796113523.155,
+      "1.2618000582851286e+308"
+     ]
+    },
+    {
+     "metric": {
+      "route": "agents/researcher"
+     },
+     "value": [
+      1796113523.155,
+      "3.530344967882316e+307"
+     ]
+    }
+   ]
+  },
+  "infos": [
+   "PromQL info: input to histogram_quantile needed to be fixed for monotonicity (see https://prometheus.<redacted>/#histogram_quantile), from buckets 1.7976931348623157e+308 to 1.7976931348623157e+308, with a max diff of 1.2e+04, over 1 samples from 2026-12-01T08:25:23Z to 2026-12-01T08:25:23Z (1:26)"
+  ]
+ },
+ "redacted": {
+  "opaque": 1
+ }
+}
