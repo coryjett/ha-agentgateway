@@ -1,0 +1,5 @@
+# The CI test harness: pytest-homeassistant-custom-component pins the
+# homeassistant core it tests against (0.13.375 pins 2026.10.4), so
+# this one pin keeps the suite, the core version and HA's own
+# dependencies in lockstep.
+pytest-homeassistant-custom-component==0.13.375

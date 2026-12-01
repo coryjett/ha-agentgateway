@@ -3,10 +3,11 @@ tree's parseability, the strings/translations, the invariants that keep
 the pieces pointed at each other, and the HA names the platforms name
 pinned against fixtures captured from the pinned upstream release —
 including every SensorDeviceClass member sensor.py uses (review:
-PERCENTAGE is not one, and naming it fails the platform import). HA
-itself is not installable in CI, so the glue is compile-checked and
-pinned by structure; every byte of behaviour that can be tested without
-HA lives in test_chat.py and test_metrics.py against agw_client."""
+PERCENTAGE is not one, and naming it fails the platform import). CI
+installs the HA test harness (requirements_test.txt), but these checks
+deliberately stay HA-free: the glue is compile-checked and pinned by
+structure; every byte of behaviour that can be tested without HA lives
+in test_chat.py and test_metrics.py against agw_client."""
 import ast
 import builtins
 import importlib.util
@@ -149,8 +150,9 @@ def test_glue_files_use_only_names_they_import_or_define():
     """The review's failing case: coordinator.py read
     DEFAULT_BREAKDOWN_LABEL without importing it — ast.parse is happy
     with that, and every entry with a metrics source died at setup
-    with NameError. HA is not installable in CI, so the check is
-    static: every plain name a glue module reads must be imported,
+    with NameError. The check is static by design — CI installs
+    the HA harness, but it does not depend on it: every plain name
+    a glue module reads must be imported,
     defined in the module, or a builtin."""
     allowed = set(dir(builtins)) | {"__name__"}
 
@@ -1055,9 +1057,10 @@ def test_open_source_only_wording():  # verifier: guard-test
 
 # --- the sensor device classes are ones HA has (review) -------------------
 #
-# The suite never imports sensor.py — HA is not installable in CI — so a
-# device class the enum does not have is invisible here and fatal in
-# HA: the AttributeError fires while the platform is imported, HA logs
+# The suite never imports sensor.py — these checks stay HA-free by
+# design — so a device class the enum does not have is invisible here
+# and fatal in HA: the AttributeError fires while the platform is
+# imported, HA logs
 # an ImportError, and NO sensor of the integration sets up. An
 # earlier integration hit exactly this with
 # BinarySensorDeviceClass.ACTIVITY; the review caught
