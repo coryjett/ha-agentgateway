@@ -60,6 +60,15 @@ Open the integration's **⋮ → Configure** menu. Saving reloads the entry, so 
 Once a model is set, the agent appears under **Settings → Voice assistants**. Conversation history
 is kept by Home Assistant, so follow-up questions work, and replies stream token by token.
 
+## Change settings later
+
+**⋮ → Reconfigure** changes the deployment mode, the metrics source fields and the admin URL on
+an existing entry — no delete-and-re-add, so the entry keeps its id and every sensor keeps its
+entity id. The form comes up with the entry's current values; before saving, the metrics source
+is polled once and a set admin URL must answer `GET /config_dump`, so a reconfigure cannot save
+a source that would read as zeros. The route URL and API key are the entry's identity and are
+not offered; changing those still means re-adding the integration.
+
 ## Per-caller breakdown (optional)
 
 The breakdown is off by default: tick **Per-caller breakdown** and set **Breakdown label** to any

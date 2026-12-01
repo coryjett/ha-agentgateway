@@ -19,6 +19,14 @@ bind config.statsAddr/adminAddr to a reachable address); kubernetes
 lists `prometheus` first, leaves the URL fields blank, and says the
 data-plane admin listens on localhost:15000 in the pod and must be
 exposed to use inventory.
+Step `reconfigure` (the entry's ⋮ → Reconfigure): the deployment
+mode, the metrics source fields and the admin URL of an EXISTING
+entry, each defaulting to its current value, validated the way the
+setup steps validate — one poll of the source the entry uses, and
+one /config_dump when an admin URL is set — then saved with
+async_update_reload_and_abort. The entry, its unique id and its
+entity ids survive; the route URL and key are not offered, they are
+the entry's identity.
 The options flow holds the conversation settings: model (from
 list_models), prompt, the HA LLM API, max tokens, temperature, the
 metrics poll interval (default 60 s), the per-caller breakdown (a
@@ -46,6 +54,7 @@ from .agw_client import (
     ResponseError,
     DEFAULT_TIMEOUT,
     PROMQL_REQUESTS,
+    config_dump,
     is_valid_label_name,
     list_models,
     parse_prometheus_text,
@@ -116,10 +125,11 @@ def _probe_endpoints(urls):
     return True
 
 
-# Per-mode help for the two metrics steps' descriptions, passed
-# as the {mode_help} placeholder: what to bind or expose on the user's
-# gateway so the picked source — and the optional admin URL that
-# enables the inventory sensors — is reachable from Home Assistant.
+# Per-mode help for the metrics steps' and the reconfigure step's
+# descriptions, passed as the {mode_help} placeholder: what to bind
+# or expose on the user's gateway so the picked source — and the
+# optional admin URL that enables the inventory sensors — is
+# reachable from Home Assistant.
 _MODE_HELP = {
     (SOURCE_ENDPOINTS, MODE_STANDALONE):
         "Standalone: the stats server is config.statsAddr "
@@ -295,6 +305,97 @@ class AgentgatewayConfigFlow(config_entries.ConfigFlow, domain=DOMAIN):
                 CONF_DEPLOYMENT_MODE: self._deployment_mode,
                 **metrics_data,
             },
+        )
+
+    async def async_step_reconfigure(self, user_input=None):
+        """Settings → Devices & services → the entry's ⋮ →
+        Reconfigure: change the deployment mode, the metrics source
+        fields and the admin URL of an existing entry in place — no
+        delete-and-re-add, so the entry keeps its id, its unique id
+        stays the route URL, and every entity keeps its entity id.
+
+        The form defaults to what the entry has now, and the save
+        re-runs the setup validation: the source the entry uses gets
+        its one poll, and a set admin URL gets one /config_dump
+        (setup never probed the admin URL — a dead one only surfaced
+        as unavailable inventory sensors — so reconfigure checks it
+        once, before saving). The route URL and key are not offered:
+        they are the entry's identity, and changing those still
+        means re-adding the integration. A skipped-metrics entry has
+        no source fields and no admin URL to show: without a source
+        there is no coordinator to read either."""
+        entry = self._get_reconfigure_entry()
+        source = entry.data.get(CONF_METRICS_SOURCE)
+        errors = {}
+        if user_input is not None:
+            updates = {
+                CONF_DEPLOYMENT_MODE: user_input.get(
+                    CONF_DEPLOYMENT_MODE, DEFAULT_DEPLOYMENT_MODE),
+            }
+            if source == SOURCE_ENDPOINTS:
+                urls = _parse_url_list(user_input[CONF_METRICS_ENDPOINTS])
+                ok = await self.hass.async_add_executor_job(
+                    _probe_endpoints, urls)
+                if ok:
+                    updates[CONF_METRICS_ENDPOINTS] = urls
+                else:
+                    errors["base"] = "invalid_metrics"
+            elif source == SOURCE_PROMETHEUS:
+                url = user_input[CONF_PROMETHEUS_URL].strip()
+                try:
+                    await self.hass.async_add_executor_job(
+                        prometheus_query, url, PROMQL_REQUESTS,
+                        requests.Session())
+                except AuthError:
+                    errors["base"] = "auth"
+                except (ConnectError, ResponseError):
+                    errors["base"] = "invalid_metrics"
+                else:
+                    updates[CONF_PROMETHEUS_URL] = url
+            if source and CONF_ADMIN_URL in user_input:
+                admin = (user_input[CONF_ADMIN_URL] or "").strip()
+                updates[CONF_ADMIN_URL] = admin
+                if not errors and admin:
+                    try:
+                        await self.hass.async_add_executor_job(
+                            config_dump, admin, requests.Session())
+                    except (AuthError, ConnectError, ResponseError):
+                        errors["base"] = "invalid_admin_url"
+            if not errors:
+                # writes the new data, reloads the entry, ends the
+                # flow: same entry, same unique id, same entity ids
+                return self.async_update_reload_and_abort(
+                    entry, data_updates=updates)
+        mode = entry.data.get(CONF_DEPLOYMENT_MODE,
+                              DEFAULT_DEPLOYMENT_MODE)
+        schema = {
+            vol.Optional(CONF_DEPLOYMENT_MODE, default=mode):
+                vol.In(MODE_CHOICES),
+        }
+        if source == SOURCE_ENDPOINTS:
+            schema[vol.Optional(
+                CONF_METRICS_ENDPOINTS,
+                default="\n".join(
+                    entry.data.get(CONF_METRICS_ENDPOINTS, [])))] = str
+        elif source == SOURCE_PROMETHEUS:
+            schema[vol.Optional(
+                CONF_PROMETHEUS_URL,
+                default=entry.data.get(CONF_PROMETHEUS_URL, ""))] = str
+        if source:
+            schema[vol.Optional(
+                CONF_ADMIN_URL,
+                default=entry.data.get(CONF_ADMIN_URL, ""))] = str
+            # the mode's help also explains what to expose for the
+            # admin URL; a skipped entry shows neither
+            help_source = source
+        else:
+            help_source = SOURCE_PROMETHEUS
+        return self.async_show_form(
+            step_id="reconfigure",
+            data_schema=vol.Schema(schema),
+            errors=errors,
+            description_placeholders={
+                "mode_help": _MODE_HELP[(help_source, mode)]},
         )
 
 
