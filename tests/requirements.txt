@@ -1,7 +1,8 @@
 # agw_client.py talks HTTP with a requests.Session (the same session
 # object the tests stub). requests is what HA core itself ships, so the
-# installed integration needs no extra requirement — this file is for
-# the CI matrix pod, which is a bare python:3.12-slim. Where it is not
+# installed integration needs no extra requirement — CI installs it with
+# the HA test harness (requirements_test.txt); this file is for running
+# the suite on a bare interpreter without the harness. Where it is not
 # installed at all, tests/conftest.py stands in for the exception
 # classes the core catches and the tests raise, so the suite still
 # collects; the real package wins whenever it is importable.

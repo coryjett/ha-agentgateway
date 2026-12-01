@@ -1,0 +1,25 @@
+# The suite runs against the pinned HA test harness: the single pin in
+# requirements_test.txt brings homeassistant itself (0.13.375 pins
+# 2026.10.4) and its dependencies, so CI tests the integration against
+# the same core release the harness pins.
+name: Tests
+
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
+
+permissions: {}
+
+jobs:
+  pytest:
+    runs-on: "ubuntu-latest"
+    steps:
+      - uses: "actions/checkout@v4"
+      - uses: "actions/setup-python@v5"
+        with:
+          python-version: "3.14"
+      - name: Install the pinned test harness
+        run: pip install -r requirements_test.txt
+      - name: Run the suite
+        run: pytest -q

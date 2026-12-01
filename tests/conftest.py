@@ -4,9 +4,11 @@ The core (custom_components/agentgateway/agw_client.py) imports
 requests for exactly one thing: the `except requests.RequestException`
 around every HTTP call. The tests raise real requests exceptions
 (requests.ConnectionError) from their fake sessions. HA core ships
-requests, and CI installs tests/requirements.txt for the bare-python
-pod — but when neither is in play, every module that imports requests
-dies at import and the suite cannot even be collected.
+requests, CI installs it with the test harness
+(requirements_test.txt), and a bare local run installs
+tests/requirements.txt — but when none of that is in play, every
+module that imports requests dies at import and the suite cannot
+even be collected.
 
 So: use the real requests whenever it is importable, and when it is
 not, stand in with only the exception hierarchy the core and the
@@ -24,7 +26,7 @@ def _install_requests_stand_in():
     try:
         import requests  # noqa: F401
     except ImportError:
-        # not installed here (the bare-python test pod): fall
+        # not installed here (bare interpreter, no harness): fall
         # through and stand in with the hierarchy below
         requests = None
     if requests is not None:
