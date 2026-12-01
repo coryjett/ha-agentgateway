@@ -7,7 +7,9 @@ sensor-name list built from sensor.py (FIXED_SENSORS plus the dynamic
 name templates, slugified the way Home Assistant slugifies entity
 names), and every regex pattern it selects sensors with must match at
 least one such entity; keep the breakdown table inside a conditional
-card; and carry no lab-specific strings.
+card whose gate selects only the top <label> sensor — never the
+fixed top tool sensor, which exists with or without a breakdown;
+and carry no lab-specific strings.
 
 Needles for the lab scan are built from parts so this file passes the
 packaging scan, as in test_packaging.py.
@@ -31,7 +33,13 @@ LAB_AGENT = "cod" + "er"
 ALLOWED_CARD_TYPES = {"heading", "tile", "entity", "markdown",
                       "history-graph", "conditional"}
 # structural types of the sections view itself, plus the conditional
-# card's condition types (core automation conditions)
+# card's condition types: the conditional card "can also use the same
+# conditions as in automations, such as Entity state, Entity numeric
+# state, Template, Sun, Zone, and Device" — the breakdown gate is a
+# template condition, the only kind that can ask "does any top <label>
+# sensor exist?" without naming the label. See
+# https://www.home-assistant.io/dashboards/conditional/
+# ("Conditions options" and its "Template" section).
 ALLOWED_VIEW_TYPE = "sections"
 ALLOWED_SECTION_TYPE = "grid"
 ALLOWED_CONDITION_TYPES = {"state", "numeric_state", "template",
@@ -131,6 +139,17 @@ def markdown_contents(doc):
             yield card, card.get("content") or ""
 
 
+# a Jinja search test appears in two call shapes: the filter form
+# `is search('P')` and the selectattr form `selectattr(..., 'search', 'P')`
+SEARCH_TEST = re.compile(r"search\('([^']+)'\)|'search',\s*'([^']+)'")
+
+
+def search_patterns(text):
+    """Every regex a Jinja search test selects with, in either form."""
+    return [first or second
+            for first, second in SEARCH_TEST.findall(text)]
+
+
 def test_dynamic_sensor_names_stay_pinned_to_sensor_py():  # verifier: guard-test
     """The entity-id checks below instantiate these name templates;
     if sensor.py renames a dynamic sensor, the template must change
@@ -169,7 +188,7 @@ def test_only_core_card_types():
 
 def test_every_entity_id_pattern_matches_a_created_sensor():
     text = example_text()
-    patterns = re.findall(r"search\('([^']+)'\)", text)
+    patterns = search_patterns(text)
     assert patterns, "no sensor-selection patterns in the example"
     ids = created_entity_ids()
     for pattern in patterns:
@@ -198,13 +217,14 @@ def test_breakdown_table_is_wrapped_in_a_conditional():
         "the breakdown section must be the one conditional card")
     conditional = conditionals[0]
 
-    # the gate must not name a label: it tests that a top <label>
-    # sensor exists, so it works with any configured label and hides
-    # the section entirely when there is none
-    templates = [c.get("value_template", "")
-                 for c in conditional.get("conditions", [])]
-    assert any("top_" in template for template in templates), (
-        "the conditional must gate on the top <label> sensor")
+    # the gate must not name a label: it selects a top <label> sensor
+    # by pattern, so it works with any configured label and hides the
+    # section entirely when there is none
+    gate = " ".join(condition.get("value_template", "")
+                    for condition in conditional.get("conditions", []))
+    assert search_patterns(gate), (
+        "the conditional must gate on a sensor-id pattern, not a "
+        "hard-coded entity id or label name")
 
     inner = conditional.get("card") or {}
     assert inner.get("type") == "markdown", (
@@ -219,6 +239,42 @@ def test_breakdown_table_is_wrapped_in_a_conditional():
             assert "top.attributes.label" not in content, (
                 "the breakdown table must only live inside the "
                 "conditional card")
+
+
+def test_breakdown_gate_and_table_exclude_the_fixed_top_tool():
+    """`top tool` is a fixed sensor: created for every metrics entry
+    whether or not a breakdown label is set, and its attributes carry
+    no label. A gate that also matches it shows the "By <breakdown>"
+    section with no breakdown configured; a top-sensor pick that
+    matches it titles the table after the top MCP tool instead of the
+    configured label. So every pattern inside the conditional — gate
+    and inner selection alike — must match the top <label> sensor and
+    must not match top tool."""
+    conditional = next(node for node in iter_cards(example_doc())
+                       if node["type"] == "conditional")
+    source = " ".join(
+        [condition.get("value_template", "")
+         for condition in conditional.get("conditions", [])]
+        + [(conditional.get("card") or {}).get("content") or ""])
+    patterns = search_patterns(source)
+    assert patterns, "the conditional selects sensors by pattern"
+
+    ids = created_entity_ids()
+    assert "sensor.top_tool" in ids, (
+        "expected the fixed top tool sensor in the entity list")
+    top_label_ids = {entity_id for entity_id in ids
+                     if entity_id.startswith("sensor.top_")
+                     and entity_id != "sensor.top_tool"}
+    assert top_label_ids, "no top <label> sample in the entity list"
+    for pattern in patterns:
+        assert "sensor.top_tool" not in {
+                entity_id for entity_id in ids
+                if re.search(pattern, entity_id)}, (
+            "pattern %r also matches the always-present top tool sensor"
+            % pattern)
+    assert any(re.search(pattern, entity_id)
+               for pattern in patterns for entity_id in top_label_ids), (
+        "no conditional pattern selects the top <label> sensor")
 
 
 def test_example_has_no_lab_identity():

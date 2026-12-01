@@ -170,7 +170,11 @@ views:
       # condition on the top <label> sensor: whatever label you
       # configured, that sensor exists exactly when the breakdown
       # does, and with no breakdown configured the whole section is
-      # hidden.
+      # hidden. (The conditional card accepts the same conditions as
+      # automations, template included.) The pattern excludes the
+      # fixed `top tool` sensor, which is created whether or not a
+      # breakdown label is set, so the gate and the table's top-sensor
+      # pick only ever see the top <label> sensor.
       - type: grid
         cards:
           - type: conditional
@@ -178,13 +182,13 @@ views:
               - condition: template
                 value_template: >-
                   {{ states.sensor
-                     | selectattr('entity_id', 'search', '^sensor[.]top_[a-z0-9_]+$')
+                     | selectattr('entity_id', 'search', '^sensor[.]top_(?!tool$)[a-z0-9_]+$')
                      | list | count > 0 }}
             card:
               type: markdown
               content: |-
                 {% set top = states.sensor
-                             | selectattr('entity_id', 'search', '^sensor[.]top_[a-z0-9_]+$')
+                             | selectattr('entity_id', 'search', '^sensor[.]top_(?!tool$)[a-z0-9_]+$')
                              | list | first %}
                 {% if top %}
                 ### Top {{ top.attributes.label or 'caller' }}
