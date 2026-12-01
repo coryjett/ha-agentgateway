@@ -409,16 +409,30 @@ def test_window_choices_match_the_query_builders():
     the query builders accept agw_client.PROM_WINDOWS. Two lists that
     drift mean either an option that fails every poll or a window no
     one can pick — pin the same set, the same default, the same
-    top_n default."""
+    top_n default. Pinned by structure, not by exec: the core imports
+    requests at module level for its HTTP half, and this file's
+    checks run without it; a window constant that stops being a
+    module-level literal fails the missing-names assert loudly, not
+    silently."""
     const = load_const()
-    spec = importlib.util.spec_from_file_location(
-        "agw_client", TESTS / "agw_client.py")
-    agw = importlib.util.module_from_spec(spec)
-    spec.loader.exec_module(agw)
-    assert set(const.WINDOW_CHOICES) == set(agw.PROM_WINDOWS)
-    assert const.DEFAULT_WINDOW == agw.DEFAULT_WINDOW
-    assert const.DEFAULT_WINDOW in agw.PROM_WINDOWS
-    assert const.DEFAULT_TOP_N == agw.DEFAULT_TOP_N
+    tree = ast.parse((COMPONENT / "agw_client.py").read_text())
+    wanted = {"PROM_WINDOWS", "DEFAULT_WINDOW", "DEFAULT_TOP_N"}
+    agw = {}
+    for node in tree.body:
+        if (isinstance(node, ast.Assign) and len(node.targets) == 1
+                and isinstance(node.targets[0], ast.Name)
+                and node.targets[0].id in wanted):
+            try:
+                agw[node.targets[0].id] = ast.literal_eval(node.value)
+            except ValueError:
+                pass  # computed, not literal: the assert below fires
+    assert set(agw) == wanted, (
+        "agw_client.py no longer assigns %s as module-level literals"
+        % ", ".join(sorted(wanted - set(agw))))
+    assert set(const.WINDOW_CHOICES) == set(agw["PROM_WINDOWS"])
+    assert const.DEFAULT_WINDOW == agw["DEFAULT_WINDOW"]
+    assert const.DEFAULT_WINDOW in agw["PROM_WINDOWS"]
+    assert const.DEFAULT_TOP_N == agw["DEFAULT_TOP_N"]
 
 
 def test_options_flow_constrains_window_and_top_n():
