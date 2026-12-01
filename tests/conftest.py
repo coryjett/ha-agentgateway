@@ -26,7 +26,6 @@ import importlib.util
 import sys
 import types
 
-
 # --- custom integrations for the HA-backed tests -----------------------------
 #
 # With the CI harness installed (requirements_test.txt), the tests in
