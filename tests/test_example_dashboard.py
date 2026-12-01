@@ -8,8 +8,10 @@ name templates, slugified the way Home Assistant slugifies entity
 names), and every regex pattern it selects sensors with must match at
 least one such entity; keep the breakdown table inside a conditional
 card whose gate selects only the top <label> sensor — never the
-fixed top tool sensor, which exists with or without a breakdown;
-and carry no lab-specific strings.
+fixed top tool sensor, which exists with or without a breakdown —
+and head that section "By <label>" with the configured label, as the
+"By gateway" and "By model" sections are; and carry no lab-specific
+strings.
 
 Needles for the lab scan are built from parts so this file passes the
 packaging scan, as in test_packaging.py.
@@ -33,13 +35,16 @@ LAB_AGENT = "cod" + "er"
 ALLOWED_CARD_TYPES = {"heading", "tile", "entity", "markdown",
                       "history-graph", "conditional"}
 # structural types of the sections view itself, plus the conditional
-# card's condition types: the conditional card "can also use the same
-# conditions as in automations, such as Entity state, Entity numeric
-# state, Template, Sun, Zone, and Device" — the breakdown gate is a
-# template condition, the only kind that can ask "does any top <label>
-# sensor exist?" without naming the label. See
-# https://www.home-assistant.io/dashboards/conditional/
-# ("Conditions options" and its "Template" section).
+# card's condition types: the conditional card uses the same
+# conditions as in automations, template included — the breakdown
+# gate is a template condition, the only kind that can ask "does any
+# top <label> sensor exist?" without naming the label. Verified
+# against the HA frontend source (fetched 2026-12-01):
+# src/panels/lovelace/common/validate-condition.ts accepts template
+# conditions ("template / sun / zone / device / integrations: core
+# validates these"), and src/mixins/conditional-listener-mixin.ts
+# evaluates stateful conditions like it through core's
+# subscribe_condition.
 ALLOWED_VIEW_TYPE = "sections"
 ALLOWED_SECTION_TYPE = "grid"
 ALLOWED_CONDITION_TYPES = {"state", "numeric_state", "template",
@@ -239,6 +244,25 @@ def test_breakdown_table_is_wrapped_in_a_conditional():
             assert "top.attributes.label" not in content, (
                 "the breakdown table must only live inside the "
                 "conditional card")
+
+
+def test_breakdown_section_is_headed_by_the_configured_label():
+    """The brief names the breakdown section "By `<breakdown>`", like
+    the "By gateway" and "By model" sections, with the configured
+    label in the title — not "Top <label>". The label itself comes
+    from the top <label> sensor's label attribute."""
+    conditional = next(node for node in iter_cards(example_doc())
+                       if node["type"] == "conditional")
+    content = (conditional.get("card") or {}).get("content") or ""
+    heading = re.search(
+        r"(?m)^#+\s+(\w+) \{\{ top\.attributes\.label", content)
+    assert heading, (
+        "the breakdown table's title must be a markdown heading "
+        "reading the configured label from the top <label> sensor")
+    assert heading.group(1) == "By", (
+        "the breakdown section must be headed 'By <label>', as in the "
+        "'By gateway' and 'By model' sections, not '%s <label>'"
+        % heading.group(1))
 
 
 def test_breakdown_gate_and_table_exclude_the_fixed_top_tool():

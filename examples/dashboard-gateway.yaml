@@ -191,7 +191,7 @@ views:
                              | selectattr('entity_id', 'search', '^sensor[.]top_(?!tool$)[a-z0-9_]+$')
                              | list | first %}
                 {% if top %}
-                ### Top {{ top.attributes.label or 'caller' }}
+                ### By {{ top.attributes.label or 'caller' }}
 
                 Busiest: **{{ top.state }}** ({{ (top.attributes.tokens or 0) | round(0) | int }} tokens)
 
