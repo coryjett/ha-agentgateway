@@ -1,5 +1,5 @@
 """agw_client: the testable core of the Agentgateway Home Assistant
-integration (#901). Two halves in one module, and NO homeassistant
+integration. Two halves in one module, and NO homeassistant
 imports -- everything here runs and is tested with plain pytest.
 
 Chat half: talk to any OpenAI-compatible LLM route agentgateway serves.
@@ -21,7 +21,7 @@ counters summed across endpoints, plus per-minute rates between polls);
 a Prometheus server that already scrapes the gateways is the
 alternative for pods HA cannot reach (prometheus_query +
 summarize_prometheus: increases over the configured window -- 1h/6h/
-24h/7d, default 24h, #928 -- and the totals divided by the window's
+24h/7d, default 24h -- and the totals divided by the window's
 minutes for the rates). Both return the same core dict: tokens by
 gen_ai_token_type, tokens per gen_ai_request_model, requests, mean
 time-to-first-token and mean request duration, and per-minute rates.
@@ -34,15 +34,15 @@ agentgateway_requests_total. With the optional breakdown_label, both
 summarizers also group tokens and requests by that label's values
 (missing label -> "unknown") and name the top value.
 
-The Prometheus source adds the Enterprise-UI-parity groups (#928):
-error rate, errors by reason, requests and mean duration per route
-(plus the slowest route), MCP tool calls per tool (plus the top
-tool), mean time per output token, and requests / tokens / error
-rate per gateway -- each group capped at top_n values, biggest
-first, and each query built through the promql_* builders with the
-chosen window. Mean durations are ratios of increases, never
-histogram_quantile: the quantile answers ~1e308 for long-running
-routes because their requests pass the top bucket.
+The Prometheus source adds the error-rate, route, MCP-tool and
+per-gateway groups: error rate, errors by reason, requests and mean
+duration per route (plus the slowest route), MCP tool calls per tool
+(plus the top tool), mean time per output token, and requests /
+tokens / error rate per gateway -- each group capped at top_n
+values, biggest first, and each query built through the promql_*
+builders with the chosen window. Mean durations are ratios of
+increases, never histogram_quantile: the quantile answers ~1e308
+for long-running routes because their requests pass the top bucket.
 
 The API key travels only in the Authorization header. It never reaches
 an exception message, a log line or a repr: error text carries the URL
@@ -68,17 +68,17 @@ TOKEN_USAGE = "agentgateway_gen_ai_client_token_usage"
 REQUEST_DURATION = "agentgateway_gen_ai_server_request_duration"
 TIME_TO_FIRST_TOKEN = "agentgateway_gen_ai_server_time_to_first_token"
 REQUESTS = "agentgateway_requests"
-# The gateway-wide request duration histogram (#928 "slowest paths").
+# The gateway-wide request duration histogram ("slowest paths").
 # Distinct from REQUEST_DURATION, which times the LLM requests; the
-# route query below is what the Enterprise UI's slowest-paths panel
+# route query below is what the slowest-paths panel
 # reads, verified 2026-11-30 against this lab's Prometheus.
 REQUEST_DURATION_SECONDS = "agentgateway_request_duration_seconds"
-# The MCP request counter (#928). Verified 2026-11-30 with the _total
+# The MCP request counter. Verified 2026-11-30 with the _total
 # spelling: sum by (resource, server) (increase(...{method=
 # "tools/call"}[24h])) answers web_search 365, fetch_url 211,
 # grep_repo 141 and so on.
 MCP_REQUESTS_TOTAL = "agentgateway_mcp_requests_total"
-# The per-output-token timer (#928): ratio of increases, verified
+# The per-output-token timer: ratio of increases, verified
 # 2026-11-30 (0.008 s in this lab).
 TIME_PER_OUTPUT_TOKEN = "agentgateway_gen_ai_server_time_per_output_token"
 # The requests counter's OTHER spelling. The pods' :15020 text serves
@@ -93,16 +93,16 @@ TIME_PER_OUTPUT_TOKEN = "agentgateway_gen_ai_server_time_per_output_token"
 REQUESTS_TOTAL = REQUESTS + "_total"
 
 # Grouped under this when a sample or series lacks the breakdown label
-# (#901 brief: "Missing label on a sample = grouped under unknown").
+# (brief: "Missing label on a sample = grouped under unknown").
 BREAKDOWN_UNKNOWN = "unknown"
 
-# The Prometheus query window (#928): the options flow offers these
+# The Prometheus query window: the options flow offers these
 # four, default 24 h. The minutes are what the per-minute values
 # (rates, errors per minute) divide the window totals by.
 PROM_WINDOWS = {"1h": 60, "6h": 360, "24h": 1440, "7d": 10080}
 DEFAULT_WINDOW = "24h"
 # How many per-value sensors each per-route / per-tool / per-gateway
-# group creates (#928); values beyond the cap are not created.
+# group creates; values beyond the cap are not created.
 DEFAULT_TOP_N = 8
 
 
@@ -131,7 +131,7 @@ def _window_clause(window):
 
 
 # The Prometheus-source queries, all built with the chosen window
-# (#928: the hard-coded 24 h became the `window` option, and these
+# (the hard-coded 24 h became the `window` option, and these
 # builders are the only way to get a query). The ratio-of-increases
 # shape for the means is what a mean over the window means: sum of
 # deltas over count of deltas. The PROMQL_* constants are the
@@ -175,9 +175,9 @@ PROMQL_TTFT = promql_ttft()
 PROMQL_DURATION = promql_duration()
 
 
-# Prometheus queries for the optional breakdown label (#901): the same
+# Prometheus queries for the optional breakdown label: the same
 # token/request totals grouped by one more label the user's gateway
-# carries (this lab adds `agent` to its metrics in #904; any label
+# carries (this lab adds an `agent` label to its metrics; any
 # name works). Call them through promql_breakdown_* below, which
 # refuse a label name PromQL could not parse.
 def is_valid_label_name(label):
@@ -202,7 +202,7 @@ def promql_breakdown_tokens(label, window=DEFAULT_WINDOW):
 def promql_breakdown_requests(label, window=DEFAULT_WINDOW,
                               llm_only=False):
     """The requests total grouped by the breakdown label. With
-    `llm_only` (#928) only series with protocol="llm" count: without
+    `llm_only` only series with protocol="llm" count: without
     it the per-value requests sensors count ALL gateway traffic —
     web sites, GitLab — which is why a busy agent label can read more
     than the tokens it actually moved."""
@@ -214,7 +214,7 @@ def promql_breakdown_requests(label, window=DEFAULT_WINDOW,
                _window_clause(window)))
 
 
-# The Enterprise-UI-parity queries (#928): error rate, errors by
+# The extra Prometheus queries: error rate, errors by
 # reason, requests and mean duration by route, MCP tool calls, mean
 # time per output token, and the same three traffic views per
 # gateway. Every one was run against the live Prometheus 2026-11-30
@@ -471,11 +471,11 @@ def stream_events(lines):
     split across chunks -- id and name on the first, argument
     fragments after -- and is assembled per `index`. The stream must
     end with `data: [DONE]`; a stream that stops short is a truncated
-    answer, not a complete one (docs/false-green.md): the deltas it
+    answer, not a complete one: the deltas it
     did carry come out first, then the ResponseError says the answer
     was cut short, and the collector below never returns a partial
     one. This generator is what lets the conversation agent stream
-    the reply to HA token by token (#901 review)."""
+    the reply to HA token by token (review)."""
     calls = {}
     done = False
     for line in lines:
@@ -556,7 +556,7 @@ def chat_stream_events(base_url, api_key, session, body):
     """One streaming POST /chat/completions -> a generator of
     stream_events events over the response's SSE lines. The lines are
     read lazily, so a caller sees each text delta as it arrives -- the
-    conversation agent's token-by-token path to HA (#901 review)."""
+    conversation agent's token-by-token path to HA (review)."""
     url = base_url.rstrip("/") + "/chat/completions"
     body = dict(body, stream=True)
     resp = _request("POST", url, session, api_key, body=body, stream=True)
@@ -667,7 +667,7 @@ def summarize_metrics(samples_by_endpoint, previous=None, now=None,
     the per-minute rates and the window means. `now` is a seam for the
     tests -- the coordinator calls this without it, on the wall clock.
 
-    `breakdown_label` (empty/None = off, #901): when set to a label
+    `breakdown_label` (empty/None = off): when set to a label
     name the gateway carries, tokens and requests are ALSO grouped by
     that label's values -- breakdown_tokens, breakdown_requests and
     their rates, plus top_breakdown, the value with the most tokens.
@@ -841,7 +841,7 @@ def _vector_values(result, label=None):
 
 def _group_values(result, label):
     """{label value: float} for one instant-vector result — the
-    breakdown label (#901) and the #928 reason / route / resource /
+    breakdown label and the reason / route / resource /
     gateway groups all read through this. A series without the label
     (or with an empty value) groups under BREAKDOWN_UNKNOWN — the same
     rule summarize_metrics uses for a sample missing the breakdown
@@ -862,7 +862,7 @@ def _group_values(result, label):
 
 def _top_grouped(values, top_n):
     """The `top_n` largest entries of a {value: float} map, biggest
-    first (ties by name, so the order is stable across polls). #928:
+    first (ties by name, so the order is stable across polls). The
     per-value sensor groups are capped — a gateway with forty routes
     does not get eighty sensors nobody reads; values beyond the cap
     are not created."""
@@ -889,13 +889,13 @@ def summarize_prometheus(token_types, requests_result, models,
     appear only when the label is set, and series without the label
     group under BREAKDOWN_UNKNOWN.
 
-    `window` (#928) is the choice the queries were built with: it sets
+    `window` is the choice the queries were built with: it sets
     the minutes the per-minute values divide by, and a window the
     query builders do not offer is a ValueError, not a silent 1440.
-    `top_n` (#928) caps the route, MCP-tool and gateway groups,
+    `top_n` caps the route, MCP-tool and gateway groups,
     biggest first.
 
-    The #928 Enterprise-UI-parity results add: error_rate (the 0..1
+    The extra Prometheus results add: error_rate (the 0..1
     ratio, read ×100), errors + errors_by_reason + errors_per_minute,
     routes + route_durations + slowest_route, mcp_tools +
     mcp_tool_servers + top_tool, mean_time_per_output_token_ms
@@ -906,10 +906,10 @@ def summarize_prometheus(token_types, requests_result, models,
 
     An EMPTY result vector — or a failed query, which the coordinator
     hands in as None — is None, never 0.0: "this Prometheus has no
-    such series" (the #901 review's live finding — a query naming the
+    such series" (the review's live finding — a query naming the
     wrong counter answers empty) and "the gateway served zero" are
-    different facts, and the sensors go unavailable for the first
-    (docs/false-green.md). A series that carries an actual 0 still
+    different facts, and the sensors go unavailable for the first.
+    A series that carries an actual 0 still
     reads 0.0."""
     minutes = window_minutes(window)
     tokens = _vector_values(token_types, "gen_ai_token_type")
@@ -934,7 +934,7 @@ def summarize_prometheus(token_types, requests_result, models,
         "window_minutes": minutes,
     }
 
-    # --- error rate / errors / errors per minute (#928) ---
+    # --- error rate / errors / errors per minute ---
     er = _vector_values(error_rate)
     result["error_rate"] = er.get("") * 100 if er else None
     reasons = _group_values(errors_by_reason, "reason")
@@ -944,13 +944,13 @@ def summarize_prometheus(token_types, requests_result, models,
     result["errors_per_minute"] = (None if errors is None
                                    else errors / minutes)
 
-    # --- requests and mean duration per route (#928) ---
+    # --- requests and mean duration per route ---
     routes = _top_grouped(_group_values(route_requests, "route"), top_n)
     result["routes"] = routes
     durations_all = _group_values(route_duration, "route")
     # the per-route duration sensors follow the top_n-by-requests set;
     # the slowest route is the highest mean over ALL duration series,
-    # value in an attribute (the Enterprise UI's slowest-paths row)
+    # value in an attribute (the slowest-paths row)
     result["route_durations"] = {r: durations_all[r] for r in routes
                                  if r in durations_all}
     result["slowest_route"] = None
@@ -959,7 +959,7 @@ def summarize_prometheus(token_types, requests_result, models,
         result["slowest_route"] = {"route": slowest,
                                    "seconds": durations_all[slowest]}
 
-    # --- MCP tool calls (#928) ---
+    # --- MCP tool calls ---
     tools = _top_grouped(_group_values(mcp_tools, "resource"), top_n)
     result["mcp_tools"] = tools
     servers = {}
@@ -977,12 +977,12 @@ def summarize_prometheus(token_types, requests_result, models,
                               "servers": result["mcp_tool_servers"].get(
                                   top, [])}
 
-    # --- mean time per output token (#928; the sensor reads ms) ---
+    # --- mean time per output token (the sensor reads ms) ---
     tpot = _vector_values(time_per_output_token)
     result["mean_time_per_output_token_ms"] = (
         tpot.get("") * 1000 if tpot else None)
 
-    # --- per gateway (#928; the `gateway` label, no lab-specific
+    # --- per gateway (the `gateway` label, no lab-specific
     # names: whatever gateways the user's gateway label carries) ---
     gateways = _top_grouped(_group_values(gateway_requests, "gateway"),
                             top_n)

@@ -1,5 +1,5 @@
 """The Assist conversation agent for the Agentgateway integration
-(#901): a ConversationEntity that answers through an OpenAI-compatible
+: a ConversationEntity that answers through an OpenAI-compatible
 LLM route the user exposes on their agentgateway.
 
 The HTTP and the OpenAI wire format live in agw_client; this module
@@ -26,8 +26,8 @@ job that hands stream_events events to the event loop through a queue,
 and the text deltas and tool calls go into HA's chat log through
 chat_log.async_add_delta_content_stream with _attr_supports_streaming
 set -- that is the token-by-token path to the frontend, the same one
-the Strata agent (#903) drives. A custom agent has one; it just has to
-drive it.
+Home Assistant's own conversation agents drive. A custom agent
+has one; it just has to drive it.
 """
 import asyncio
 import json
@@ -118,7 +118,7 @@ class AgentgatewayConversation(ConversationEntity, AbstractConversationAgent):
     _attr_name = "Agentgateway"
     # HA only forwards an agent's partial replies to the frontend when
     # the entity says it streams; the deltas go through
-    # chat_log.async_add_delta_content_stream below (#901 review).
+    # chat_log.async_add_delta_content_stream below (review).
     _attr_supports_streaming = True
 
     def __init__(self, entry: ConfigEntry):

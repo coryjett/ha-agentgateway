@@ -1,0 +1,49 @@
+{
+ "_note": "HAND-MADE fixture in the standard Prometheus /api/v1/query response shape: the answer to promql_route_requests — sum by (route) (increase({__name__=~\"agentgateway_requests|agentgateway_requests_total\"}[24h])). The brief's live top value 2026-11-30 was gitlab-agent/gitlab at 1.23M; the rest are representative. Ten routes are here on purpose, more than the default top_n of 8: the two smallest (home-command-center and mcp-netops) must fall outside the cap and get no sensors. The ungrouped total of these is 1260500.",
+  "status": "success",
+  "data": {
+    "resultType": "vector",
+    "result": [
+      {
+        "metric": {"route": "gitlab-agent/gitlab"},
+        "value": [1764489600, "1230000"]
+      },
+      {
+        "metric": {"route": "llm/strata"},
+        "value": [1764489600, "12000"]
+      },
+      {
+        "metric": {"route": "mcp-unified/labtools"},
+        "value": [1764489600, "9000"]
+      },
+      {
+        "metric": {"route": "grafana/proxy"},
+        "value": [1764489600, "4200"]
+      },
+      {
+        "metric": {"route": "home/dashboard"},
+        "value": [1764489600, "3100"]
+      },
+      {
+        "metric": {"route": "agents/mcp"},
+        "value": [1764489600, "2500"]
+      },
+      {
+        "metric": {"route": "prometheus/query"},
+        "value": [1764489600, "1100"]
+      },
+      {
+        "metric": {"route": "nas/dsm"},
+        "value": [1764489600, "600"]
+      },
+      {
+        "metric": {"route": "home-command-center"},
+        "value": [1764489600, "90"]
+      },
+      {
+        "metric": {"route": "mcp-netops"},
+        "value": [1764489600, "10"]
+      }
+    ]
+  }
+}

@@ -1,12 +1,12 @@
-"""The Agentgateway integration (#901): a generic Home Assistant
+"""The Agentgateway integration: a generic Home Assistant
 integration for agentgateway — an Assist conversation agent through any
 OpenAI-compatible LLM route the gateway serves, plus sensors from the
 gateway's own Prometheus metrics.
 
-The installable component is exactly this directory (#930): the tested
+The installable component is exactly this directory: the tested
 core client (agw_client.py) ships inside it, so installing is one
-folder copy — HACS-ready. The agw_client.py at the tool's repo root is
-only a loader that execs that same file by path so the plain-pytest
+folder copy — HACS-ready. The agw_client.py under tests/ is only a
+loader that execs that same file by path so the plain-pytest
 suite can exercise it without importing this __init__ (which needs
 homeassistant). One file, no copy.
 """
@@ -38,7 +38,7 @@ async def async_setup_entry(hass: HomeAssistant, entry: ConfigEntry) -> bool:
     hass.data.setdefault(DOMAIN, {})[entry.entry_id] = data
     # The options flow writes entry.options; without a reload the
     # running coordinator keeps its old poll interval and breakdown
-    # label until HA restarts (#901 review: the poll-interval option
+    # label until HA restarts (review: the poll-interval option
     # was inert end to end).
     entry.async_on_unload(entry.add_update_listener(_async_update_listener))
     await hass.config_entries.async_forward_entry_setups(entry, PLATFORMS)

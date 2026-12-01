@@ -1,0 +1,426 @@
+{
+ "captured_at": "2026-11-30T18:24:49Z",
+ "capture": "prom_query",
+ "request": {
+  "method": "GET",
+  "url": "http://kube-prometheus-stack-prometheus.telemetry.svc:9090/api/v1/query",
+  "params": {
+   "query": "sum by (route) (increase(agentgateway_request_duration_seconds_sum[24h])) / sum by (route) (increase(agentgateway_request_duration_seconds_count[24h]))"
+  }
+ },
+ "note": "Captured with the Prometheus capture tool: promql_route_duration exactly as the code sends it — the ratio of increases, never histogram_quantile. Two routes answer \"NaN\" (their request count over the window is 0, so the ratio is 0/0): _group_values drops non-finite values, and that is why no ~1e308 or NaN can ever reach a sensor. The slowest here is agents/mcp at ~47 s.",
+ "status": 200,
+ "response": {
+  "status": "success",
+  "data": {
+   "resultType": "vector",
+   "result": [
+    {
+     "metric": {
+      "route": "llm/strata"
+     },
+     "value": [
+      1796063089.467,
+      "15.105267719504116"
+     ]
+    },
+    {
+     "metric": {
+      "route": "home-dashboard/blog-route"
+     },
+     "value": [
+      1796063089.467,
+      "0.048152655289798764"
+     ]
+    },
+    {
+     "metric": {
+      "route": "dungeon-door/dungeon-door-route"
+     },
+     "value": [
+      1796063089.467,
+      "0.0033007748396874617"
+     ]
+    },
+    {
+     "metric": {
+      "route": "agents/home"
+     },
+     "value": [
+      1796063089.467,
+      "0.3311527411700632"
+     ]
+    },
+    {
+     "metric": {
+      "route": "agents/home-page"
+     },
+     "value": [
+      1796063089.467,
+      "0.029565069898963545"
+     ]
+    },
+    {
+     "metric": {
+      "route": "gonefungi/gonefungi-route"
+     },
+     "value": [
+      1796063089.467,
+      "0.0035815340986832204"
+     ]
+    },
+    {
+     "metric": {
+      "route": "roguebyte/roguebyte-route"
+     },
+     "value": [
+      1796063089.467,
+      "0.0009533548132986489"
+     ]
+    },
+    {
+     "metric": {
+      "route": "unknown"
+     },
+     "value": [
+      1796063089.467,
+      "0.00007423806831635251"
+     ]
+    },
+    {
+     "metric": {
+      "route": "agents/agents"
+     },
+     "value": [
+      1796063089.467,
+      "0.00010068122160327617"
+     ]
+    },
+    {
+     "metric": {
+      "route": "dungeon-door/dungeon-door-www-redirect"
+     },
+     "value": [
+      1796063089.467,
+      "0.0001452580219513168"
+     ]
+    },
+    {
+     "metric": {
+      "route": "gonefungi/gonefungi-www-redirect"
+     },
+     "value": [
+      1796063089.467,
+      "0.00007568195095392372"
+     ]
+    },
+    {
+     "metric": {
+      "route": "unskunked/unskunked-route"
+     },
+     "value": [
+      1796063089.467,
+      "0.00046760685406901497"
+     ]
+    },
+    {
+     "metric": {
+      "route": "agentregistry-system/registry-api"
+     },
+     "value": [
+      1796063089.467,
+      "0.004974358542471225"
+     ]
+    },
+    {
+     "metric": {
+      "route": "agents/coder"
+     },
+     "value": [
+      1796063089.467,
+      "1.366894878871536"
+     ]
+    },
+    {
+     "metric": {
+      "route": "agents/coder-0"
+     },
+     "value": [
+      1796063089.467,
+      "0.01360728337559491"
+     ]
+    },
+    {
+     "metric": {
+      "route": "agents/coder-1"
+     },
+     "value": [
+      1796063089.467,
+      "0.01589675638589932"
+     ]
+    },
+    {
+     "metric": {
+      "route": "agents/coder-2"
+     },
+     "value": [
+      1796063089.467,
+      "0.02029324402957396"
+     ]
+    },
+    {
+     "metric": {
+      "route": "agents/coder-3"
+     },
+     "value": [
+      1796063089.467,
+      "0.011779966055462726"
+     ]
+    },
+    {
+     "metric": {
+      "route": "agents/mcp"
+     },
+     "value": [
+      1796063089.467,
+      "47.16151091734063"
+     ]
+    },
+    {
+     "metric": {
+      "route": "agents/netops"
+     },
+     "value": [
+      1796063089.467,
+      "1.9687294610862058"
+     ]
+    },
+    {
+     "metric": {
+      "route": "agents/releaser"
+     },
+     "value": [
+      1796063089.467,
+      "0.27363798791289196"
+     ]
+    },
+    {
+     "metric": {
+      "route": "agents/researcher"
+     },
+     "value": [
+      1796063089.467,
+      "18.937847437544367"
+     ]
+    },
+    {
+     "metric": {
+      "route": "agents/reviewer"
+     },
+     "value": [
+      1796063089.467,
+      "31.650186429183478"
+     ]
+    },
+    {
+     "metric": {
+      "route": "agents/scribe"
+     },
+     "value": [
+      1796063089.467,
+      "0.5073061998858128"
+     ]
+    },
+    {
+     "metric": {
+      "route": "agents/sentinel"
+     },
+     "value": [
+      1796063089.467,
+      "15.693727508738126"
+     ]
+    },
+    {
+     "metric": {
+      "route": "agents/sysadmin"
+     },
+     "value": [
+      1796063089.467,
+      "3.3876916636301377"
+     ]
+    },
+    {
+     "metric": {
+      "route": "agents/verifier"
+     },
+     "value": [
+      1796063089.467,
+      "46.078413548146585"
+     ]
+    },
+    {
+     "metric": {
+      "route": "keycloak/registry-token"
+     },
+     "value": [
+      1796063089.467,
+      "0.004638640965905311"
+     ]
+    },
+    {
+     "metric": {
+      "route": "llm/anthropic"
+     },
+     "value": [
+      1796063089.467,
+      "3.0841231758019214"
+     ]
+    },
+    {
+     "metric": {
+      "route": "dungeon-door/dungeon-door-telnet"
+     },
+     "value": [
+      1796063089.467,
+      "12.651249753814822"
+     ]
+    },
+    {
+     "metric": {
+      "route": "home-dashboard/http-to-https-redirect"
+     },
+     "value": [
+      1796063089.467,
+      "NaN"
+     ]
+    },
+    {
+     "metric": {
+      "route": "agentregistry-system/agentregistry-ui"
+     },
+     "value": [
+      1796063089.467,
+      "0.0011157531517344914"
+     ]
+    },
+    {
+     "metric": {
+      "route": "battlecats/battlecats"
+     },
+     "value": [
+      1796063089.467,
+      "0.0011322102213370318"
+     ]
+    },
+    {
+     "metric": {
+      "route": "gitlab-agent/registry"
+     },
+     "value": [
+      1796063089.467,
+      "0.40923678389490137"
+     ]
+    },
+    {
+     "metric": {
+      "route": "gitlab-agent/gitlab"
+     },
+     "value": [
+      1796063089.467,
+      "0.8099756711503049"
+     ]
+    },
+    {
+     "metric": {
+      "route": "headlamp/headlamp-route"
+     },
+     "value": [
+      1796063089.467,
+      "0.0016351397488384013"
+     ]
+    },
+    {
+     "metric": {
+      "route": "agents/home-lan"
+     },
+     "value": [
+      1796063089.467,
+      "0.1522675030758126"
+     ]
+    },
+    {
+     "metric": {
+      "route": "ingress/github-api"
+     },
+     "value": [
+      1796063089.467,
+      "0.2635492973894701"
+     ]
+    },
+    {
+     "metric": {
+      "route": "keycloak/keycloak"
+     },
+     "value": [
+      1796063089.467,
+      "0.0038893965999999974"
+     ]
+    },
+    {
+     "metric": {
+      "route": "telemetry/grafana-route"
+     },
+     "value": [
+      1796063089.467,
+      "0.00929120616881398"
+     ]
+    },
+    {
+     "metric": {
+      "route": "telemetry/prometheus-route"
+     },
+     "value": [
+      1796063089.467,
+      "0.0801274139520756"
+     ]
+    },
+    {
+     "metric": {
+      "route": "pkgproxy/nexus-route"
+     },
+     "value": [
+      1796063089.467,
+      "0.0035594542191938294"
+     ]
+    },
+    {
+     "metric": {
+      "route": "portainer/portainer"
+     },
+     "value": [
+      1796063089.467,
+      "0.636562612505532"
+     ]
+    },
+    {
+     "metric": {
+      "route": "agents/home-lan-http-redirect"
+     },
+     "value": [
+      1796063089.467,
+      "0.00008196058675057911"
+     ]
+    },
+    {
+     "metric": {
+      "route": "keycloak/keycloak-http-redirect"
+     },
+     "value": [
+      1796063089.467,
+      "NaN"
+     ]
+    }
+   ]
+  }
+ }
+}

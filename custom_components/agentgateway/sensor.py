@@ -1,4 +1,4 @@
-"""Sensors for the Agentgateway integration (#901), read from the
+"""Sensors for the Agentgateway integration, read from the
 coordinator's shared metrics dict — the same keys whichever source the
 entry picked.
 
@@ -7,7 +7,7 @@ since-start counters, each with a per-minute rate sensor next to it,
 requests (counter + rate), mean time-to-first-token and mean request
 duration over the last poll. With the Prometheus source: the token and
 request sensors are totals over the configured window (1h/6h/24h/7d,
-default 24h — #928) and the rates are those totals over the window's
+default 24h) and the rates are those totals over the window's
 minutes; the means are ratios of increases over the same window.
 
 One tokens sensor per gen_ai_request_model seen, created as models
@@ -20,10 +20,11 @@ one requests sensor per label value seen (`<value> tokens`,
 `unknown`), plus one `top <label>` sensor whose state is the label
 value with the most tokens and whose count rides as an attribute.
 
-The Enterprise-UI-parity sensors (#928), Prometheus source only — the
-endpoints dict never carries these keys, so none of them is ever
-created for that source: `Error rate` (%), `Errors` (with a
-`by_reason` attribute), `Errors per minute`, `<route> requests` and
+The error-rate, route, MCP-tool and per-gateway sensors, Prometheus
+source only — the endpoints dict never carries these keys, so none
+of them is ever created for that source: `Error rate` (%), `Errors`
+(with a `by_reason` attribute), `Errors per minute`, `<route>
+requests` and
 `<route> mean duration` for the top_n routes by requests plus a
 `slowest route` sensor (state: the route, seconds in an attribute),
 `tool <name> calls` for the top_n MCP tools plus a `top tool` sensor,
@@ -64,10 +65,10 @@ FIXED_SENSORS = {
     ("mean_duration", ""): ("Mean request duration", "s",
                             SensorDeviceClass.DURATION,
                             SensorStateClass.MEASUREMENT),
-    # The #928 fixed group: their data keys exist only in the
+    # The fixed group: their data keys exist only in the
     # Prometheus dict, and add_new creates them for that source alone.
     # Error-rate sensors carry the "%" unit with NO device class:
-    # Home Assistant has no SensorDeviceClass.PERCENTAGE (#928 review) —
+    # Home Assistant has no SensorDeviceClass.PERCENTAGE (review) —
     # PERCENTAGE is a unit in homeassistant.const, and naming a member
     # the enum lacks raises AttributeError while the platform is being
     # imported, which loses every sensor of the integration.
@@ -80,12 +81,12 @@ FIXED_SENSORS = {
         "Mean time per output token", "ms", SensorDeviceClass.DURATION,
         SensorStateClass.MEASUREMENT),
     # text-state sensors: the winning route / tool is the state, the
-    # count rides as an attribute (like top_breakdown, #901)
+    # count rides as an attribute (like top_breakdown)
     ("slowest_route", ""): ("slowest route", None, None, None),
     ("top_tool", ""): ("top tool", None, None, None),
 }
 
-# The Prometheus-only fixed keys (#928): created whenever the source
+# The Prometheus-only fixed keys: created whenever the source
 # is Prometheus, so a failed or empty query leaves them UNAVAILABLE
 # rather than silently absent.
 PROMETHEUS_FIXED_KEYS = (
@@ -93,7 +94,7 @@ PROMETHEUS_FIXED_KEYS = (
     "top_tool", "mean_time_per_output_token_ms")
 
 # key -> the dict member that becomes the sensor's text state for the
-# "winner" sensors (#901 top_breakdown; #928 slowest_route, top_tool)
+# "winner" sensors (top_breakdown; slowest_route, top_tool)
 STATE_FIELD_KEYS = {
     "top_breakdown": "value",
     "slowest_route": "route",
@@ -130,14 +131,14 @@ async def async_setup_entry(
         breakdown_label = data.get("breakdown_label")
         if breakdown_label:
             # one tokens and one requests sensor per label value seen,
-            # plus the top value of the label (#901)
+            # plus the top value of the label
             specs.add(("top_breakdown", breakdown_label))
             for value in data.get("breakdown_tokens") or {}:
                 specs.add(("breakdown_tokens", value))
             for value in data.get("breakdown_requests") or {}:
                 specs.add(("breakdown_requests", value))
         if source == "prometheus":
-            # the #928 groups; the summarizer already capped the
+            # the groups; the summarizer already capped the
             # per-value sets at top_n, biggest first, so the sensors
             # follow that cap and order. The spec key is the
             # data-dict key — native_value reads data.get(key) — so
@@ -214,7 +215,7 @@ class AgentgatewaySensor(CoordinatorEntity, SensorEntity):
             # attribute. suffix is the label name, so the sensor reads
             # e.g. "top agent".
             return ("top %s" % suffix, None, None, None)
-        # ---- the #928 per-value groups (Prometheus source only) ----
+        # ---- the per-value groups (Prometheus source only) ----
         if key == "routes":
             return ("%s requests" % suffix, "requests", None,
                     SensorStateClass.TOTAL)
@@ -259,7 +260,7 @@ class AgentgatewaySensor(CoordinatorEntity, SensorEntity):
             return {"label": top.get("label"), "tokens": top.get("tokens")}
         if self._key == "errors":
             # the 5xx total is the state; the split by `reason` rides
-            # here (#928 — the Enterprise UI's error-reason panel)
+            # here (the error-reason panel)
             return {"by_reason": data.get("errors_by_reason") or {}}
         if self._key == "slowest_route":
             slow = data.get("slowest_route") or {}

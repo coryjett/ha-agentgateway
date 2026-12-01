@@ -1,4 +1,4 @@
-"""Config flow for the Agentgateway integration (#901).
+"""Config flow for the Agentgateway integration.
 
 Step `user`: the base URL of an OpenAI-compatible LLM route agentgateway
 serves (ending /v1) plus the bearer key — validated by one list_models
@@ -13,7 +13,7 @@ list_models), prompt, the HA LLM API, max tokens, temperature, the
 metrics poll interval (default 60 s), the optional breakdown label —
 a metric label to group tokens and requests by, validated as a
 Prometheus label name before it is saved — and the Prometheus-only
-options from #928: the query window (1h/6h/24h/7d, default 24h), the
+options: the query window (1h/6h/24h/7d, default 24h), the
 top_n cap on the per-route / per-tool / per-gateway sensor groups
 (default 8), and llm_only_breakdown (default on), which makes the
 breakdown-label requests sensors count only protocol="llm" traffic.
@@ -76,7 +76,7 @@ def _parse_url_list(raw):
 def _probe_endpoints(urls):
     """One poll of every endpoint URL; True only if all answered and at
     least one sample parsed. A metrics source that reads nothing must
-    fail at setup, not show zero sensors forever (docs/false-green.md)."""
+    fail at setup, not show zero sensors forever."""
     if not urls:
         return False
     session = requests.Session()
@@ -105,8 +105,8 @@ class AgentgatewayConfigFlow(config_entries.ConfigFlow, domain=DOMAIN):
     @callback
     def async_get_options_flow(config_entry):
         """HA calls this hook synchronously: declared async it hands
-        back a coroutine HA never awaits and the options flow 500s
-        (#925). Plain function, like the Strata integration."""
+        back a coroutine HA never awaits and the options flow 500s.
+        Plain function, not a coroutine."""
         return AgentgatewayOptionsFlow(config_entry)
 
     async def async_step_user(self, user_input=None):
@@ -199,7 +199,7 @@ class AgentgatewayConfigFlow(config_entries.ConfigFlow, domain=DOMAIN):
 class AgentgatewayOptionsFlow(config_entries.OptionsFlow):
     """Conversation settings, the poll interval, the breakdown label
     and the Prometheus query options (window, top_n,
-    llm_only_breakdown — #928), after setup."""
+    llm_only_breakdown), after setup."""
 
     def __init__(self, config_entry):
         self._config_entry = config_entry
@@ -254,7 +254,7 @@ class AgentgatewayOptionsFlow(config_entries.OptionsFlow):
                              default=options.get(
                                  CONF_BREAKDOWN_LABEL,
                                  DEFAULT_BREAKDOWN_LABEL)): str,
-                # Prometheus-source options (#928); the endpoints
+                # Prometheus-source options; the endpoints
                 # source ignores them. vol.In over WINDOW_CHOICES is
                 # what keeps a hand-typed window out of the query
                 # builders, which would refuse it every poll.

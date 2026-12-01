@@ -1,0 +1,39 @@
+# Trimmed copy of a real agentgateway :15020/metrics answer, measured
+# 2026-11-30. The input_cache_read _sum line (value
+# 1876075505) is that capture verbatim; the four gen_ai_token_type
+# values, the metric families and the label sets are exactly what the
+# capture records. The other numbers are representative values,
+# trimmed to one line per series (the full capture was not reachable
+# from CI). Parser ignores every line starting with "#".
+# HELP agentgateway_gen_ai_client_token_usage GenAI token usage measured at the client
+# TYPE agentgateway_gen_ai_client_token_usage histogram
+agentgateway_gen_ai_client_token_usage_sum{gen_ai_token_type="input",gen_ai_operation_name="chat",gen_ai_system="anthropic",gen_ai_request_model="qwen3.8-flash-next",gen_ai_response_model="qwen3.8-flash-next-iq3_s",bind="443/ingress/external-gateway",gateway="ingress/external-gateway",listener="https-wildcard",route="llm/strata",route_rule="unknown"} 5123400
+agentgateway_gen_ai_client_token_usage_count{gen_ai_token_type="input",gen_ai_operation_name="chat",gen_ai_system="anthropic",gen_ai_request_model="qwen3.8-flash-next",gen_ai_response_model="qwen3.8-flash-next-iq3_s",bind="443/ingress/external-gateway",gateway="ingress/external-gateway",listener="https-wildcard",route="llm/strata",route_rule="unknown"} 4188
+agentgateway_gen_ai_client_token_usage_bucket{le="+Inf",gen_ai_token_type="input",gen_ai_operation_name="chat",gen_ai_system="anthropic",gen_ai_request_model="qwen3.8-flash-next",gen_ai_response_model="qwen3.8-flash-next-iq3_s",bind="443/ingress/external-gateway",gateway="ingress/external-gateway",listener="https-wildcard",route="llm/strata",route_rule="unknown"} 4188
+agentgateway_gen_ai_client_token_usage_sum{gen_ai_token_type="output",gen_ai_operation_name="chat",gen_ai_system="anthropic",gen_ai_request_model="qwen3.8-flash-next",gen_ai_response_model="qwen3.8-flash-next-iq3_s",bind="443/ingress/external-gateway",gateway="ingress/external-gateway",listener="https-wildcard",route="llm/strata",route_rule="unknown"} 98452
+agentgateway_gen_ai_client_token_usage_count{gen_ai_token_type="output",gen_ai_operation_name="chat",gen_ai_system="anthropic",gen_ai_request_model="qwen3.8-flash-next",gen_ai_response_model="qwen3.8-flash-next-iq3_s",bind="443/ingress/external-gateway",gateway="ingress/external-gateway",listener="https-wildcard",route="llm/strata",route_rule="unknown"} 4188
+agentgateway_gen_ai_client_token_usage_sum{gen_ai_token_type="input_cache_read",gen_ai_operation_name="chat",gen_ai_system="anthropic",gen_ai_request_model="qwen3.8-flash-next",gen_ai_response_model="qwen3.8-flash-next-iq3_s",bind="443/ingress/external-gateway",gateway="ingress/external-gateway",listener="https-wildcard",route="llm/strata",route_rule="unknown"} 1876075505.0
+agentgateway_gen_ai_client_token_usage_count{gen_ai_token_type="input_cache_read",gen_ai_operation_name="chat",gen_ai_system="anthropic",gen_ai_request_model="qwen3.8-flash-next",gen_ai_response_model="qwen3.8-flash-next-iq3_s",bind="443/ingress/external-gateway",gateway="ingress/external-gateway",listener="https-wildcard",route="llm/strata",route_rule="unknown"} 3901
+agentgateway_gen_ai_client_token_usage_bucket{le="50",gen_ai_token_type="input_cache_read",gen_ai_operation_name="chat",gen_ai_system="anthropic",gen_ai_request_model="qwen3.8-flash-next",gen_ai_response_model="qwen3.8-flash-next-iq3_s",bind="443/ingress/external-gateway",gateway="ingress/external-gateway",listener="https-wildcard",route="llm/strata",route_rule="unknown"} 0
+agentgateway_gen_ai_client_token_usage_sum{gen_ai_token_type="input_cache_write",gen_ai_operation_name="chat",gen_ai_system="anthropic",gen_ai_request_model="qwen3.8-flash-next",gen_ai_response_model="qwen3.8-flash-next-iq3_s",bind="443/ingress/external-gateway",gateway="ingress/external-gateway",listener="https-wildcard",route="llm/strata",route_rule="unknown"} 122100
+agentgateway_gen_ai_client_token_usage_count{gen_ai_token_type="input_cache_write",gen_ai_operation_name="chat",gen_ai_system="anthropic",gen_ai_request_model="qwen3.8-flash-next",gen_ai_response_model="qwen3.8-flash-next-iq3_s",bind="443/ingress/external-gateway",gateway="ingress/external-gateway",listener="https-wildcard",route="llm/strata",route_rule="unknown"} 214
+# HELP agentgateway_gen_ai_server_request_duration GenAI server request duration
+# TYPE agentgateway_gen_ai_server_request_duration histogram
+agentgateway_gen_ai_server_request_duration_sum{gen_ai_operation_name="chat",gen_ai_system="anthropic",gen_ai_request_model="qwen3.8-flash-next",gen_ai_response_model="qwen3.8-flash-next-iq3_s",bind="443/ingress/external-gateway",gateway="ingress/external-gateway",listener="https-wildcard",route="llm/strata",route_rule="unknown"} 8123.45
+agentgateway_gen_ai_server_request_duration_count{gen_ai_operation_name="chat",gen_ai_system="anthropic",gen_ai_request_model="qwen3.8-flash-next",gen_ai_response_model="qwen3.8-flash-next-iq3_s",bind="443/ingress/external-gateway",gateway="ingress/external-gateway",listener="https-wildcard",route="llm/strata",route_rule="unknown"} 4188
+agentgateway_gen_ai_server_request_duration_bucket{le="+Inf",gen_ai_operation_name="chat",gen_ai_system="anthropic",gen_ai_request_model="qwen3.8-flash-next",gen_ai_response_model="qwen3.8-flash-next-iq3_s",bind="443/ingress/external-gateway",gateway="ingress/external-gateway",listener="https-wildcard",route="llm/strata",route_rule="unknown"} 4188
+# HELP agentgateway_gen_ai_server_time_to_first_token GenAI server time to first token
+# TYPE agentgateway_gen_ai_server_time_to_first_token histogram
+agentgateway_gen_ai_server_time_to_first_token_sum{gen_ai_operation_name="chat",gen_ai_system="anthropic",gen_ai_request_model="qwen3.8-flash-next",gen_ai_response_model="qwen3.8-flash-next-iq3_s",bind="443/ingress/external-gateway",gateway="ingress/external-gateway",listener="https-wildcard",route="llm/strata",route_rule="unknown"} 214.5
+agentgateway_gen_ai_server_time_to_first_token_count{gen_ai_operation_name="chat",gen_ai_system="anthropic",gen_ai_request_model="qwen3.8-flash-next",gen_ai_response_model="qwen3.8-flash-next-iq3_s",bind="443/ingress/external-gateway",gateway="ingress/external-gateway",listener="https-wildcard",route="llm/strata",route_rule="unknown"} 4188
+# HELP agentgateway_gen_ai_server_time_per_output_token GenAI server time per output token
+# TYPE agentgateway_gen_ai_server_time_per_output_token histogram
+agentgateway_gen_ai_server_time_per_output_token_sum{gen_ai_operation_name="chat",gen_ai_system="anthropic",gen_ai_request_model="qwen3.8-flash-next",gen_ai_response_model="qwen3.8-flash-next-iq3_s",bind="443/ingress/external-gateway",gateway="ingress/external-gateway",listener="https-wildcard",route="llm/strata",route_rule="unknown"} 1550.5
+agentgateway_gen_ai_server_time_per_output_token_count{gen_ai_operation_name="chat",gen_ai_system="anthropic",gen_ai_request_model="qwen3.8-flash-next",gen_ai_response_model="qwen3.8-flash-next-iq3_s",bind="443/ingress/external-gateway",gateway="ingress/external-gateway",listener="https-wildcard",route="llm/strata",route_rule="unknown"} 98452
+# HELP agentgateway_requests Total requests handled
+# TYPE agentgateway_requests counter
+agentgateway_requests{bind="443/ingress/external-gateway",gateway="ingress/external-gateway",listener="https-wildcard",route="llm/strata",route_rule="unknown"} 4188
+agentgateway_requests{bind="443/ingress/external-gateway",gateway="ingress/external-gateway",listener="https-wildcard",route="mcp",route_rule="unknown"} 122
+# HELP agentgateway_downstream_connections Total downstream connections opened
+# TYPE agentgateway_downstream_connections counter
+agentgateway_downstream_connections{bind="443/ingress/external-gateway",gateway="ingress/external-gateway",listener="https-wildcard"} 17

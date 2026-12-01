@@ -1,0 +1,13 @@
+{
+ "_note": "HAND-MADE fixture in the standard Prometheus /api/v1/query response shape: the answer to promql_time_per_output_token — sum(increase(agentgateway_gen_ai_server_time_per_output_token_sum[24h])) / sum(increase(agentgateway_gen_ai_server_time_per_output_token_count[24h])). The brief ran it against this lab's Prometheus 2026-11-30 and got 0.008 s; the sensor reads ms (8.0).",
+  "status": "success",
+  "data": {
+    "resultType": "vector",
+    "result": [
+      {
+        "metric": {},
+        "value": [1764489600, "0.008"]
+      }
+    ]
+  }
+}

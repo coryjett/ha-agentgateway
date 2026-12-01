@@ -1,4 +1,4 @@
-"""Constants for the Agentgateway integration (#901).
+"""Constants for the Agentgateway integration.
 
 No homeassistant import here on purpose: the config flow, the
 coordinator and the no-HA suite that checks this tree all read this
@@ -22,9 +22,9 @@ CONF_MAX_TOKENS = "max_tokens"
 CONF_TEMPERATURE = "temperature"
 CONF_POLL_INTERVAL = "poll_interval"
 # optional metric label to group tokens and requests by (e.g. "agent");
-# empty = no breakdown (#901)
+# empty = no breakdown
 CONF_BREAKDOWN_LABEL = "breakdown_label"
-# Prometheus-source options (#928): `window` replaces the hard-coded
+# Prometheus-source options: `window` replaces the hard-coded
 # 24 h in every query; `top_n` caps how many per-value sensors each
 # per-route / per-tool / per-gateway group creates;
 # `llm_only_breakdown` makes the breakdown-label requests sensors
