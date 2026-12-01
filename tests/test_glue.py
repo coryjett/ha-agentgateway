@@ -146,7 +146,7 @@ def test_requests_exception_surface_the_core_catches():  # verifier: guard-test
                       requests.RequestException)
 
 
-def test_glue_files_use_only_names_they_import_or_define():
+def test_glue_files_use_only_names_they_import_or_define():  # verifier: guard-test
     """The review's failing case: coordinator.py read
     DEFAULT_BREAKDOWN_LABEL without importing it — ast.parse is happy
     with that, and every entry with a metrics source died at setup
@@ -404,7 +404,7 @@ def test_options_flow_offers_every_named_option():
         "CONF_WINDOW", "CONF_TOP_N", "CONF_LLM_ONLY_BREAKDOWN")}
 
 
-def test_window_choices_match_the_query_builders():
+def test_window_choices_match_the_query_builders():  # verifier: guard-test
     """Drift guard: the options flow offers const.WINDOW_CHOICES,
     the query builders accept agw_client.PROM_WINDOWS. Two lists that
     drift mean either an option that fails every poll or a window no
