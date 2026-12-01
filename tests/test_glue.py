@@ -814,7 +814,7 @@ def test_coordinator_isolates_a_failed_query_to_its_group():
               and isinstance(n.exc.func, ast.Name)}
     assert "ConnectError" in raised, (
         "every-query-failed must still fail the poll, not report "
-        "fourteen empty groups")
+        "nineteen empty groups")
 
 
 def test_sensor_builds_the_parity_sensors():
