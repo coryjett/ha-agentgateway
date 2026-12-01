@@ -20,41 +20,48 @@ poll, a Prometheus query, the admin config_dump — comes from the
 patched factory below and answers from the routing table; an
 unrouted URL raises instead of reaching the wire.
 
-The module skips on a bare interpreter: without the harness there is
-no homeassistant to test inside, and the repo's plain-pytest suite
-must stay collectable (tests/conftest.py explains both sides of that).
+The four tests skip — collected, marked, reported with a reason —
+on an interpreter without the harness: the core it pins needs
+Python >= 3.14, and below that there is no homeassistant to test
+inside. They are skip-marked, not importorskipped: a module-level
+importorskip leaves pytest with nothing collected (exit 5, which
+reads as a failure), while a skip mark keeps the plain suite green
+and collectable either way (tests/conftest.py explains both sides
+of that).
 """
 import pathlib
 from unittest import mock
 
 import pytest
 
-pytest.importorskip("homeassistant")
+try:
+    import requests
+    from homeassistant.components.conversation.agent_manager import (
+        async_get_agent,
+    )
+    from homeassistant.config_entries import ConfigEntryState
+    from homeassistant.data_entry_flow import FlowResultType
+    from homeassistant.helpers import entity_registry as er
+    from pytest_homeassistant_custom_component.common import MockConfigEntry
 
-import requests  # noqa: E402
-from homeassistant.components.conversation.agent_manager import (  # noqa: E402
-    async_get_agent,
-)
-from homeassistant.config_entries import ConfigEntryState  # noqa: E402
-from homeassistant.data_entry_flow import FlowResultType  # noqa: E402
-from homeassistant.helpers import entity_registry as er  # noqa: E402
-from pytest_homeassistant_custom_component.common import (  # noqa: E402
-    MockConfigEntry,
-)
-
-from custom_components.agentgateway import PLATFORMS  # noqa: E402
-from custom_components.agentgateway.const import (  # noqa: E402
-    CONF_API_KEY,
-    CONF_BASE_URL,
-    CONF_DEPLOYMENT_MODE,
-    CONF_METRICS_ENDPOINTS,
-    CONF_METRICS_SOURCE,
-    CONF_MODEL,
-    DOMAIN,
-    MODE_STANDALONE,
-    SOURCE_ENDPOINTS,
-    SOURCE_PROMETHEUS,
-)
+    from custom_components.agentgateway import PLATFORMS
+    from custom_components.agentgateway.const import (
+        CONF_ADMIN_URL,
+        CONF_API_KEY,
+        CONF_BASE_URL,
+        CONF_DEPLOYMENT_MODE,
+        CONF_METRICS_ENDPOINTS,
+        CONF_METRICS_SOURCE,
+        CONF_MODEL,
+        DOMAIN,
+        MODE_STANDALONE,
+        SOURCE_ENDPOINTS,
+        SOURCE_PROMETHEUS,
+    )
+except ImportError:
+    pytestmark = pytest.mark.skip(
+        reason="the pinned HA test harness (requirements_test.txt) "
+               "is not installed here; its core needs Python >= 3.14")
 
 # --- the canned HTTP answers ---------------------------------------------------
 
