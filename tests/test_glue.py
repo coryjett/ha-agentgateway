@@ -322,7 +322,8 @@ def test_flow_validates_with_list_models():
 def test_strings_describe_every_flow_step():
     strings = load_json(COMPONENT / "strings.json")
     steps = set(strings["config"]["step"])
-    assert {"user", "metrics", "endpoints", "prometheus"} <= steps, steps
+    assert {"user", "metrics", "endpoints", "prometheus",
+            "reconfigure"} <= steps, steps
     user = strings["config"]["step"]["user"]["data"]
     # the first step carries the deployment mode choice
     assert "deployment_mode" in user, user
@@ -330,6 +331,13 @@ def test_strings_describe_every_flow_step():
         data = strings["config"]["step"][step]["data"]
         # the optional admin URL is described in both source steps
         assert "admin_url" in data, (step, data)
+    # the reconfigure step offers the mode, both source fields and
+    # the admin URL (which of them it shows follows the entry's
+    # source; the strings describe all of them)
+    reconf = strings["config"]["step"]["reconfigure"]["data"]
+    for field in ("deployment_mode", "metrics_endpoints",
+                  "prometheus_url", "admin_url"):
+        assert field in reconf, (field, reconf)
     options = strings["options"]["step"]["init"]["data"]
     for field in ("model", "prompt", "ha_llm_api", "max_tokens",
                   "temperature", "poll_interval", "breakdown_enabled",
@@ -460,6 +468,28 @@ def test_metrics_steps_are_validated_by_one_poll():
         "the Prometheus step must run one query before creating"
     assert "is_valid_label_name" in called.get("async_step_init", set()), \
         "the options flow must reject an unusable breakdown label"
+
+
+def test_reconfigure_step_validates_like_setup_and_saves_in_place():
+    """The reconfigure step re-runs the setup validation before it
+    saves — the endpoints source through _probe_endpoints, the
+    Prometheus source through prometheus_query, a set admin URL
+    through config_dump — and saves through
+    async_update_reload_and_abort on _get_reconfigure_entry: that is
+    the call that changes the data on the SAME entry, which is what
+    keeps the entry id, the unique id and every entity id."""
+    _, fns = _flow_fns()
+    step = fns.get("async_step_reconfigure")
+    assert step, "config_flow.py has no async_step_reconfigure step"
+    names = {n.id for n in ast.walk(step) if isinstance(n, ast.Name)}
+    for helper in ("_probe_endpoints", "prometheus_query", "config_dump"):
+        assert helper in names, \
+            "reconfigure does not re-check the %s path" % helper
+    attrs = {n.attr for n in ast.walk(step) if isinstance(n, ast.Attribute)}
+    assert {"_get_reconfigure_entry",
+            "async_update_reload_and_abort"} <= attrs, (
+        "reconfigure does not save through async_update_reload_and_abort "
+        "on the entry it was handed")
 
 
 # --- the poll-interval and breakdown wiring (review) -----------------------

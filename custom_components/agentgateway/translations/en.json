@@ -34,12 +34,23 @@
           "prometheus_url": "Prometheus base URL",
           "admin_url": "Admin API URL (optional — enables the inventory sensors)"
         }
+      },
+      "reconfigure": {
+        "title": "Reconfigure Agentgateway",
+        "description": "Change how this entry reads the gateway without removing it: the deployment mode, the metrics settings and the admin URL come up with the entry's current values, and saving reloads the entry — its entities keep their ids. The route URL and key are the entry's identity and are not offered here.\n{mode_help}",
+        "data": {
+          "deployment_mode": "Deployment mode (Standalone | Kubernetes)",
+          "metrics_endpoints": "Endpoints (one per line; the stats port is conventionally 15020/metrics)",
+          "prometheus_url": "Prometheus base URL",
+          "admin_url": "Admin API URL (optional — enables the inventory sensors)"
+        }
       }
     },
     "error": {
       "auth": "The endpoint answered 401/403 — check the API key.",
       "cannot_connect": "Could not reach the route, or it did not answer the OpenAI model list.",
-      "invalid_metrics": "That metrics source did not answer with agentgateway metrics."
+      "invalid_metrics": "That metrics source did not answer with agentgateway metrics.",
+      "invalid_admin_url": "That admin URL did not answer /config_dump — check the address, and that the admin API is reachable from Home Assistant."
     },
     "abort": {
       "already_configured": "This gateway route is already configured."
