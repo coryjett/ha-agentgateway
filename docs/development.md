@@ -9,6 +9,8 @@ tests/
   fixtures/                       recorded metrics text and Prometheus answers
   test_*.py                       pytest suite, all HTTP stubbed
 hacs.json                         HACS / Home Assistant Marketplace metadata
+examples/dashboard-gateway.yaml   example Lovelace dashboard, checked by
+                                  tests/test_example_dashboard.py
 ```
 
 ## Running the tests

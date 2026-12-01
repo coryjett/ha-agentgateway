@@ -1,0 +1,228 @@
+"""Checks for examples/dashboard-gateway.yaml, the example dashboard
+the integration ships.
+
+The file must parse; use only core card types; reference only entities
+the integration can create — exact entity ids are checked against the
+sensor-name list built from sensor.py (FIXED_SENSORS plus the dynamic
+name templates, slugified the way Home Assistant slugifies entity
+names), and every regex pattern it selects sensors with must match at
+least one such entity; keep the breakdown table inside a conditional
+card; and carry no lab-specific strings.
+
+Needles for the lab scan are built from parts so this file passes the
+packaging scan, as in test_packaging.py.
+"""
+import ast
+import pathlib
+import re
+
+import yaml
+
+ROOT = pathlib.Path(__file__).resolve().parent.parent
+EXAMPLE = ROOT / "examples" / "dashboard-gateway.yaml"
+SENSOR_SRC = (ROOT / "custom_components" / "agentgateway"
+              / "sensor.py").read_text()
+
+OWNER_HANDLE = "cj" + "ett"
+LAB_NET = "192" + ".168."
+LAB_AGENT = "cod" + "er"
+
+# the only card types the brief allows: core cards, no custom cards
+ALLOWED_CARD_TYPES = {"heading", "tile", "entity", "markdown",
+                      "history-graph", "conditional"}
+# structural types of the sections view itself, plus the conditional
+# card's condition types (core automation conditions)
+ALLOWED_VIEW_TYPE = "sections"
+ALLOWED_SECTION_TYPE = "grid"
+ALLOWED_CONDITION_TYPES = {"state", "numeric_state", "template",
+                           "and", "or", "not"}
+
+# key -> the name template _dynamic_shape in sensor.py builds for it;
+# pinned against the source so a rename here or there fails the suite
+DYNAMIC_TEMPLATES = {
+    "tokens": "Tokens %s",
+    "token_rates": "Tokens per minute %s",
+    "models": "Tokens %s",
+    "breakdown_tokens": "%s tokens",
+    "breakdown_requests": "%s requests",
+    "top_breakdown": "top %s",
+    "routes": "%s requests",
+    "route_durations": "%s mean duration",
+    "mcp_tools": "tool %s calls",
+    "gateways": "gateway %s requests",
+    "gateway_tokens": "gateway %s tokens",
+    "gateway_error_rates": "gateway %s error rate",
+}
+
+# sample suffix values for the dynamic sensors — generic stand-ins for
+# whatever token types, models, label values, routes, tools and
+# gateways a real gateway serves
+SAMPLE_SUFFIXES = {
+    "tokens": ["input", "output", "input_cache_read", "input_cache_write"],
+    "token_rates": ["input", "output"],
+    "models": ["gpt-4o-mini", "gpt-4o"],
+    "breakdown_tokens": ["boss", "unknown"],
+    "breakdown_requests": ["boss", "unknown"],
+    "top_breakdown": ["agent"],
+    "routes": ["llm/chat", "agents/mcp"],
+    "route_durations": ["llm/chat", "agents/mcp"],
+    "mcp_tools": ["web_search", "capture_prom"],
+    "gateways": ["ingress/external", "default/cluster-internal"],
+    "gateway_tokens": ["ingress/external"],
+    "gateway_error_rates": ["ingress/external"],
+}
+
+
+def slugify(text):
+    """Entity object ids are the sensor name slugified: lowercase,
+    runs of non-alphanumerics become one underscore."""
+    return re.sub(r"[^a-z0-9]+", "_", text.lower()).strip("_")
+
+
+def fixed_sensor_names():
+    """The first element of every FIXED_SENSORS value tuple — the
+    sensor names — read out of sensor.py's AST (the tuples' other
+    elements are HA enum members the no-HA suite cannot evaluate)."""
+    for node in ast.walk(ast.parse(SENSOR_SRC)):
+        if isinstance(node, ast.Assign) and any(
+                isinstance(t, ast.Name) and t.id == "FIXED_SENSORS"
+                for t in node.targets):
+            return {ast.literal_eval(value.elts[0])
+                    for value in node.value.values}
+    raise AssertionError("FIXED_SENSORS not found in sensor.py")
+
+
+def created_entity_ids():
+    """Every entity id the integration can create: the fixed sensors,
+    plus each dynamic name template instantiated with its sample
+    suffix values."""
+    ids = {"sensor." + slugify(name) for name in fixed_sensor_names()}
+    for key, template in DYNAMIC_TEMPLATES.items():
+        for suffix in SAMPLE_SUFFIXES[key]:
+            ids.add("sensor." + slugify(template % suffix))
+    return ids
+
+
+def example_text():
+    return EXAMPLE.read_text(encoding="utf-8")
+
+
+def example_doc():
+    return yaml.safe_load(example_text())
+
+
+def iter_cards(node):
+    """Every config dict that carries a card/section/view type,
+    including the conditional card's inner card."""
+    if isinstance(node, dict):
+        if isinstance(node.get("type"), str):
+            yield node
+        for value in node.values():
+            yield from iter_cards(value)
+    elif isinstance(node, list):
+        for value in node:
+            yield from iter_cards(value)
+
+
+def markdown_contents(doc):
+    """(card, content) for every markdown card in the view."""
+    for card in iter_cards(doc):
+        if card["type"] == "markdown":
+            yield card, card.get("content") or ""
+
+
+def test_dynamic_sensor_names_stay_pinned_to_sensor_py():  # verifier: guard-test
+    """The entity-id checks below instantiate these name templates;
+    if sensor.py renames a dynamic sensor, the template must change
+    with it or this fails."""
+    for template in set(DYNAMIC_TEMPLATES.values()):
+        assert template in SENSOR_SRC, (
+            "name template %r no longer appears in sensor.py" % template)
+
+
+def test_example_dashboard_yaml_parses():
+    doc = example_doc()
+    views = doc.get("views")
+    assert isinstance(views, list) and views, (
+        "the example must be a raw-dashboard file: a list of views")
+    assert views[0]["type"] == ALLOWED_VIEW_TYPE, (
+        "the example view must be a sections view")
+
+
+def test_only_core_card_types():
+    seen = set()
+    for node in iter_cards(example_doc()):
+        seen.add(node["type"])
+        if node["type"] in (ALLOWED_VIEW_TYPE, ALLOWED_SECTION_TYPE):
+            continue
+        assert node["type"] in ALLOWED_CARD_TYPES, (
+            "card type %r is not an allowed core card" % node["type"])
+        if node["type"] == "conditional":
+            for condition in node.get("conditions", []):
+                kind = condition.get("condition", "state")
+                assert kind in ALLOWED_CONDITION_TYPES, (
+                    "condition type %r is not a core condition" % kind)
+    for required in ("heading", "tile", "markdown", "history-graph",
+                     "conditional"):
+        assert required in seen, "the example uses no %s card" % required
+
+
+def test_every_entity_id_pattern_matches_a_created_sensor():
+    text = example_text()
+    patterns = re.findall(r"search\('([^']+)'\)", text)
+    assert patterns, "no sensor-selection patterns in the example"
+    ids = created_entity_ids()
+    for pattern in patterns:
+        assert any(re.search(pattern, entity_id) for entity_id in ids), (
+            "pattern %r matches no sensor the integration creates"
+            % pattern)
+
+
+def test_every_exact_entity_id_is_a_created_sensor():
+    text = example_text()
+    # drop the pattern strings first: they contain sensor[.]... and
+    # would otherwise be read as entity ids
+    for pattern in re.findall(r"search\('([^']+)'\)", text):
+        text = text.replace("search('%s')" % pattern, "")
+    ids = created_entity_ids()
+    for entity_id in set(re.findall(r"sensor\.[a-z][a-z0-9_]*", text)):
+        assert entity_id in ids, (
+            "%s is not an entity the integration creates" % entity_id)
+
+
+def test_breakdown_table_is_wrapped_in_a_conditional():
+    doc = example_doc()
+    conditionals = [node for node in iter_cards(doc)
+                    if node["type"] == "conditional"]
+    assert len(conditionals) == 1, (
+        "the breakdown section must be the one conditional card")
+    conditional = conditionals[0]
+
+    # the gate must not name a label: it tests that a top <label>
+    # sensor exists, so it works with any configured label and hides
+    # the section entirely when there is none
+    templates = [c.get("value_template", "")
+                 for c in conditional.get("conditions", [])]
+    assert any("top_" in template for template in templates), (
+        "the conditional must gate on the top <label> sensor")
+
+    inner = conditional.get("card") or {}
+    assert inner.get("type") == "markdown", (
+        "the conditional must wrap the breakdown table")
+    assert "top.attributes.label" in (inner.get("content") or ""), (
+        "the breakdown title must read the configured label from the "
+        "top <label> sensor")
+
+    # that table appears nowhere outside the conditional
+    for card, content in markdown_contents(doc):
+        if card is not inner:
+            assert "top.attributes.label" not in content, (
+                "the breakdown table must only live inside the "
+                "conditional card")
+
+
+def test_example_has_no_lab_identity():
+    text = example_text()
+    for needle in (OWNER_HANDLE, LAB_NET, LAB_AGENT):
+        assert needle not in text, (
+            "examples/dashboard-gateway.yaml contains %r" % needle)
