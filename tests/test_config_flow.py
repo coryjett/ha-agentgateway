@@ -1,37 +1,60 @@
-"""The config flow's reconfigure step, driven for real.
+"""The config flow's reconfigure step, driven for real — two ways.
 
-HA is not installable in CI, so the flow was always pinned
-structurally (test_glue). The reconfigure step's promise — an
-existing entry keeps its id, unique id and entity ids while its
-mode, metrics fields and admin URL change — is behaviour, not
-structure, and AST cannot check it. What makes the flow untestable
-is really only its two HA imports and voluptuous; everything else
-it calls (list_models, _probe_endpoints, prometheus_query,
-config_dump) is the HA-free core the rest of the suite already
-exercises through fake sessions. So stand in for exactly those
-three names, load config_flow.py from the component as a package
-member (its relative imports are real), and drive the steps with
-the user_input dicts HA hands them after validating the form.
+The reconfigure step's promise — an existing entry keeps its id,
+unique id and entity ids while its mode, metrics fields and admin
+URL change — is behaviour, not structure, and AST cannot check it.
+What makes the flow untestable is really only its two HA imports
+and voluptuous; everything else it calls (list_models,
+_probe_endpoints, prometheus_query, config_dump) is the HA-free
+core the rest of the suite already exercises through fake sessions.
 
-The stand-ins are minimal on purpose: the ConfigFlow base returns
-the same result dicts HA's flow manager passes downstream and
-applies async_update_reload_and_abort to a plain fake entry the way
-HA applies it to a real one; the voluptuous stand-in constructs
-forms (its Markers carry .schema/.default like the real ones) but
-does not validate — HA validates in production, and these tests
-call the steps with already-valid input, as HA does. The loaded
-module's `requests` is swapped per test for a routing session, so
-"reachable" and "unreachable" mean exactly what the fake routes
-say. The stubs are removed from sys.modules once the module is
-loaded: no other module in this suite imports homeassistant, and a
-later import should fail like it does on main, not silently get a
-fake.
+Which way the steps are driven depends on what is installed:
+
+* Home Assistant importable (CI installs it with the pinned
+  pytest-homeassistant-custom-component harness): config_flow.py is
+  loaded against the real homeassistant modules and the steps run
+  through the harness's hass fixture with a MockConfigEntry — the
+  real ConfigFlow._get_reconfigure_entry and
+  async_update_reload_and_abort against the real entry manager. The
+  one seam is hass.config_entries.async_schedule_reload: HA's
+  reload would set up the agentgateway integration for real inside
+  the test hass, so the tests record the scheduled entry id instead
+  of letting it run. Nothing here touches a homeassistant name in
+  sys.modules: the harness's own autouse fixtures patch
+  homeassistant.util.logging and friends, and every test errors at
+  setup once a test file swaps those names out from under them
+  (issue #12).
+
+* Home Assistant not importable (bare interpreter, no harness):
+  stand in for exactly those three HA names, load config_flow.py
+  from the component as a package member (its relative imports are
+  real), and drive the steps with the user_input dicts HA hands
+  them after validating the form. The stand-ins are minimal on
+  purpose: the ConfigFlow base returns the same result dicts HA's
+  flow manager passes downstream and applies
+  async_update_reload_and_abort to a plain fake entry the way HA
+  applies it to a real one.
+
+Either way the voluptuous stand-in constructs forms (its Markers
+carry .schema/.default like the real ones) but does not validate —
+HA validates in production, and these tests call the steps with
+already-valid input, as HA does — and it prefers the real package
+whenever that is importable. What this file installs into
+sys.modules it removes once the module is loaded, and it removes
+only what it installed: a name that was already in sys.modules
+before this file ran is never replaced or deleted (the guard test
+below pins that). The loaded module's `requests` is swapped per
+test for a routing session, so "reachable" and "unreachable" mean
+exactly what the fake routes say. Both paths assert the same
+outcome: same entry id, same unique id, new data.
 """
 import asyncio
 import importlib.util
 import pathlib
 import sys
 import types
+
+import pytest
 
 import requests  # real, or the tests/conftest.py stand-in — the
                  # classes agw_client and _probe_endpoints catch
@@ -42,7 +65,7 @@ COMPONENT = ROOT / "custom_components" / "agentgateway"
 _NO_PAYLOAD = object()
 
 
-# --- the three stand-ins -----------------------------------------------------
+# --- the three stand-ins (only installed when HA is not importable) ----------
 
 def _install_homeassistant_stand_in():
     ha = types.ModuleType("homeassistant")
@@ -200,7 +223,21 @@ def _voluptuous_stand_in():
 
 # --- load the flow under test -------------------------------------------------
 
-_ha_stub_names = _install_homeassistant_stand_in()
+# What sys.modules holds for the homeassistant names this file could
+# disturb, captured before this file touches anything; the guard
+# test below compares the state after the loading against this.
+_HA_NAMES = ("homeassistant", "homeassistant.core",
+             "homeassistant.config_entries", "homeassistant.util")
+_HA_BEFORE = {name: sys.modules.get(name) for name in _HA_NAMES}
+# The Tests workflow installs the pinned harness, which brings
+# homeassistant itself (requirements_test.txt); when it is
+# importable the flow is loaded against the real thing and no
+# homeassistant name is touched at all.
+_HA = importlib.util.find_spec("homeassistant") is not None
+
+_ha_installed = set()
+if not _HA:
+    _ha_installed = _install_homeassistant_stand_in()
 vol, _vol_real = _voluptuous_stand_in()
 
 _PKG = "agentgateway_flow_under_test"
@@ -221,10 +258,35 @@ for _name in ("const", "agw_client", "config_flow"):
 cf = _mods["config_flow"]
 const = _mods["const"]
 
-for _stub in _ha_stub_names:
+# Remove only what this file installed — with the real HA loaded
+# (CI) that is nothing, and every homeassistant name stays exactly
+# where the harness left it. Without HA, a later `import
+# homeassistant` should still fail like it does on main, not
+# silently get a fake.
+for _stub in _ha_installed:
     del sys.modules[_stub]
 if not _vol_real:
     del sys.modules["voluptuous"]
+
+# The real-HA path's tools. Both imports are present exactly when
+# the harness is installed; without it the tests that use them
+# skip. config_flow's own exec above already imported the real
+# homeassistant.config_entries when HA was importable.
+try:
+    from homeassistant import config_entries as _ha_config_entries
+    from pytest_homeassistant_custom_component.common import (
+        MockConfigEntry,
+    )
+except ImportError:
+    _ha_config_entries = None
+    MockConfigEntry = None
+
+_STAND_IN = pytest.mark.skipif(
+    _HA, reason="with homeassistant installed the flow is driven "
+                "against the real ConfigFlow instead")
+_REAL_HA = pytest.mark.skipif(
+    MockConfigEntry is None,
+    reason="needs homeassistant and pytest-homeassistant-custom-component")
 
 
 # --- the fakes a driven step needs --------------------------------------------
@@ -272,6 +334,9 @@ class FakeHass:
         return func(*args)
 
 
+ENTRY_ID = "01ENTRY000000000000000001"
+
+
 class FakeEntry:
     """Only the attributes the flow touches: entry_id, data,
     unique_id."""
@@ -283,7 +348,10 @@ class FakeEntry:
         self.options = {}
 
 
-def _entry(**overrides):
+def _entry_data(**overrides):
+    """A standalone entry with an endpoints source and no admin URL
+    — the entry the reconfigure tests change, shared by both paths
+    so they drive the same thing."""
     data = {
         const.CONF_BASE_URL: BASE_URL,
         const.CONF_API_KEY: "secret",
@@ -293,20 +361,41 @@ def _entry(**overrides):
         const.CONF_ADMIN_URL: "",
     }
     data.update(overrides)
-    return FakeEntry(entry_id="01ENTRY000000000000000001",
-                     data=data, unique_id=BASE_URL)
+    return data
 
 
-def _reconfigure_flow(entry, routes):
+def _entry(**overrides):
+    return FakeEntry(entry_id=ENTRY_ID, data=_entry_data(**overrides),
+                     unique_id=BASE_URL)
+
+
+def _swap_requests(routes):
     # the flow builds its own requests.Session() (in _probe_endpoints
     # and for the prometheus_query / config_dump calls): swap the
     # module's requests for one whose sessions follow the routes.
     cf.requests = types.SimpleNamespace(
         Session=lambda: RoutingSession(routes),
         RequestException=requests.RequestException)
+
+
+def _reconfigure_flow(entry, routes):
+    _swap_requests(routes)
     flow = cf.AgentgatewayConfigFlow()
     flow.hass = FakeHass()
     flow.config_entry = entry
+    return flow
+
+
+def _ha_reconfigure_flow(hass, entry, routes):
+    # the same flow, set up the way HA's reconfigure flow manager
+    # sets it up: the real _get_reconfigure_entry resolves the entry
+    # through the flow context and the real entry manager, so the
+    # MockConfigEntry has to be added to the test hass first.
+    _swap_requests(routes)
+    flow = cf.AgentgatewayConfigFlow()
+    flow.hass = hass
+    flow.context = {"source": _ha_config_entries.SOURCE_RECONFIGURE,
+                    "entry_id": entry.entry_id}
     return flow
 
 
@@ -329,8 +418,29 @@ def _ok(text=None, payload=None):
     return handler
 
 
-# --- the reconfigure flow ------------------------------------------------------
+# --- the rule that broke CI (issue #12) ---------------------------------------
 
+def test_config_flow_leaves_real_homeassistant_modules_alone():
+    """Loading this file must never replace or remove a real
+    homeassistant module. The harness's autouse fixtures patch
+    homeassistant.util.logging (fail_on_log_exception) and more,
+    and once this file deletes the real homeassistant from
+    sys.modules every test in the suite errors at setup. When the
+    real HA is installed, the sys.modules entries for the four
+    names below must be the very same objects after this file's
+    module loading as before it."""
+    if not _HA:
+        pytest.skip("no real homeassistant installed to protect")
+    for name, before in _HA_BEFORE.items():
+        if before is not None:
+            assert sys.modules.get(name) is before, (
+                "this file removed or replaced the real %r module "
+                "that was already in sys.modules" % name)
+
+
+# --- the reconfigure flow, without Home Assistant -----------------------------
+
+@_STAND_IN
 def test_reconfigure_switches_mode_and_admin_url():
     """The brief: an existing standalone entry with no admin URL,
     reconfigured to Kubernetes with an admin URL, ends with the new
@@ -361,7 +471,7 @@ def test_reconfigure_switches_mode_and_admin_url():
                       "reason": "reconfigure_successful"}
     # the entry itself survives: id and unique id unchanged, so
     # every entity id hangs off the same entry as before
-    assert entry.entry_id == "01ENTRY000000000000000001"
+    assert entry.entry_id == ENTRY_ID
     assert entry.unique_id == BASE_URL
     assert entry.data[const.CONF_DEPLOYMENT_MODE] == const.MODE_KUBERNETES
     assert entry.data[const.CONF_ADMIN_URL] == ADMIN_URL
@@ -372,6 +482,7 @@ def test_reconfigure_switches_mode_and_admin_url():
     assert entry.data[const.CONF_METRICS_ENDPOINTS] == [METRICS_URL]
 
 
+@_STAND_IN
 def test_reconfigure_rejects_unreachable_admin_url():
     """Same check as setup's one-poll validation, on the endpoint
     the inventory sensors read: an admin URL that never answers
@@ -395,6 +506,7 @@ def test_reconfigure_rejects_unreachable_admin_url():
     assert entry.data[const.CONF_METRICS_ENDPOINTS] == [METRICS_URL]
 
 
+@_STAND_IN
 def test_reconfigure_revalidates_the_prometheus_source():
     """The other source, the same one-query check the setup step
     runs: a Prometheus that answers nothing is refused (invalid_metrics)
@@ -427,5 +539,134 @@ def test_reconfigure_revalidates_the_prometheus_source():
     }))
     assert result == {"type": "abort",
                       "reason": "reconfigure_successful"}
+    assert entry.data[const.CONF_DEPLOYMENT_MODE] == const.MODE_KUBERNETES
+    assert entry.data[const.CONF_PROMETHEUS_URL] == PROM_URL
+
+
+# --- the same flow, against the real Home Assistant ---------------------------
+#
+# Same user_input dicts, same fake routes, same outcomes asserted —
+# the difference is that the flow base is the real ConfigFlow:
+# _get_reconfigure_entry resolves the MockConfigEntry through the
+# flow context and the real entry manager, and
+# async_update_reload_and_abort writes through
+# hass.config_entries.async_update_entry. Its abort dict carries
+# extra keys (flow_id, handler, translation_domain), so the abort
+# is checked by type and reason, not by dict equality. The reload
+# it schedules is recorded, not run: async_reload would set up the
+# agentgateway integration for real inside the test hass.
+
+@_REAL_HA
+async def test_reconfigure_switches_mode_and_admin_url_against_real_ha(
+        hass, monkeypatch):
+    entry = MockConfigEntry(domain=const.DOMAIN, entry_id=ENTRY_ID,
+                            data=_entry_data(), unique_id=BASE_URL)
+    entry.add_to_hass(hass)
+    reloaded = []
+    monkeypatch.setattr(hass.config_entries, "async_schedule_reload",
+                        reloaded.append)
+
+    flow = _ha_reconfigure_flow(hass, entry, {
+        METRICS_URL: _ok(text=METRICS_TEXT),
+        ADMIN_URL + "/config_dump": _ok(payload=DUMP),
+    })
+
+    form = await flow.async_step_reconfigure()
+    assert form["type"] == "form"
+    assert form["step_id"] == "reconfigure"
+    defaults = _field_defaults(form["data_schema"])
+    assert defaults[const.CONF_DEPLOYMENT_MODE] == const.MODE_STANDALONE
+    assert defaults[const.CONF_METRICS_ENDPOINTS] == METRICS_URL
+    assert defaults[const.CONF_ADMIN_URL] == ""
+    assert form["description_placeholders"]["mode_help"]
+
+    result = await flow.async_step_reconfigure({
+        const.CONF_DEPLOYMENT_MODE: const.MODE_KUBERNETES,
+        const.CONF_METRICS_ENDPOINTS: METRICS_URL,
+        const.CONF_ADMIN_URL: ADMIN_URL,
+    })
+    assert result["type"] == "abort"
+    assert result["reason"] == "reconfigure_successful"
+    assert reloaded == [ENTRY_ID]
+    # the entry itself survives: id and unique id unchanged, so
+    # every entity id hangs off the same entry as before
+    assert entry.entry_id == ENTRY_ID
+    assert entry.unique_id == BASE_URL
+    assert entry.data[const.CONF_DEPLOYMENT_MODE] == const.MODE_KUBERNETES
+    assert entry.data[const.CONF_ADMIN_URL] == ADMIN_URL
+    # identity and source untouched
+    assert entry.data[const.CONF_BASE_URL] == BASE_URL
+    assert entry.data[const.CONF_API_KEY] == "secret"
+    assert entry.data[const.CONF_METRICS_SOURCE] == const.SOURCE_ENDPOINTS
+    assert entry.data[const.CONF_METRICS_ENDPOINTS] == [METRICS_URL]
+
+
+@_REAL_HA
+async def test_reconfigure_rejects_unreachable_admin_url_against_real_ha(
+        hass, monkeypatch):
+    entry = MockConfigEntry(domain=const.DOMAIN, entry_id=ENTRY_ID,
+                            data=_entry_data(), unique_id=BASE_URL)
+    entry.add_to_hass(hass)
+    reloaded = []
+    monkeypatch.setattr(hass.config_entries, "async_schedule_reload",
+                        reloaded.append)
+
+    flow = _ha_reconfigure_flow(hass, entry, {
+        METRICS_URL: _ok(text=METRICS_TEXT),
+        # no route for the admin URL: unreachable
+    })
+    result = await flow.async_step_reconfigure({
+        const.CONF_DEPLOYMENT_MODE: const.MODE_KUBERNETES,
+        const.CONF_METRICS_ENDPOINTS: METRICS_URL,
+        const.CONF_ADMIN_URL: "http://dead.example:15000",
+    })
+    assert result["type"] == "form"
+    assert result["errors"] == {"base": "invalid_admin_url"}
+    # refused on the form: nothing updated, nothing reloaded
+    assert reloaded == []
+    assert entry.data[const.CONF_DEPLOYMENT_MODE] == const.MODE_STANDALONE
+    assert entry.data.get(const.CONF_ADMIN_URL, "") == ""
+    assert entry.data[const.CONF_METRICS_ENDPOINTS] == [METRICS_URL]
+
+
+@_REAL_HA
+async def test_reconfigure_revalidates_the_prometheus_source_against_real_ha(
+        hass, monkeypatch):
+    data = _entry_data(**{
+        const.CONF_METRICS_SOURCE: const.SOURCE_PROMETHEUS,
+        const.CONF_PROMETHEUS_URL: PROM_URL,
+    })
+    del data[const.CONF_METRICS_ENDPOINTS]
+    entry = MockConfigEntry(domain=const.DOMAIN, entry_id=ENTRY_ID,
+                            data=data, unique_id=BASE_URL)
+    entry.add_to_hass(hass)
+    reloaded = []
+    monkeypatch.setattr(hass.config_entries, "async_schedule_reload",
+                        reloaded.append)
+
+    result = await _ha_reconfigure_flow(
+        hass, entry, {}).async_step_reconfigure({
+            const.CONF_DEPLOYMENT_MODE: const.MODE_KUBERNETES,
+            const.CONF_PROMETHEUS_URL: PROM_URL,
+            const.CONF_ADMIN_URL: "",
+        })
+    assert result["type"] == "form"
+    assert result["errors"] == {"base": "invalid_metrics"}
+    assert reloaded == []
+    assert entry.data[const.CONF_DEPLOYMENT_MODE] == const.MODE_STANDALONE
+    assert entry.data[const.CONF_PROMETHEUS_URL] == PROM_URL
+
+    result = await _ha_reconfigure_flow(hass, entry, {
+        PROM_URL + "/api/v1/query": _ok(payload=PROM_ANSWER),
+    }).async_step_reconfigure({
+        const.CONF_DEPLOYMENT_MODE: const.MODE_KUBERNETES,
+        const.CONF_PROMETHEUS_URL: PROM_URL,
+        const.CONF_ADMIN_URL: "",
+    })
+    assert result["type"] == "abort"
+    assert result["reason"] == "reconfigure_successful"
+    assert reloaded == [ENTRY_ID]
+    assert entry.entry_id == ENTRY_ID
+    assert entry.unique_id == BASE_URL
     assert entry.data[const.CONF_DEPLOYMENT_MODE] == const.MODE_KUBERNETES
     assert entry.data[const.CONF_PROMETHEUS_URL] == PROM_URL
