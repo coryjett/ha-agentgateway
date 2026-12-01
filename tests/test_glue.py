@@ -132,6 +132,19 @@ def test_client_ships_inside_the_package():
         "tests/agw_client.py must load the package copy by path")
 
 
+def test_requests_exception_surface_the_core_catches():  # verifier: guard-test
+    """The whole requests surface the suite leans on: the core catches
+    requests.RequestException around every HTTP call, and the fake
+    sessions raise requests.ConnectionError through it. On a bare
+    pod with no requests installed, tests/conftest.py stands in for
+    that hierarchy; if either the package or the stand-in loses it,
+    every network test fails in a confusing cascade — pin the cause
+    here, where the name says what broke."""
+    import requests
+    assert issubclass(requests.ConnectionError,
+                      requests.RequestException)
+
+
 def test_glue_files_use_only_names_they_import_or_define():
     """The review's failing case: coordinator.py read
     DEFAULT_BREAKDOWN_LABEL without importing it — ast.parse is happy
