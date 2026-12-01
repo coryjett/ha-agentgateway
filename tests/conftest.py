@@ -22,6 +22,7 @@ The one HA-side piece this file carries is the enabling of custom-
 integration loading for the HA-backed tests in test_init.py, through
 the harness's own enable_custom_integrations fixture (below).
 """
+import importlib.util
 import sys
 import types
 
@@ -38,13 +39,28 @@ import types
 # autouse fixture with a direct enable_custom_integrations (hence
 # hass) dependency would stand Home Assistant up and tear it back
 # down for all ~180 HA-free tests, for a loader patch only the
-# HA-backed ones can use. Without the harness the fixture does not
-# exist and nothing here registers: the plain suite is unchanged.
-try:
-    import homeassistant  # noqa: F401
-except ImportError:
-    pass
-else:
+# HA-backed ones can use.
+#
+# Whether that fixture can be registered at all is just the question
+# of whether the harness package is installed, so ask it directly:
+# find_spec looks the package up without importing anything, and an
+# import of homeassistant wrapped in except ImportError would also
+# swallow a half-installed harness. The fixture comes from the
+# harness plugin, not from homeassistant itself; and a broken install
+# hides nothing here — test_init's own import fails in that case,
+# which skip-marks its tests rather than letting them pass unseen.
+#
+# The other side of that skip arrangement lives in test_init.py: its
+# HA-backed tests are skip-marked, not importorskipped, when the
+# harness is absent — a module-level importorskip would leave pytest
+# with nothing collected from the module (exit code 5, which reads as
+# a failure), while a skip mark keeps the suite collected and each
+# test reported with a reason either way. This file follows the same
+# rule at its own end: it never imports homeassistant at module
+# level, so the plain suite stays collectable on an interpreter where
+# the harness's core cannot run (it needs Python >= 3.14).
+if importlib.util.find_spec(
+        "pytest_homeassistant_custom_component") is not None:
     import pytest
 
     @pytest.fixture(autouse=True)

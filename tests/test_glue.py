@@ -4,10 +4,13 @@ the pieces pointed at each other, and the HA names the platforms name
 pinned against fixtures captured from the pinned upstream release —
 including every SensorDeviceClass member sensor.py uses (review:
 PERCENTAGE is not one, and naming it fails the platform import). CI
-installs the HA test harness (requirements_test.txt), but these checks
-deliberately stay HA-free: the glue is compile-checked and pinned by
-structure; every byte of behaviour that can be tested without HA lives
-in test_chat.py and test_metrics.py against agw_client."""
+installs the HA test harness (requirements_test.txt) and test_init.py
+runs the integration — platforms included — inside real HA there, but
+these checks deliberately stay HA-free, so they pin the same names on
+interpreters the harness cannot reach: the glue is compile-checked and
+pinned by structure; every byte of behaviour that can be tested
+without HA lives in test_chat.py and test_metrics.py against
+agw_client."""
 import ast
 import builtins
 import importlib.util
@@ -1101,9 +1104,12 @@ def test_open_source_only_wording():  # verifier: guard-test
 
 # --- the sensor device classes are ones HA has (review) -------------------
 #
-# The suite never imports sensor.py — these checks stay HA-free by
-# design — so a device class the enum does not have is invisible here
-# and fatal in HA: the AttributeError fires while the platform is
+# These checks stay HA-free by design, so they keep running where
+# the harness cannot (its core needs Python >= 3.14). With the
+# harness installed — always in CI — test_init.py's
+# test_entry_sets_up_and_loads_platforms also imports sensor.py
+# through HA's loader, and a device class the enum does not have is
+# fatal there too: the AttributeError fires while the platform is
 # imported, HA logs
 # an ImportError, and NO sensor of the integration sets up. An
 # earlier integration hit exactly this with
