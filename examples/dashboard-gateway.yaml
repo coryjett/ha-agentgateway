@@ -1,0 +1,208 @@
+# Example dashboard for the Agentgateway integration: one Lovelace
+# "sections" view built from the integration's sensors with core cards
+# only — heading, tile, markdown, history-graph and conditional. No
+# custom cards. (If you have mushroom cards installed, they work just
+# as well in place of the tiles.)
+#
+# To use it: Dashboard menu -> Edit dashboard -> three-dot menu ->
+# Raw configuration editor -> replace the contents with this file ->
+# Save.
+#
+# Nothing is hard-coded to one gateway: every table iterates the
+# sensors whose entity id matches a pattern, so it follows whatever
+# routes, models, gateways, MCP tools and breakdown values your
+# gateway actually serves, and the "By <breakdown>" section appears
+# only when a breakdown label is set in the integration's options —
+# its title reads the configured label from the top <label> sensor.
+views:
+  - title: Agentgateway
+    path: agentgateway
+    type: sections
+    max_columns: 3
+    sections:
+
+      # Totals, rates, latency, tokens, the error-reason split and a
+      # day of history. The error reasons ride as an attribute of the
+      # Errors sensor, so they come from state_attr, not from sensors
+      # of their own.
+      - type: grid
+        cards:
+          - type: heading
+            heading: Overview
+            icon: mdi:chart-line
+          - type: tile
+            entity: sensor.requests
+          - type: tile
+            entity: sensor.requests_per_minute
+          - type: tile
+            entity: sensor.error_rate
+          - type: tile
+            entity: sensor.errors
+          - type: tile
+            entity: sensor.errors_per_minute
+          - type: heading
+            heading: Latency
+            icon: mdi:timer-outline
+          - type: tile
+            entity: sensor.mean_time_to_first_token
+          - type: tile
+            entity: sensor.mean_time_per_output_token
+          - type: tile
+            entity: sensor.mean_request_duration
+          - type: heading
+            heading: Tokens
+            icon: mdi:currency-usd
+          - type: tile
+            entity: sensor.tokens_input
+          - type: tile
+            entity: sensor.tokens_output
+          - type: tile
+            entity: sensor.tokens_input_cache_read
+          - type: tile
+            entity: sensor.tokens_input_cache_write
+          - type: markdown
+            content: |-
+              ### Errors by reason
+
+              | Reason | Errors |
+              |---|---:|
+              {% for reason, n in (state_attr('sensor.errors', 'by_reason') or {}) | dictsort(false, 'value') | reverse %}| {{ reason }} | {{ n | round(0) | int }} |
+              {% endfor %}
+          - type: history-graph
+            title: Requests and errors per minute
+            hours_to_show: 24
+            entities:
+              - sensor.requests_per_minute
+              - sensor.errors_per_minute
+
+      # One requests / tokens / error-rate sensor triple per gateway.
+      # The rows are found by the requests sensors; the other two are
+      # looked up by replacing the entity-id suffix. Sorted by requests.
+      - type: grid
+        cards:
+          - type: heading
+            heading: By gateway
+            icon: mdi:server-network
+          - type: markdown
+            content: |-
+              | Gateway | Requests | Tokens | Error rate |
+              |---|---:|---:|---:|
+              {% set ns = namespace(rows=[]) %}
+              {% for s in states.sensor
+                   if s.entity_id is search('^sensor[.]gateway_[a-z0-9_]+_requests$')
+                   and s.state not in ['unavailable', 'unknown'] %}
+              {% set ns.rows = ns.rows + [(s.state | float, s.entity_id)] %}
+              {% endfor %}
+              {# ids are the domain + gateway_<gateway>_requests: drop the 15-char prefix and the 9-char suffix #}
+              {% for v, gid in ns.rows | sort(reverse=true) %}| {{ gid[15:-9] | replace('_', ' ') }} | {{ v | round(0) | int }} | {{ states(gid[:-9] ~ '_tokens') or '—' }} | {{ states(gid[:-9] ~ '_error_rate') or '—' }} |
+              {% endfor %}
+
+      # One tokens sensor per model seen, created as models appear.
+      # The token-type sensors share the Tokens <x> name shape, so the
+      # pattern skips the four types and the per-minute rates.
+      - type: grid
+        cards:
+          - type: heading
+            heading: By model
+            icon: mdi:brain
+          - type: markdown
+            content: |-
+              | Model | Tokens |
+              |---|---:|
+              {% set ns = namespace(rows=[]) %}
+              {% for s in states.sensor
+                   if s.entity_id is search('^sensor[.]tokens_(?!per_minute_)(?!input$|output$|input_cache_read$|input_cache_write$)[a-z0-9_]+$')
+                   and s.state not in ['unavailable', 'unknown'] %}
+              {% set ns.rows = ns.rows + [(s.state | float, s.entity_id)] %}
+              {% endfor %}
+              {% for v, mid in ns.rows | sort(reverse=true) %}| `{{ mid[14:] }}` | {{ v | round(0) | int }} |
+              {% endfor %}
+
+      # One calls sensor per MCP tool seen, plus the top-tool sensor
+      # (its state is the tool, its count an attribute).
+      - type: grid
+        cards:
+          - type: heading
+            heading: MCP tools
+            icon: mdi:tools
+          - type: markdown
+            content: |-
+              Top tool: **{{ states('sensor.top_tool') or '—' }}**{% set calls = state_attr('sensor.top_tool', 'calls') %}{% if calls is not none %} ({{ calls }} calls){% endif %}
+
+              | Tool | Calls |
+              |---|---:|
+              {% set ns = namespace(rows=[]) %}
+              {% for s in states.sensor
+                   if s.entity_id is search('^sensor[.]tool_[a-z0-9_]+_calls$')
+                   and s.state not in ['unavailable', 'unknown'] %}
+              {% set ns.rows = ns.rows + [(s.state | float, s.entity_id)] %}
+              {% endfor %}
+              {% for v, tid in ns.rows | sort(reverse=true) %}| {{ tid[12:-6] | replace('_', ' ') }} | {{ v | round(0) | int }} |
+              {% endfor %}
+
+      # Routes: only the mean-duration sensors are unique to routes,
+      # so the rows come from them and the requests sensor is looked
+      # up by suffix. Sorted slowest first; the slowest-route sensor
+      # (state: the route, seconds an attribute) rides on top.
+      - type: grid
+        cards:
+          - type: heading
+            heading: Routes
+            icon: mdi:route
+          - type: markdown
+            content: |-
+              Slowest route: **{{ states('sensor.slowest_route') or '—' }}**{% set secs = state_attr('sensor.slowest_route', 'seconds') %}{% if secs is not none %} ({{ secs | round(1) }} s){% endif %}
+
+              | Route | Requests | Mean duration |
+              |---|---:|---:|
+              {% set ns = namespace(rows=[]) %}
+              {% for s in states.sensor
+                   if s.entity_id is search('^sensor[.][a-z0-9_]+_mean_duration$')
+                   and s.state not in ['unavailable', 'unknown'] %}
+              {% set ns.rows = ns.rows + [(s.state | float, s.entity_id)] %}
+              {% endfor %}
+              {% for v, rid in ns.rows | sort(reverse=true) %}| {{ rid[7:-14] | replace('_', ' ') }} | {{ states(rid[:-14] ~ '_requests') or '—' }} | {{ v | round(1) }} s |
+              {% endfor %}
+
+      # The breakdown sensors exist only with a breakdown label set in
+      # the integration's options, and their names carry the label's
+      # values, not the label itself — so the gate is a template
+      # condition on the top <label> sensor: whatever label you
+      # configured, that sensor exists exactly when the breakdown
+      # does, and with no breakdown configured the whole section is
+      # hidden. (The conditional card accepts the same conditions as
+      # automations, template included.) The pattern excludes the
+      # fixed `top tool` sensor, which is created whether or not a
+      # breakdown label is set, so the gate and the table's top-sensor
+      # pick only ever see the top <label> sensor.
+      - type: grid
+        cards:
+          - type: conditional
+            conditions:
+              - condition: template
+                value_template: >-
+                  {{ states.sensor
+                     | selectattr('entity_id', 'search', '^sensor[.]top_(?!tool$)[a-z0-9_]+$')
+                     | list | count > 0 }}
+            card:
+              type: markdown
+              content: |-
+                {% set top = states.sensor
+                             | selectattr('entity_id', 'search', '^sensor[.]top_(?!tool$)[a-z0-9_]+$')
+                             | list | first %}
+                {% if top %}
+                ### By {{ top.attributes.label or 'caller' }}
+
+                Busiest: **{{ top.state }}** ({{ (top.attributes.tokens or 0) | round(0) | int }} tokens)
+
+                | {{ top.attributes.label or 'Caller' }} | Tokens | Requests |
+                |---|---:|---:|
+                {% set ns = namespace(rows=[]) %}
+                {% for s in states.sensor
+                     if s.entity_id is search('^sensor[.](?!gateway_|tokens_)[a-z0-9_]+_tokens$')
+                     and s.state not in ['unavailable', 'unknown'] %}
+                {% set ns.rows = ns.rows + [(s.state | float, s.entity_id)] %}
+                {% endfor %}
+                {% for v, bid in ns.rows | sort(reverse=true) %}| {{ bid[7:-7] | replace('_', ' ') }} | {{ v | round(0) | int }} | {{ states(bid[:-7] ~ '_requests') or '—' }} |
+                {% endfor %}
+                {% endif %}

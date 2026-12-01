@@ -3,3 +3,5 @@
 # installed integration needs no extra requirement — this file is for
 # the CI matrix pod, which is a bare python:3.12-slim.
 requests>=2.31
+# test_example_dashboard.py parses examples/dashboard-gateway.yaml
+PyYAML>=6.0

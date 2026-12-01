@@ -30,6 +30,13 @@ the gateway's own Prometheus metrics. No extra services are needed.
 - **Per-caller view (optional)**: group tokens and requests by any metric label, such as an API key's caller
 - **Two metric sources**: read the gateway pods directly or a Prometheus that already scrapes them
 
+## Dashboard
+
+An example dashboard ships with the integration: paste
+[examples/dashboard-gateway.yaml](examples/dashboard-gateway.yaml) into a
+dashboard's raw configuration editor. It is built from core cards only;
+mushroom cards work just as well if you prefer them.
+
 ## Install
 
 [![Open in HACS](https://my.home-assistant.io/badges/hacs_repository.svg)](https://my.home-assistant.io/redirect/hacs_repository/?owner=coryjett&repository=ha-agentgateway&category=integration)
