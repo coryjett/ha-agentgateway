@@ -1,0 +1,89 @@
+{
+  "_note": "HAND-MADE fixture in the standard Prometheus /api/v1/query response shape: the answer to promql_route_buckets — sum by (route, le) (increase(agentgateway_request_duration_seconds_bucket[24h])). The p95 clamp reads each route's LARGEST USABLE finite le from these series' labels (a bucket exists whether or not it saw traffic in the window); +Inf is not a bound, and neither is a float-max-sized le — measured 2026-12-01 the live gateway's top finite le is a 300+ digit label (fixtures/live/prom_route_buckets.json), which the clamp skips along with unparseable labels. long/stream's largest usable le is 10, so its ~1e308 quantile comes back as 10 with capped=true.",
+  "status": "success",
+  "data": {
+    "resultType": "vector",
+    "result": [
+      {
+        "metric": {
+          "route": "llm/chat",
+          "le": "0.1"
+        },
+        "value": [
+          1764489600,
+          "3"
+        ]
+      },
+      {
+        "metric": {
+          "route": "llm/chat",
+          "le": "0.5"
+        },
+        "value": [
+          1764489600,
+          "9"
+        ]
+      },
+      {
+        "metric": {
+          "route": "llm/chat",
+          "le": "+Inf"
+        },
+        "value": [
+          1764489600,
+          "9"
+        ]
+      },
+      {
+        "metric": {
+          "route": "long/stream",
+          "le": "0.5"
+        },
+        "value": [
+          1764489600,
+          "10"
+        ]
+      },
+      {
+        "metric": {
+          "route": "long/stream",
+          "le": "1"
+        },
+        "value": [
+          1764489600,
+          "12"
+        ]
+      },
+      {
+        "metric": {
+          "route": "long/stream",
+          "le": "5"
+        },
+        "value": [
+          1764489600,
+          "14"
+        ]
+      },
+      {
+        "metric": {
+          "route": "long/stream",
+          "le": "10"
+        },
+        "value": [
+          1764489600,
+          "15"
+        ]
+      },
+      {
+        "metric": {
+          "route": "long/stream",
+          "le": "+Inf"
+        },
+        "value": [
+          1764489600,
+          "17"
+        ]
+      }
+    ]
+  }
+}

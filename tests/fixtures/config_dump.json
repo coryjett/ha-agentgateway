@@ -1,0 +1,38 @@
+{
+  "workloads": [
+    {"uid": "workload-a", "policyKey": "default/a"},
+    {"uid": "workload-b", "policyKey": "default/b"}
+  ],
+  "services": [
+    {"host": "backend-a", "port": 8080},
+    {"host": "backend-b", "port": 9090}
+  ],
+  "binds": [
+    {"key": "http/8080"},
+    {"key": "https/8443"}
+  ],
+  "routes": [
+    {"key": "http/api", "hostnames": ["api.example"]},
+    {"key": "https/api", "hostnames": ["api.example"]},
+    {"key": "llm/chat", "hostnames": ["llm.example"]}
+  ],
+  "policies": [
+    {"kind": "apikey"},
+    {"kind": "authorization"},
+    {"kind": "cors"},
+    {"kind": "ext-authz"},
+    {"kind": "request-header-modifier"}
+  ],
+  "backends": [
+    {"kind": "service", "hostname": "backend-a"},
+    {"kind": "service", "hostname": "backend-b"},
+    {"kind": "ai", "provider": "openai-compatible"},
+    {"kind": "ai", "provider": "anthropic"},
+    {"kind": "mcp", "origin": "http://mcp-a"},
+    {"kind": "mcp", "origin": "http://mcp-b"},
+    {"kind": "agent", "origin": "http://agent-a"}
+  ],
+  "models": ["model-a", "model-b"],
+  "version": "v0.0.0-dev",
+  "config": {}
+}

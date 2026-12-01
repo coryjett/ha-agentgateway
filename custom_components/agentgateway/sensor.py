@@ -14,11 +14,16 @@ One tokens sensor per gen_ai_request_model seen, created as models
 appear — a gateway that starts serving a new model grows its own
 sensor instead of hiding the traffic inside the totals.
 
-With the optional breakdown label set (Options): one tokens sensor and
-one requests sensor per label value seen (`<value> tokens`,
-`<value> requests`; a sample without the label groups under
-`unknown`), plus one `top <label>` sensor whose state is the label
-value with the most tokens and whose count rides as an attribute.
+With the per-caller breakdown switched on (Options: the
+breakdown_enabled checkbox, off by default, plus the label to group
+by): one tokens sensor and one requests sensor per label value
+seen (`<value> tokens`, `<value> requests`; a sample without the
+label groups under `unknown`), plus one `top <label>` sensor whose
+state is the label value with the most tokens and whose count rides
+as an attribute. Switching the breakdown off reloads the entry, and
+this platform then removes those entities from the HA entity registry
+— a stale `unavailable` per-value sensor is a lie by omission, not a
+leftover to be ignored.
 
 The error-rate, route, MCP-tool and per-gateway sensors, Prometheus
 source only — the endpoints dict never carries these keys, so none
@@ -33,6 +38,22 @@ requests` and
 and `gateway <name> error rate` (%) for the top_n gateways. A group
 whose query failed or matched no series leaves its sensors
 unavailable, never zero.
+
+The cost, p95, inventory and sync sensors — all open-source, either
+metrics source, and in either deployment mode: `Total spend` and
+`<model> spend` from the cost counter (unavailable, not 0, where the
+gateway has no cost metric); `<route> p95 duration` for the top_n
+routes (Prometheus source — when the quantile runs away — into the
++Inf bucket or the gateway's float-max-sized top bucket — the state
+is the largest finite bucket bound under 1e300 and the sensor
+carries `capped: true`, a "> x seconds" reading, never ~1e308); and,
+only when the entry set an admin URL, the inventory counts `config
+binds` / `config routes` / `config policies` / `config backends` /
+`config models` from the admin /config_dump plus `config
+synchronized` (state "synced" / "not synced") from the gauge.
+Label values — gateway, route, model — are shown exactly as the
+gateway carries them (in Kubernetes that means `ns/name` for
+gateway and route); the integration rewrites nothing.
 """
 import logging
 
@@ -43,11 +64,14 @@ from homeassistant.components.sensor import (
 )
 from homeassistant.config_entries import ConfigEntry
 from homeassistant.core import HomeAssistant
+from homeassistant.helpers import entity_registry as er
 from homeassistant.helpers.device_registry import DeviceInfo
 from homeassistant.helpers.entity_platform import AddEntitiesCallback
 from homeassistant.helpers.update_coordinator import CoordinatorEntity
 
-from .const import CONF_BASE_URL, DOMAIN
+from .agw_client import INVENTORY_KEYS
+from .const import (CONF_BASE_URL, DOMAIN,
+                    is_breakdown_entity_unique_id)
 from .coordinator import AgentgatewayMetricsCoordinator
 
 _LOGGER = logging.getLogger(__name__)
@@ -84,6 +108,24 @@ FIXED_SENSORS = {
     # count rides as an attribute (like top_breakdown)
     ("slowest_route", ""): ("slowest route", None, None, None),
     ("top_tool", ""): ("top tool", None, None, None),
+    # ---- the cost, inventory and sync sensors ----
+    # spend: created for EITHER source (the endpoints dict carries
+    # the since-start counter, the Prometheus dict the window
+    # total); unavailable, not 0, where the gateway has no cost
+    # metric. MONETARY is a real SensorDeviceClass member (pinned by
+    # fixtures/ha/sensor_device_classes.json) — unlike PERCENTAGE,
+    # which is not and must never be named here.
+    ("cost_usd", ""): ("Total spend", "$", SensorDeviceClass.MONETARY,
+                       SensorStateClass.TOTAL),
+    # inventory counts and the sync gauge: created only when the
+    # coordinator flagged an admin URL (add_new gates on
+    # inventory_enabled), text state for the gauge
+    ("config_synchronized", ""): ("config synchronized", None, None, None),
+    ("inventory_binds", ""): ("config binds", None, None, None),
+    ("inventory_routes", ""): ("config routes", None, None, None),
+    ("inventory_policies", ""): ("config policies", None, None, None),
+    ("inventory_backends", ""): ("config backends", None, None, None),
+    ("inventory_models", ""): ("config models", None, None, None),
 }
 
 # The Prometheus-only fixed keys: created whenever the source
@@ -111,6 +153,25 @@ async def async_setup_entry(
     coordinator = data.get("coordinator")
     if coordinator is None:
         return  # the entry skipped metrics; conversation only
+
+    # With the effective breakdown off — the checkbox was just
+    # unticked, or this entry never had one — the breakdown entities
+    # a previous run registered are stale. The entity registry
+    # outlives the options-save reload, so without this the per-value
+    # sensors sit `unavailable` forever. Remove exactly the breakdown
+    # entities (const.is_breakdown_entity_unique_id), nothing else.
+    if not (coordinator.data or {}).get("breakdown_label"):
+        registry = er.async_get(hass)
+        stale = [reg for reg in er.async_entries_for_config_entry(
+            registry, entry.entry_id)
+            if is_breakdown_entity_unique_id(entry.entry_id,
+                                             reg.unique_id)]
+        for reg in stale:
+            registry.async_remove(reg.entity_id)
+        if stale:
+            _LOGGER.info("breakdown off for entry %s: removed %d "
+                         "stale breakdown entities", entry.entry_id,
+                         len(stale))
 
     added = set()
 
@@ -160,6 +221,24 @@ async def async_setup_entry(
                 specs.add(("gateway_tokens", gateway))
             for gateway in data.get("gateway_error_rates") or {}:
                 specs.add(("gateway_error_rates", gateway))
+            # p95 per route: the summarizer already capped the
+            # set at top_n and clamped the +Inf-bucket quantiles, so
+            # the sensors follow that cap; the endpoints dict carries
+            # no p95 (the clamp needs a Prometheus quantile)
+            for route in data.get("route_p95") or {}:
+                specs.add(("route_p95", route))
+        # spend: created for either source; a gateway with no
+        # cost metric leaves it unavailable, never $0
+        specs.add(("cost_usd", ""))
+        for model in data.get("cost_by_model") or {}:
+            specs.add(("cost_models", model))
+        if data.get("inventory_enabled"):
+            # inventory sensors exist only when the entry set an
+            # admin URL — the coordinator adds the flag and
+            # the counts together, so no flag means no sensor
+            for key in INVENTORY_KEYS:
+                specs.add((key, ""))
+            specs.add(("config_synchronized", ""))
         new = specs - added
         if not new:
             return
@@ -236,6 +315,16 @@ class AgentgatewaySensor(CoordinatorEntity, SensorEntity):
             # "Error rate" entry in FIXED_SENSORS
             return ("gateway %s error rate" % suffix, "%", None,
                     SensorStateClass.MEASUREMENT)
+        # ---- the per-value cost and p95 groups ----
+        if key == "route_p95":
+            # clamped upstream: a capped route's state is the
+            # largest finite bucket bound (read it as "> x"), with
+            # capped=true as an attribute — never ~1e308
+            return ("%s p95 duration" % suffix, "s",
+                    SensorDeviceClass.DURATION, SensorStateClass.MEASUREMENT)
+        if key == "cost_models":
+            return ("%s spend" % suffix, "$", SensorDeviceClass.MONETARY,
+                    SensorStateClass.TOTAL)
         # ("models", <model>): window totals from Prometheus,
         # since-start counters from the endpoints — TOTAL either way.
         return ("Tokens %s" % suffix, "tokens", None,
@@ -244,6 +333,12 @@ class AgentgatewaySensor(CoordinatorEntity, SensorEntity):
     @property
     def native_value(self):
         value = (self.coordinator.data or {}).get(self._key)
+        if self._key == "config_synchronized":
+            # the gauge is 1/0 (min across gateways/replicas); the
+            # sensor says it in words; absent metric -> unavailable
+            if value is None:
+                return None
+            return "synced" if value >= 1 else "not synced"
         if self._key in STATE_FIELD_KEYS:
             # value is a {"label"/"route"/"tool", …} dict or None;
             # the sensor shows the winning value (text).
@@ -272,4 +367,10 @@ class AgentgatewaySensor(CoordinatorEntity, SensorEntity):
         if self._key == "mcp_tools":
             return {"servers": (data.get("mcp_tool_servers") or {}).get(
                 self._suffix) or []}
+        if self._key == "route_p95":
+            # capped: the quantile landed in the histogram's +Inf
+            # bucket and the state is the largest finite bucket
+            # bound — read it as "> x seconds"
+            return {"capped": bool(
+                (data.get("route_p95_capped") or {}).get(self._suffix))}
         return super().extra_state_attributes

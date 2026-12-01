@@ -1,0 +1,19 @@
+{
+ "captured_at": "2026-12-01T08:21:14Z",
+ "capture": "prom_query",
+ "request": {
+  "method": "GET",
+  "url": "http://kube-prometheus-stack-prometheus.telemetry.svc:9090/api/v1/query",
+  "params": {
+   "query": "sum(increase(agentgateway_gen_ai_client_cost_usd_total[24h]))"
+  }
+ },
+ "status": 200,
+ "response": {
+  "status": "success",
+  "data": {
+   "resultType": "vector",
+   "result": []
+  }
+ }
+}

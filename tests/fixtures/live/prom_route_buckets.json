@@ -1,0 +1,8833 @@
+{
+ "captured_at": "2026-12-01T08:21:50Z",
+ "capture": "prom_query",
+ "request": {
+  "method": "GET",
+  "url": "http://kube-prometheus-stack-prometheus.telemetry.svc:9090/api/v1/query",
+  "params": {
+   "query": "sum by (route, le) (increase(agentgateway_request_duration_seconds_bucket[24h]))"
+  }
+ },
+ "status": 200,
+ "response": {
+  "status": "success",
+  "data": {
+   "resultType": "vector",
+   "result": [
+    {
+     "metric": {
+      "le": "+Inf",
+      "route": "llm/strata"
+     },
+     "value": [
+      1796113307.132,
+      "25081.327136383232"
+     ]
+    },
+    {
+     "metric": {
+      "le": "0.001",
+      "route": "llm/strata"
+     },
+     "value": [
+      1796113307.132,
+      "1798.896891425749"
+     ]
+    },
+    {
+     "metric": {
+      "le": "0.005",
+      "route": "llm/strata"
+     },
+     "value": [
+      1796113307.132,
+      "1808.9013851713357"
+     ]
+    },
+    {
+     "metric": {
+      "le": "0.01",
+      "route": "llm/strata"
+     },
+     "value": [
+      1796113307.132,
+      "2007.055969013748"
+     ]
+    },
+    {
+     "metric": {
+      "le": "0.025",
+      "route": "llm/strata"
+     },
+     "value": [
+      1796113307.132,
+      "4283.474995883812"
+     ]
+    },
+    {
+     "metric": {
+      "le": "0.05",
+      "route": "llm/strata"
+     },
+     "value": [
+      1796113307.132,
+      "4445.592361005098"
+     ]
+    },
+    {
+     "metric": {
+      "le": "0.1",
+      "route": "llm/strata"
+     },
+     "value": [
+      1796113307.132,
+      "4517.636721862258"
+     ]
+    },
+    {
+     "metric": {
+      "le": "0.25",
+      "route": "llm/strata"
+     },
+     "value": [
+      1796113307.132,
+      "4589.6801863106175"
+     ]
+    },
+    {
+     "metric": {
+      "le": "0.5",
+      "route": "llm/strata"
+     },
+     "value": [
+      1796113307.132,
+      "4651.707251440597"
+     ]
+    },
+    {
+     "metric": {
+      "le": "1",
+      "route": "llm/strata"
+     },
+     "value": [
+      1796113307.132,
+      "2344.1990082881257"
+     ]
+    },
+    {
+     "metric": {
+      "le": "10",
+      "route": "llm/strata"
+     },
+     "value": [
+      1796113307.132,
+      "6871.745036632749"
+     ]
+    },
+    {
+     "metric": {
+      "le": "<redacted>",
+      "route": "llm/strata"
+     },
+     "value": [
+      1796113307.132,
+      "12532.703624124555"
+     ]
+    },
+    {
+     "metric": {
+      "le": "2.5",
+      "route": "llm/strata"
+     },
+     "value": [
+      1796113307.132,
+      "6462.473199941369"
+     ]
+    },
+    {
+     "metric": {
+      "le": "30",
+      "route": "llm/strata"
+     },
+     "value": [
+      1796113307.132,
+      "11419.61686671122"
+     ]
+    },
+    {
+     "metric": {
+      "le": "5",
+      "route": "llm/strata"
+     },
+     "value": [
+      1796113307.132,
+      "4650.555601313692"
+     ]
+    },
+    {
+     "metric": {
+      "le": "80",
+      "route": "llm/strata"
+     },
+     "value": [
+      1796113307.132,
+      "12383.463630482715"
+     ]
+    },
+    {
+     "metric": {
+      "le": "1.0",
+      "route": "llm/strata"
+     },
+     "value": [
+      1796113307.132,
+      "2344.587218995575"
+     ]
+    },
+    {
+     "metric": {
+      "le": "10.0",
+      "route": "llm/strata"
+     },
+     "value": [
+      1796113307.132,
+      "6888.344579834362"
+     ]
+    },
+    {
+     "metric": {
+      "le": "30.0",
+      "route": "llm/strata"
+     },
+     "value": [
+      1796113307.132,
+      "11435.28335292752"
+     ]
+    },
+    {
+     "metric": {
+      "le": "5.0",
+      "route": "llm/strata"
+     },
+     "value": [
+      1796113307.132,
+      "4664.9968747863195"
+     ]
+    },
+    {
+     "metric": {
+      "le": "80.0",
+      "route": "llm/strata"
+     },
+     "value": [
+      1796113307.132,
+      "12399.556210456794"
+     ]
+    },
+    {
+     "metric": {
+      "le": "+Inf",
+      "route": "agents/mcp"
+     },
+     "value": [
+      1796113307.132,
+      "2961.312098110252"
+     ]
+    },
+    {
+     "metric": {
+      "le": "0.001",
+      "route": "agents/mcp"
+     },
+     "value": [
+      1796113307.132,
+      "33.11786642066421"
+     ]
+    },
+    {
+     "metric": {
+      "le": "0.005",
+      "route": "agents/mcp"
+     },
+     "value": [
+      1796113307.132,
+      "597.7318413767305"
+     ]
+    },
+    {
+     "metric": {
+      "le": "0.01",
+      "route": "agents/mcp"
+     },
+     "value": [
+      1796113307.132,
+      "1088.2695895076374"
+     ]
+    },
+    {
+     "metric": {
+      "le": "0.025",
+      "route": "agents/mcp"
+     },
+     "value": [
+      1796113307.132,
+      "1299.4978141926483"
+     ]
+    },
+    {
+     "metric": {
+      "le": "0.05",
+      "route": "agents/mcp"
+     },
+     "value": [
+      1796113307.132,
+      "1369.572526250371"
+     ]
+    },
+    {
+     "metric": {
+      "le": "0.1",
+      "route": "agents/mcp"
+     },
+     "value": [
+      1796113307.132,
+      "1500.7052016999437"
+     ]
+    },
+    {
+     "metric": {
+      "le": "0.25",
+      "route": "agents/mcp"
+     },
+     "value": [
+      1796113307.132,
+      "1667.8889152273136"
+     ]
+    },
+    {
+     "metric": {
+      "le": "0.5",
+      "route": "agents/mcp"
+     },
+     "value": [
+      1796113307.132,
+      "1892.138038211727"
+     ]
+    },
+    {
+     "metric": {
+      "le": "1",
+      "route": "agents/mcp"
+     },
+     "value": [
+      1796113307.132,
+      "2144.413989302316"
+     ]
+    },
+    {
+     "metric": {
+      "le": "10",
+      "route": "agents/mcp"
+     },
+     "value": [
+      1796113307.132,
+      "2382.6813325757034"
+     ]
+    },
+    {
+     "metric": {
+      "le": "<redacted>",
+      "route": "agents/mcp"
+     },
+     "value": [
+      1796113307.132,
+      "2961.312098110252"
+     ]
+    },
+    {
+     "metric": {
+      "le": "2.5",
+      "route": "agents/mcp"
+     },
+     "value": [
+      1796113307.132,
+      "2319.6098660197454"
+     ]
+    },
+    {
+     "metric": {
+      "le": "30",
+      "route": "agents/mcp"
+     },
+     "value": [
+      1796113307.132,
+      "2407.708296314642"
+     ]
+    },
+    {
+     "metric": {
+      "le": "5",
+      "route": "agents/mcp"
+     },
+     "value": [
+      1796113307.132,
+      "2338.6302970944193"
+     ]
+    },
+    {
+     "metric": {
+      "le": "80",
+      "route": "agents/mcp"
+     },
+     "value": [
+      1796113307.132,
+      "2462.76765427718"
+     ]
+    },
+    {
+     "metric": {
+      "le": "+Inf",
+      "route": "llm/anthropic"
+     },
+     "value": [
+      1796113307.132,
+      "892.0018827530165"
+     ]
+    },
+    {
+     "metric": {
+      "le": "0.001",
+      "route": "llm/anthropic"
+     },
+     "value": [
+      1796113307.132,
+      "54.05963669082439"
+     ]
+    },
+    {
+     "metric": {
+      "le": "0.005",
+      "route": "llm/anthropic"
+     },
+     "value": [
+      1796113307.132,
+      "54.05963669082439"
+     ]
+    },
+    {
+     "metric": {
+      "le": "0.01",
+      "route": "llm/anthropic"
+     },
+     "value": [
+      1796113307.132,
+      "54.05963669082439"
+     ]
+    },
+    {
+     "metric": {
+      "le": "0.025",
+      "route": "llm/anthropic"
+     },
+     "value": [
+      1796113307.132,
+      "54.05963669082439"
+     ]
+    },
+    {
+     "metric": {
+      "le": "0.05",
+      "route": "llm/anthropic"
+     },
+     "value": [
+      1796113307.132,
+      "54.05963669082439"
+     ]
+    },
+    {
+     "metric": {
+      "le": "0.1",
+      "route": "llm/anthropic"
+     },
+     "value": [
+      1796113307.132,
+      "69.07649293838021"
+     ]
+    },
+    {
+     "metric": {
+      "le": "0.25",
+      "route": "llm/anthropic"
+     },
+     "value": [
+      1796113307.132,
+      "76.0840177558009"
+     ]
+    },
+    {
+     "metric": {
+      "le": "0.5",
+      "route": "llm/anthropic"
+     },
+     "value": [
+      1796113307.132,
+      "78.08619696918727"
+     ]
+    },
+    {
+     "metric": {
+      "le": "1",
+      "route": "llm/anthropic"
+     },
+     "value": [
+      1796113307.132,
+      "89.09897383382196"
+     ]
+    },
+    {
+     "metric": {
+      "le": "10",
+      "route": "llm/anthropic"
+     },
+     "value": [
+      1796113307.132,
+      "867.970948723177"
+     ]
+    },
+    {
+     "metric": {
+      "le": "<redacted>",
+      "route": "llm/anthropic"
+     },
+     "value": [
+      1796113307.132,
+      "892.0018827530165"
+     ]
+    },
+    {
+     "metric": {
+      "le": "2.5",
+      "route": "llm/anthropic"
+     },
+     "value": [
+      1796113307.132,
+      "518.5815446535647"
+     ]
+    },
+    {
+     "metric": {
+      "le": "30",
+      "route": "llm/anthropic"
+     },
+     "value": [
+      1796113307.132,
+      "887.9935691405445"
+     ]
+    },
+    {
+     "metric": {
+      "le": "5",
+      "route": "llm/anthropic"
+     },
+     "value": [
+      1796113307.132,
+      "796.8920367297212"
+     ]
+    },
+    {
+     "metric": {
+      "le": "80",
+      "route": "llm/anthropic"
+     },
+     "value": [
+      1796113307.132,
+      "888.9947188538943"
+     ]
+    },
+    {
+     "metric": {
+      "le": "+Inf",
+      "route": "agentregistry-system/registry-api"
+     },
+     "value": [
+      1796113307.132,
+      "8933.988874922208"
+     ]
+    },
+    {
+     "metric": {
+      "le": "0.001",
+      "route": "agentregistry-system/registry-api"
+     },
+     "value": [
+      1796113307.132,
+      "71.04036848926691"
+     ]
+    },
+    {
+     "metric": {
+      "le": "0.005",
+      "route": "agentregistry-system/registry-api"
+     },
+     "value": [
+      1796113307.132,
+      "7706.1609512877585"
+     ]
+    },
+    {
+     "metric": {
+      "le": "0.01",
+      "route": "agentregistry-system/registry-api"
+     },
+     "value": [
+      1796113307.132,
+      "8260.233366751934"
+     ]
+    },
+    {
+     "metric": {
+      "le": "0.025",
+      "route": "agentregistry-system/registry-api"
+     },
+     "value": [
+      1796113307.132,
+      "8652.67319548204"
+     ]
+    },
+    {
+     "metric": {
+      "le": "0.05",
+      "route": "agentregistry-system/registry-api"
+     },
+     "value": [
+      1796113307.132,
+      "8729.755141449154"
+     ]
+    },
+    {
+     "metric": {
+      "le": "0.1",
+      "route": "agentregistry-system/registry-api"
+     },
+     "value": [
+      1796113307.132,
+      "8913.966182034856"
+     ]
+    },
+    {
+     "metric": {
+      "le": "0.25",
+      "route": "agentregistry-system/registry-api"
+     },
+     "value": [
+      1796113307.132,
+      "8932.987698818522"
+     ]
+    },
+    {
+     "metric": {
+      "le": "0.5",
+      "route": "agentregistry-system/registry-api"
+     },
+     "value": [
+      1796113307.132,
+      "8933.988874922208"
+     ]
+    },
+    {
+     "metric": {
+      "le": "1",
+      "route": "agentregistry-system/registry-api"
+     },
+     "value": [
+      1796113307.132,
+      "8933.988874922208"
+     ]
+    },
+    {
+     "metric": {
+      "le": "10",
+      "route": "agentregistry-system/registry-api"
+     },
+     "value": [
+      1796113307.132,
+      "8933.988874922208"
+     ]
+    },
+    {
+     "metric": {
+      "le": "<redacted>",
+      "route": "agentregistry-system/registry-api"
+     },
+     "value": [
+      1796113307.132,
+      "8933.988874922208"
+     ]
+    },
+    {
+     "metric": {
+      "le": "2.5",
+      "route": "agentregistry-system/registry-api"
+     },
+     "value": [
+      1796113307.132,
+      "8933.988874922208"
+     ]
+    },
+    {
+     "metric": {
+      "le": "30",
+      "route": "agentregistry-system/registry-api"
+     },
+     "value": [
+      1796113307.132,
+      "8933.988874922208"
+     ]
+    },
+    {
+     "metric": {
+      "le": "5",
+      "route": "agentregistry-system/registry-api"
+     },
+     "value": [
+      1796113307.132,
+      "8933.988874922208"
+     ]
+    },
+    {
+     "metric": {
+      "le": "80",
+      "route": "agentregistry-system/registry-api"
+     },
+     "value": [
+      1796113307.132,
+      "8933.988874922208"
+     ]
+    },
+    {
+     "metric": {
+      "le": "+Inf",
+      "route": "agents/coder"
+     },
+     "value": [
+      1796113307.132,
+      "396.43602568688937"
+     ]
+    },
+    {
+     "metric": {
+      "le": "0.001",
+      "route": "agents/coder"
+     },
+     "value": [
+      1796113307.132,
+      "12.017185404202998"
+     ]
+    },
+    {
+     "metric": {
+      "le": "0.005",
+      "route": "agents/coder"
+     },
+     "value": [
+      1796113307.132,
+      "32.03703636757472"
+     ]
+    },
+    {
+     "metric": {
+      "le": "0.01",
+      "route": "agents/coder"
+     },
+     "value": [
+      1796113307.132,
+      "32.03703636757472"
+     ]
+    },
+    {
+     "metric": {
+      "le": "0.025",
+      "route": "agents/coder"
+     },
+     "value": [
+      1796113307.132,
+      "277.30825990068433"
+     ]
+    },
+    {
+     "metric": {
+      "le": "0.05",
+      "route": "agents/coder"
+     },
+     "value": [
+      1796113307.132,
+      "290.3226046164778"
+     ]
+    },
+    {
+     "metric": {
+      "le": "0.1",
+      "route": "agents/coder"
+     },
+     "value": [
+      1796113307.132,
+      "302.3359621550098"
+     ]
+    },
+    {
+     "metric": {
+      "le": "0.25",
+      "route": "agents/coder"
+     },
+     "value": [
+      1796113307.132,
+      "322.3579728173308"
+     ]
+    },
+    {
+     "metric": {
+      "le": "0.5",
+      "route": "agents/coder"
+     },
+     "value": [
+      1796113307.132,
+      "324.3601360982781"
+     ]
+    },
+    {
+     "metric": {
+      "le": "1",
+      "route": "agents/coder"
+     },
+     "value": [
+      1796113307.132,
+      "327.36347548291104"
+     ]
+    },
+    {
+     "metric": {
+      "le": "10",
+      "route": "agents/coder"
+     },
+     "value": [
+      1796113307.132,
+      "382.4203378482043"
+     ]
+    },
+    {
+     "metric": {
+      "le": "<redacted>",
+      "route": "agents/coder"
+     },
+     "value": [
+      1796113307.132,
+      "396.43602568688937"
+     ]
+    },
+    {
+     "metric": {
+      "le": "2.5",
+      "route": "agents/coder"
+     },
+     "value": [
+      1796113307.132,
+      "335.3689903166271"
+     ]
+    },
+    {
+     "metric": {
+      "le": "30",
+      "route": "agents/coder"
+     },
+     "value": [
+      1796113307.132,
+      "396.43602568688937"
+     ]
+    },
+    {
+     "metric": {
+      "le": "5",
+      "route": "agents/coder"
+     },
+     "value": [
+      1796113307.132,
+      "342.375106362666"
+     ]
+    },
+    {
+     "metric": {
+      "le": "80",
+      "route": "agents/coder"
+     },
+     "value": [
+      1796113307.132,
+      "396.43602568688937"
+     ]
+    },
+    {
+     "metric": {
+      "le": "+Inf",
+      "route": "agents/coder-0"
+     },
+     "value": [
+      1796113307.132,
+      "14026.954041352921"
+     ]
+    },
+    {
+     "metric": {
+      "le": "0.001",
+      "route": "agents/coder-0"
+     },
+     "value": [
+      1796113307.132,
+      "863.9768083865498"
+     ]
+    },
+    {
+     "metric": {
+      "le": "0.005",
+      "route": "agents/coder-0"
+     },
+     "value": [
+      1796113307.132,
+      "13727.68317266902"
+     ]
+    },
+    {
+     "metric": {
+      "le": "0.01",
+      "route": "agents/coder-0"
+     },
+     "value": [
+      1796113307.132,
+      "13850.790338622517"
+     ]
+    },
+    {
+     "metric": {
+      "le": "0.025",
+      "route": "agents/coder-0"
+     },
+     "value": [
+      1796113307.132,
+      "13915.850554305945"
+     ]
+    },
+    {
+     "metric": {
+      "le": "0.05",
+      "route": "agents/coder-0"
+     },
+     "value": [
+      1796113307.132,
+      "13950.882825634928"
+     ]
+    },
+    {
+     "metric": {
+      "le": "0.1",
+      "route": "agents/coder-0"
+     },
+     "value": [
+      1796113307.132,
+      "13977.90990695699"
+     ]
+    },
+    {
+     "metric": {
+      "le": "0.25",
+      "route": "agents/coder-0"
+     },
+     "value": [
+      1796113307.132,
+      "13999.931069910055"
+     ]
+    },
+    {
+     "metric": {
+      "le": "0.5",
+      "route": "agents/coder-0"
+     },
+     "value": [
+      1796113307.132,
+      "14006.938917646456"
+     ]
+    },
+    {
+     "metric": {
+      "le": "1",
+      "route": "agents/coder-0"
+     },
+     "value": [
+      1796113307.132,
+      "14010.942026384819"
+     ]
+    },
+    {
+     "metric": {
+      "le": "10",
+      "route": "agents/coder-0"
+     },
+     "value": [
+      1796113307.132,
+      "14015.946122300442"
+     ]
+    },
+    {
+     "metric": {
+      "le": "<redacted>",
+      "route": "agents/coder-0"
+     },
+     "value": [
+      1796113307.132,
+      "14026.954041352921"
+     ]
+    },
+    {
+     "metric": {
+      "le": "2.5",
+      "route": "agents/coder-0"
+     },
+     "value": [
+      1796113307.132,
+      "14012.943160768657"
+     ]
+    },
+    {
+     "metric": {
+      "le": "30",
+      "route": "agents/coder-0"
+     },
+     "value": [
+      1796113307.132,
+      "14026.954041352921"
+     ]
+    },
+    {
+     "metric": {
+      "le": "5",
+      "route": "agents/coder-0"
+     },
+     "value": [
+      1796113307.132,
+      "14012.943160768657"
+     ]
+    },
+    {
+     "metric": {
+      "le": "80",
+      "route": "agents/coder-0"
+     },
+     "value": [
+      1796113307.132,
+      "14026.954041352921"
+     ]
+    },
+    {
+     "metric": {
+      "le": "+Inf",
+      "route": "agents/coder-1"
+     },
+     "value": [
+      1796113307.132,
+      "13895.148303482429"
+     ]
+    },
+    {
+     "metric": {
+      "le": "0.001",
+      "route": "agents/coder-1"
+     },
+     "value": [
+      1796113307.132,
+      "1071.1833650976614"
+     ]
+    },
+    {
+     "metric": {
+      "le": "0.005",
+      "route": "agents/coder-1"
+     },
+     "value": [
+      1796113307.132,
+      "13215.752767544122"
+     ]
+    },
+    {
+     "metric": {
+      "le": "0.01",
+      "route": "agents/coder-1"
+     },
+     "value": [
+      1796113307.132,
+      "13364.919718046503"
+     ]
+    },
+    {
+     "metric": {
+      "le": "0.025",
+      "route": "agents/coder-1"
+     },
+     "value": [
+      1796113307.132,
+      "13775.998697515974"
+     ]
+    },
+    {
+     "metric": {
+      "le": "0.05",
+      "route": "agents/coder-1"
+     },
+     "value": [
+      1796113307.132,
+      "13821.054905305597"
+     ]
+    },
+    {
+     "metric": {
+      "le": "0.1",
+      "route": "agents/coder-1"
+     },
+     "value": [
+      1796113307.132,
+      "13852.088507786528"
+     ]
+    },
+    {
+     "metric": {
+      "le": "0.25",
+      "route": "agents/coder-1"
+     },
+     "value": [
+      1796113307.132,
+      "13873.113544080808"
+     ]
+    },
+    {
+     "metric": {
+      "le": "0.5",
+      "route": "agents/coder-1"
+     },
+     "value": [
+      1796113307.132,
+      "13880.12288490229"
+     ]
+    },
+    {
+     "metric": {
+      "le": "1",
+      "route": "agents/coder-1"
+     },
+     "value": [
+      1796113307.132,
+      "13881.124059578666"
+     ]
+    },
+    {
+     "metric": {
+      "le": "10",
+      "route": "agents/coder-1"
+     },
+     "value": [
+      1796113307.132,
+      "13887.139281069652"
+     ]
+    },
+    {
+     "metric": {
+      "le": "<redacted>",
+      "route": "agents/coder-1"
+     },
+     "value": [
+      1796113307.132,
+      "13895.148303482429"
+     ]
+    },
+    {
+     "metric": {
+      "le": "2.5",
+      "route": "agents/coder-1"
+     },
+     "value": [
+      1796113307.132,
+      "13881.124059578666"
+     ]
+    },
+    {
+     "metric": {
+      "le": "30",
+      "route": "agents/coder-1"
+     },
+     "value": [
+      1796113307.132,
+      "13895.148303482429"
+     ]
+    },
+    {
+     "metric": {
+      "le": "5",
+      "route": "agents/coder-1"
+     },
+     "value": [
+      1796113307.132,
+      "13881.124059578666"
+     ]
+    },
+    {
+     "metric": {
+      "le": "80",
+      "route": "agents/coder-1"
+     },
+     "value": [
+      1796113307.132,
+      "13895.148303482429"
+     ]
+    },
+    {
+     "metric": {
+      "le": "+Inf",
+      "route": "agents/coder-2"
+     },
+     "value": [
+      1796113307.132,
+      "11958.691972785487"
+     ]
+    },
+    {
+     "metric": {
+      "le": "0.001",
+      "route": "agents/coder-2"
+     },
+     "value": [
+      1796113307.132,
+      "556.0383863400664"
+     ]
+    },
+    {
+     "metric": {
+      "le": "0.005",
+      "route": "agents/coder-2"
+     },
+     "value": [
+      1796113307.132,
+      "11080.556527569981"
+     ]
+    },
+    {
+     "metric": {
+      "le": "0.01",
+      "route": "agents/coder-2"
+     },
+     "value": [
+      1796113307.132,
+      "11182.6888955265"
+     ]
+    },
+    {
+     "metric": {
+      "le": "0.025",
+      "route": "agents/coder-2"
+     },
+     "value": [
+      1796113307.132,
+      "11858.543544825998"
+     ]
+    },
+    {
+     "metric": {
+      "le": "0.05",
+      "route": "agents/coder-2"
+     },
+     "value": [
+      1796113307.132,
+      "11902.61787589358"
+     ]
+    },
+    {
+     "metric": {
+      "le": "0.1",
+      "route": "agents/coder-2"
+     },
+     "value": [
+      1796113307.132,
+      "11926.64697501085"
+     ]
+    },
+    {
+     "metric": {
+      "le": "0.25",
+      "route": "agents/coder-2"
+     },
+     "value": [
+      1796113307.132,
+      "11938.663665503638"
+     ]
+    },
+    {
+     "metric": {
+      "le": "0.5",
+      "route": "agents/coder-2"
+     },
+     "value": [
+      1796113307.132,
+      "11943.668976388175"
+     ]
+    },
+    {
+     "metric": {
+      "le": "1",
+      "route": "agents/coder-2"
+     },
+     "value": [
+      1796113307.132,
+      "11945.672997927295"
+     ]
+    },
+    {
+     "metric": {
+      "le": "10",
+      "route": "agents/coder-2"
+     },
+     "value": [
+      1796113307.132,
+      "11958.691972785487"
+     ]
+    },
+    {
+     "metric": {
+      "le": "<redacted>",
+      "route": "agents/coder-2"
+     },
+     "value": [
+      1796113307.132,
+      "11958.691972785487"
+     ]
+    },
+    {
+     "metric": {
+      "le": "2.5",
+      "route": "agents/coder-2"
+     },
+     "value": [
+      1796113307.132,
+      "11947.676831967301"
+     ]
+    },
+    {
+     "metric": {
+      "le": "30",
+      "route": "agents/coder-2"
+     },
+     "value": [
+      1796113307.132,
+      "11958.691972785487"
+     ]
+    },
+    {
+     "metric": {
+      "le": "5",
+      "route": "agents/coder-2"
+     },
+     "value": [
+      1796113307.132,
+      "11954.684304705474"
+     ]
+    },
+    {
+     "metric": {
+      "le": "80",
+      "route": "agents/coder-2"
+     },
+     "value": [
+      1796113307.132,
+      "11958.691972785487"
+     ]
+    },
+    {
+     "metric": {
+      "le": "+Inf",
+      "route": "agents/coder-3"
+     },
+     "value": [
+      1796113307.132,
+      "11619.415770692367"
+     ]
+    },
+    {
+     "metric": {
+      "le": "0.001",
+      "route": "agents/coder-3"
+     },
+     "value": [
+      1796113307.132,
+      "718.2203044016711"
+     ]
+    },
+    {
+     "metric": {
+      "le": "0.005",
+      "route": "agents/coder-3"
+     },
+     "value": [
+      1796113307.132,
+      "10632.011697508759"
+     ]
+    },
+    {
+     "metric": {
+      "le": "0.01",
+      "route": "agents/coder-3"
+     },
+     "value": [
+      1796113307.132,
+      "10731.133175521818"
+     ]
+    },
+    {
+     "metric": {
+      "le": "0.025",
+      "route": "agents/coder-3"
+     },
+     "value": [
+      1796113307.132,
+      "11513.692649394412"
+     ]
+    },
+    {
+     "metric": {
+      "le": "0.05",
+      "route": "agents/coder-3"
+     },
+     "value": [
+      1796113307.132,
+      "11549.736836943815"
+     ]
+    },
+    {
+     "metric": {
+      "le": "0.1",
+      "route": "agents/coder-3"
+     },
+     "value": [
+      1796113307.132,
+      "11573.763459026019"
+     ]
+    },
+    {
+     "metric": {
+      "le": "0.25",
+      "route": "agents/coder-3"
+     },
+     "value": [
+      1796113307.132,
+      "11596.383826163648"
+     ]
+    },
+    {
+     "metric": {
+      "le": "0.5",
+      "route": "agents/coder-3"
+     },
+     "value": [
+      1796113307.132,
+      "11605.395629994047"
+     ]
+    },
+    {
+     "metric": {
+      "le": "1",
+      "route": "agents/coder-3"
+     },
+     "value": [
+      1796113307.132,
+      "11606.398411411672"
+     ]
+    },
+    {
+     "metric": {
+      "le": "10",
+      "route": "agents/coder-3"
+     },
+     "value": [
+      1796113307.132,
+      "11617.413421339617"
+     ]
+    },
+    {
+     "metric": {
+      "le": "<redacted>",
+      "route": "agents/coder-3"
+     },
+     "value": [
+      1796113307.132,
+      "11619.415770692367"
+     ]
+    },
+    {
+     "metric": {
+      "le": "2.5",
+      "route": "agents/coder-3"
+     },
+     "value": [
+      1796113307.132,
+      "11608.402367505672"
+     ]
+    },
+    {
+     "metric": {
+      "le": "30",
+      "route": "agents/coder-3"
+     },
+     "value": [
+      1796113307.132,
+      "11619.415770692367"
+     ]
+    },
+    {
+     "metric": {
+      "le": "5",
+      "route": "agents/coder-3"
+     },
+     "value": [
+      1796113307.132,
+      "11610.406323599673"
+     ]
+    },
+    {
+     "metric": {
+      "le": "80",
+      "route": "agents/coder-3"
+     },
+     "value": [
+      1796113307.132,
+      "11619.415770692367"
+     ]
+    },
+    {
+     "metric": {
+      "le": "+Inf",
+      "route": "agents/netops"
+     },
+     "value": [
+      1796113307.132,
+      "287.314303807629"
+     ]
+    },
+    {
+     "metric": {
+      "le": "0.001",
+      "route": "agents/netops"
+     },
+     "value": [
+      1796113307.132,
+      "0"
+     ]
+    },
+    {
+     "metric": {
+      "le": "0.005",
+      "route": "agents/netops"
+     },
+     "value": [
+      1796113307.132,
+      "2.0019743545231505"
+     ]
+    },
+    {
+     "metric": {
+      "le": "0.01",
+      "route": "agents/netops"
+     },
+     "value": [
+      1796113307.132,
+      "2.0019743545231505"
+     ]
+    },
+    {
+     "metric": {
+      "le": "0.025",
+      "route": "agents/netops"
+     },
+     "value": [
+      1796113307.132,
+      "221.24348231564122"
+     ]
+    },
+    {
+     "metric": {
+      "le": "0.05",
+      "route": "agents/netops"
+     },
+     "value": [
+      1796113307.132,
+      "235.25881420869626"
+     ]
+    },
+    {
+     "metric": {
+      "le": "0.1",
+      "route": "agents/netops"
+     },
+     "value": [
+      1796113307.132,
+      "249.27452395459963"
+     ]
+    },
+    {
+     "metric": {
+      "le": "0.25",
+      "route": "agents/netops"
+     },
+     "value": [
+      1796113307.132,
+      "266.2931952322877"
+     ]
+    },
+    {
+     "metric": {
+      "le": "0.5",
+      "route": "agents/netops"
+     },
+     "value": [
+      1796113307.132,
+      "266.2931952322877"
+     ]
+    },
+    {
+     "metric": {
+      "le": "1",
+      "route": "agents/netops"
+     },
+     "value": [
+      1796113307.132,
+      "267.2943713359734"
+     ]
+    },
+    {
+     "metric": {
+      "le": "10",
+      "route": "agents/netops"
+     },
+     "value": [
+      1796113307.132,
+      "285.31232945310586"
+     ]
+    },
+    {
+     "metric": {
+      "le": "<redacted>",
+      "route": "agents/netops"
+     },
+     "value": [
+      1796113307.132,
+      "287.314303807629"
+     ]
+    },
+    {
+     "metric": {
+      "le": "2.5",
+      "route": "agents/netops"
+     },
+     "value": [
+      1796113307.132,
+      "270.2975217941822"
+     ]
+    },
+    {
+     "metric": {
+      "le": "30",
+      "route": "agents/netops"
+     },
+     "value": [
+      1796113307.132,
+      "285.31232945310586"
+     ]
+    },
+    {
+     "metric": {
+      "le": "5",
+      "route": "agents/netops"
+     },
+     "value": [
+      1796113307.132,
+      "270.2975217941822"
+     ]
+    },
+    {
+     "metric": {
+      "le": "80",
+      "route": "agents/netops"
+     },
+     "value": [
+      1796113307.132,
+      "286.3133166303674"
+     ]
+    },
+    {
+     "metric": {
+      "le": "+Inf",
+      "route": "agents/releaser"
+     },
+     "value": [
+      1796113307.132,
+      "284.31134227584425"
+     ]
+    },
+    {
+     "metric": {
+      "le": "0.001",
+      "route": "agents/releaser"
+     },
+     "value": [
+      1796113307.132,
+      "0"
+     ]
+    },
+    {
+     "metric": {
+      "le": "0.005",
+      "route": "agents/releaser"
+     },
+     "value": [
+      1796113307.132,
+      "1.0009871772615753"
+     ]
+    },
+    {
+     "metric": {
+      "le": "0.01",
+      "route": "agents/releaser"
+     },
+     "value": [
+      1796113307.132,
+      "1.0009871772615753"
+     ]
+    },
+    {
+     "metric": {
+      "le": "0.025",
+      "route": "agents/releaser"
+     },
+     "value": [
+      1796113307.132,
+      "214.15641841825953"
+     ]
+    },
+    {
+     "metric": {
+      "le": "0.05",
+      "route": "agents/releaser"
+     },
+     "value": [
+      1796113307.132,
+      "236.259990312382"
+     ]
+    },
+    {
+     "metric": {
+      "le": "0.1",
+      "route": "agents/releaser"
+     },
+     "value": [
+      1796113307.132,
+      "249.27452395459963"
+     ]
+    },
+    {
+     "metric": {
+      "le": "0.25",
+      "route": "agents/releaser"
+     },
+     "value": [
+      1796113307.132,
+      "268.29535851323493"
+     ]
+    },
+    {
+     "metric": {
+      "le": "0.5",
+      "route": "agents/releaser"
+     },
+     "value": [
+      1796113307.132,
+      "270.2975217941822"
+     ]
+    },
+    {
+     "metric": {
+      "le": "1",
+      "route": "agents/releaser"
+     },
+     "value": [
+      1796113307.132,
+      "270.2975217941822"
+     ]
+    },
+    {
+     "metric": {
+      "le": "10",
+      "route": "agents/releaser"
+     },
+     "value": [
+      1796113307.132,
+      "284.31134227584425"
+     ]
+    },
+    {
+     "metric": {
+      "le": "<redacted>",
+      "route": "agents/releaser"
+     },
+     "value": [
+      1796113307.132,
+      "284.31134227584425"
+     ]
+    },
+    {
+     "metric": {
+      "le": "2.5",
+      "route": "agents/releaser"
+     },
+     "value": [
+      1796113307.132,
+      "270.2975217941822"
+     ]
+    },
+    {
+     "metric": {
+      "le": "30",
+      "route": "agents/releaser"
+     },
+     "value": [
+      1796113307.132,
+      "284.31134227584425"
+     ]
+    },
+    {
+     "metric": {
+      "le": "5",
+      "route": "agents/releaser"
+     },
+     "value": [
+      1796113307.132,
+      "271.29850897144377"
+     ]
+    },
+    {
+     "metric": {
+      "le": "80",
+      "route": "agents/releaser"
+     },
+     "value": [
+      1796113307.132,
+      "284.31134227584425"
+     ]
+    },
+    {
+     "metric": {
+      "le": "+Inf",
+      "route": "agents/researcher"
+     },
+     "value": [
+      1796113307.132,
+      "354.3911131218214"
+     ]
+    },
+    {
+     "metric": {
+      "le": "0.001",
+      "route": "agents/researcher"
+     },
+     "value": [
+      1796113307.132,
+      "0"
+     ]
+    },
+    {
+     "metric": {
+      "le": "0.005",
+      "route": "agents/researcher"
+     },
+     "value": [
+      1796113307.132,
+      "8.00496716916113"
+     ]
+    },
+    {
+     "metric": {
+      "le": "0.01",
+      "route": "agents/researcher"
+     },
+     "value": [
+      1796113307.132,
+      "8.00496716916113"
+     ]
+    },
+    {
+     "metric": {
+      "le": "0.025",
+      "route": "agents/researcher"
+     },
+     "value": [
+      1796113307.132,
+      "224.24682170027418"
+     ]
+    },
+    {
+     "metric": {
+      "le": "0.05",
+      "route": "agents/researcher"
+     },
+     "value": [
+      1796113307.132,
+      "238.26196466690516"
+     ]
+    },
+    {
+     "metric": {
+      "le": "0.1",
+      "route": "agents/researcher"
+     },
+     "value": [
+      1796113307.132,
+      "258.28397532922617"
+     ]
+    },
+    {
+     "metric": {
+      "le": "0.25",
+      "route": "agents/researcher"
+     },
+     "value": [
+      1796113307.132,
+      "269.29634569049654"
+     ]
+    },
+    {
+     "metric": {
+      "le": "0.5",
+      "route": "agents/researcher"
+     },
+     "value": [
+      1796113307.132,
+      "270.2975217941822"
+     ]
+    },
+    {
+     "metric": {
+      "le": "1",
+      "route": "agents/researcher"
+     },
+     "value": [
+      1796113307.132,
+      "276.301372700534"
+     ]
+    },
+    {
+     "metric": {
+      "le": "10",
+      "route": "agents/researcher"
+     },
+     "value": [
+      1796113307.132,
+      "322.3335210483731"
+     ]
+    },
+    {
+     "metric": {
+      "le": "<redacted>",
+      "route": "agents/researcher"
+     },
+     "value": [
+      1796113307.132,
+      "354.3911131218214"
+     ]
+    },
+    {
+     "metric": {
+      "le": "2.5",
+      "route": "agents/researcher"
+     },
+     "value": [
+      1796113307.132,
+      "302.31626409180285"
+     ]
+    },
+    {
+     "metric": {
+      "le": "30",
+      "route": "agents/researcher"
+     },
+     "value": [
+      1796113307.132,
+      "323.33450822563464"
+     ]
+    },
+    {
+     "metric": {
+      "le": "5",
+      "route": "agents/researcher"
+     },
+     "value": [
+      1796113307.132,
+      "306.318555075075"
+     ]
+    },
+    {
+     "metric": {
+      "le": "80",
+      "route": "agents/researcher"
+     },
+     "value": [
+      1796113307.132,
+      "332.340491800884"
+     ]
+    },
+    {
+     "metric": {
+      "le": "+Inf",
+      "route": "agents/reviewer"
+     },
+     "value": [
+      1796113307.132,
+      "345.3788699442388"
+     ]
+    },
+    {
+     "metric": {
+      "le": "0.001",
+      "route": "agents/reviewer"
+     },
+     "value": [
+      1796113307.132,
+      "0"
+     ]
+    },
+    {
+     "metric": {
+      "le": "0.005",
+      "route": "agents/reviewer"
+     },
+     "value": [
+      1796113307.132,
+      "8.006641597121972"
+     ]
+    },
+    {
+     "metric": {
+      "le": "0.01",
+      "route": "agents/reviewer"
+     },
+     "value": [
+      1796113307.132,
+      "8.006641597121972"
+     ]
+    },
+    {
+     "metric": {
+      "le": "0.025",
+      "route": "agents/reviewer"
+     },
+     "value": [
+      1796113307.132,
+      "220.2423062119555"
+     ]
+    },
+    {
+     "metric": {
+      "le": "0.05",
+      "route": "agents/reviewer"
+     },
+     "value": [
+      1796113307.132,
+      "238.26196466690513"
+     ]
+    },
+    {
+     "metric": {
+      "le": "0.1",
+      "route": "agents/reviewer"
+     },
+     "value": [
+      1796113307.132,
+      "260.2859496837493"
+     ]
+    },
+    {
+     "metric": {
+      "le": "0.25",
+      "route": "agents/reviewer"
+     },
+     "value": [
+      1796113307.132,
+      "270.297143941334"
+     ]
+    },
+    {
+     "metric": {
+      "le": "0.5",
+      "route": "agents/reviewer"
+     },
+     "value": [
+      1796113307.132,
+      "272.2994961487054"
+     ]
+    },
+    {
+     "metric": {
+      "le": "1",
+      "route": "agents/reviewer"
+     },
+     "value": [
+      1796113307.132,
+      "272.2994961487054"
+     ]
+    },
+    {
+     "metric": {
+      "le": "10",
+      "route": "agents/reviewer"
+     },
+     "value": [
+      1796113307.132,
+      "289.3154492992651"
+     ]
+    },
+    {
+     "metric": {
+      "le": "<redacted>",
+      "route": "agents/reviewer"
+     },
+     "value": [
+      1796113307.132,
+      "345.3788699442388"
+     ]
+    },
+    {
+     "metric": {
+      "le": "2.5",
+      "route": "agents/reviewer"
+     },
+     "value": [
+      1796113307.132,
+      "273.3004833259669"
+     ]
+    },
+    {
+     "metric": {
+      "le": "30",
+      "route": "agents/reviewer"
+     },
+     "value": [
+      1796113307.132,
+      "294.31914189124234"
+     ]
+    },
+    {
+     "metric": {
+      "le": "5",
+      "route": "agents/reviewer"
+     },
+     "value": [
+      1796113307.132,
+      "273.3004833259669"
+     ]
+    },
+    {
+     "metric": {
+      "le": "80",
+      "route": "agents/reviewer"
+     },
+     "value": [
+      1796113307.132,
+      "305.3270998210148"
+     ]
+    },
+    {
+     "metric": {
+      "le": "+Inf",
+      "route": "agents/scribe"
+     },
+     "value": [
+      1796113307.132,
+      "286.3133166303674"
+     ]
+    },
+    {
+     "metric": {
+      "le": "0.001",
+      "route": "agents/scribe"
+     },
+     "value": [
+      1796113307.132,
+      "0"
+     ]
+    },
+    {
+     "metric": {
+      "le": "0.005",
+      "route": "agents/scribe"
+     },
+     "value": [
+      1796113307.132,
+      "2.0019743545231505"
+     ]
+    },
+    {
+     "metric": {
+      "le": "0.01",
+      "route": "agents/scribe"
+     },
+     "value": [
+      1796113307.132,
+      "2.0019743545231505"
+     ]
+    },
+    {
+     "metric": {
+      "le": "0.025",
+      "route": "agents/scribe"
+     },
+     "value": [
+      1796113307.132,
+      "220.24249513837964"
+     ]
+    },
+    {
+     "metric": {
+      "le": "0.05",
+      "route": "agents/scribe"
+     },
+     "value": [
+      1796113307.132,
+      "240.26412794785242"
+     ]
+    },
+    {
+     "metric": {
+      "le": "0.1",
+      "route": "agents/scribe"
+     },
+     "value": [
+      1796113307.132,
+      "257.28317707838875"
+     ]
+    },
+    {
+     "metric": {
+      "le": "0.25",
+      "route": "agents/scribe"
+     },
+     "value": [
+      1796113307.132,
+      "269.29634569049654"
+     ]
+    },
+    {
+     "metric": {
+      "le": "0.5",
+      "route": "agents/scribe"
+     },
+     "value": [
+      1796113307.132,
+      "270.2975217941822"
+     ]
+    },
+    {
+     "metric": {
+      "le": "1",
+      "route": "agents/scribe"
+     },
+     "value": [
+      1796113307.132,
+      "270.2975217941822"
+     ]
+    },
+    {
+     "metric": {
+      "le": "10",
+      "route": "agents/scribe"
+     },
+     "value": [
+      1796113307.132,
+      "285.31232945310586"
+     ]
+    },
+    {
+     "metric": {
+      "le": "<redacted>",
+      "route": "agents/scribe"
+     },
+     "value": [
+      1796113307.132,
+      "286.3133166303674"
+     ]
+    },
+    {
+     "metric": {
+      "le": "2.5",
+      "route": "agents/scribe"
+     },
+     "value": [
+      1796113307.132,
+      "271.29850897144377"
+     ]
+    },
+    {
+     "metric": {
+      "le": "30",
+      "route": "agents/scribe"
+     },
+     "value": [
+      1796113307.132,
+      "285.31232945310586"
+     ]
+    },
+    {
+     "metric": {
+      "le": "5",
+      "route": "agents/scribe"
+     },
+     "value": [
+      1796113307.132,
+      "271.29850897144377"
+     ]
+    },
+    {
+     "metric": {
+      "le": "80",
+      "route": "agents/scribe"
+     },
+     "value": [
+      1796113307.132,
+      "286.3133166303674"
+     ]
+    },
+    {
+     "metric": {
+      "le": "+Inf",
+      "route": "agents/sentinel"
+     },
+     "value": [
+      1796113307.132,
+      "332.36451800893224"
+     ]
+    },
+    {
+     "metric": {
+      "le": "0.001",
+      "route": "agents/sentinel"
+     },
+     "value": [
+      1796113307.132,
+      "0"
+     ]
+    },
+    {
+     "metric": {
+      "le": "0.005",
+      "route": "agents/sentinel"
+     },
+     "value": [
+      1796113307.132,
+      "1.0009871772615753"
+     ]
+    },
+    {
+     "metric": {
+      "le": "0.01",
+      "route": "agents/sentinel"
+     },
+     "value": [
+      1796113307.132,
+      "1.0009871772615753"
+     ]
+    },
+    {
+     "metric": {
+      "le": "0.025",
+      "route": "agents/sentinel"
+     },
+     "value": [
+      1796113307.132,
+      "220.2423062119555"
+     ]
+    },
+    {
+     "metric": {
+      "le": "0.05",
+      "route": "agents/sentinel"
+     },
+     "value": [
+      1796113307.132,
+      "237.26078856321942"
+     ]
+    },
+    {
+     "metric": {
+      "le": "0.1",
+      "route": "agents/sentinel"
+     },
+     "value": [
+      1796113307.132,
+      "257.2827992255405"
+     ]
+    },
+    {
+     "metric": {
+      "le": "0.25",
+      "route": "agents/sentinel"
+     },
+     "value": [
+      1796113307.132,
+      "267.29418240954925"
+     ]
+    },
+    {
+     "metric": {
+      "le": "0.5",
+      "route": "agents/sentinel"
+     },
+     "value": [
+      1796113307.132,
+      "269.29634569049654"
+     ]
+    },
+    {
+     "metric": {
+      "le": "1",
+      "route": "agents/sentinel"
+     },
+     "value": [
+      1796113307.132,
+      "271.29850897144377"
+     ]
+    },
+    {
+     "metric": {
+      "le": "10",
+      "route": "agents/sentinel"
+     },
+     "value": [
+      1796113307.132,
+      "298.32114015155724"
+     ]
+    },
+    {
+     "metric": {
+      "le": "<redacted>",
+      "route": "agents/sentinel"
+     },
+     "value": [
+      1796113307.132,
+      "332.36451800893224"
+     ]
+    },
+    {
+     "metric": {
+      "le": "2.5",
+      "route": "agents/sentinel"
+     },
+     "value": [
+      1796113307.132,
+      "271.29850897144377"
+     ]
+    },
+    {
+     "metric": {
+      "le": "30",
+      "route": "agents/sentinel"
+     },
+     "value": [
+      1796113307.132,
+      "319.3512392257216"
+     ]
+    },
+    {
+     "metric": {
+      "le": "5",
+      "route": "agents/sentinel"
+     },
+     "value": [
+      1796113307.132,
+      "272.2994961487054"
+     ]
+    },
+    {
+     "metric": {
+      "le": "80",
+      "route": "agents/sentinel"
+     },
+     "value": [
+      1796113307.132,
+      "320.3522264029832"
+     ]
+    },
+    {
+     "metric": {
+      "le": "+Inf",
+      "route": "agents/sysadmin"
+     },
+     "value": [
+      1796113307.132,
+      "289.3162781621522"
+     ]
+    },
+    {
+     "metric": {
+      "le": "0.001",
+      "route": "agents/sysadmin"
+     },
+     "value": [
+      1796113307.132,
+      "0"
+     ]
+    },
+    {
+     "metric": {
+      "le": "0.005",
+      "route": "agents/sysadmin"
+     },
+     "value": [
+      1796113307.132,
+      "3.0029615317847256"
+     ]
+    },
+    {
+     "metric": {
+      "le": "0.01",
+      "route": "agents/sysadmin"
+     },
+     "value": [
+      1796113307.132,
+      "3.0029615317847256"
+     ]
+    },
+    {
+     "metric": {
+      "le": "0.025",
+      "route": "agents/sysadmin"
+     },
+     "value": [
+      1796113307.132,
+      "214.15599981126934"
+     ]
+    },
+    {
+     "metric": {
+      "le": "0.05",
+      "route": "agents/sysadmin"
+     },
+     "value": [
+      1796113307.132,
+      "236.25980138595787"
+     ]
+    },
+    {
+     "metric": {
+      "le": "0.1",
+      "route": "agents/sysadmin"
+     },
+     "value": [
+      1796113307.132,
+      "256.282000974703"
+     ]
+    },
+    {
+     "metric": {
+      "le": "0.25",
+      "route": "agents/sysadmin"
+     },
+     "value": [
+      1796113307.132,
+      "269.29634569049654"
+     ]
+    },
+    {
+     "metric": {
+      "le": "0.5",
+      "route": "agents/sysadmin"
+     },
+     "value": [
+      1796113307.132,
+      "269.29634569049654"
+     ]
+    },
+    {
+     "metric": {
+      "le": "1",
+      "route": "agents/sysadmin"
+     },
+     "value": [
+      1796113307.132,
+      "270.2975217941822"
+     ]
+    },
+    {
+     "metric": {
+      "le": "10",
+      "route": "agents/sysadmin"
+     },
+     "value": [
+      1796113307.132,
+      "286.31265472759645"
+     ]
+    },
+    {
+     "metric": {
+      "le": "<redacted>",
+      "route": "agents/sysadmin"
+     },
+     "value": [
+      1796113307.132,
+      "289.3162781621522"
+     ]
+    },
+    {
+     "metric": {
+      "le": "2.5",
+      "route": "agents/sysadmin"
+     },
+     "value": [
+      1796113307.132,
+      "272.2988342459344"
+     ]
+    },
+    {
+     "metric": {
+      "le": "30",
+      "route": "agents/sysadmin"
+     },
+     "value": [
+      1796113307.132,
+      "286.31265472759645"
+     ]
+    },
+    {
+     "metric": {
+      "le": "5",
+      "route": "agents/sysadmin"
+     },
+     "value": [
+      1796113307.132,
+      "272.2988342459344"
+     ]
+    },
+    {
+     "metric": {
+      "le": "80",
+      "route": "agents/sysadmin"
+     },
+     "value": [
+      1796113307.132,
+      "286.3133166303674"
+     ]
+    },
+    {
+     "metric": {
+      "le": "+Inf",
+      "route": "agents/verifier"
+     },
+     "value": [
+      1796113307.132,
+      "406.45254044721014"
+     ]
+    },
+    {
+     "metric": {
+      "le": "0.001",
+      "route": "agents/verifier"
+     },
+     "value": [
+      1796113307.132,
+      "21.027881827816874"
+     ]
+    },
+    {
+     "metric": {
+      "le": "0.005",
+      "route": "agents/verifier"
+     },
+     "value": [
+      1796113307.132,
+      "29.033267603968213"
+     ]
+    },
+    {
+     "metric": {
+      "le": "0.01",
+      "route": "agents/verifier"
+     },
+     "value": [
+      1796113307.132,
+      "29.033267603968213"
+     ]
+    },
+    {
+     "metric": {
+      "le": "0.025",
+      "route": "agents/verifier"
+     },
+     "value": [
+      1796113307.132,
+      "249.28190980262906"
+     ]
+    },
+    {
+     "metric": {
+      "le": "0.05",
+      "route": "agents/verifier"
+     },
+     "value": [
+      1796113307.132,
+      "266.300392153893"
+     ]
+    },
+    {
+     "metric": {
+      "le": "0.1",
+      "route": "agents/verifier"
+     },
+     "value": [
+      1796113307.132,
+      "282.31788732789533"
+     ]
+    },
+    {
+     "metric": {
+      "le": "0.25",
+      "route": "agents/verifier"
+     },
+     "value": [
+      1796113307.132,
+      "297.3345842510602"
+     ]
+    },
+    {
+     "metric": {
+      "le": "0.5",
+      "route": "agents/verifier"
+     },
+     "value": [
+      1796113307.132,
+      "297.3345842510602"
+     ]
+    },
+    {
+     "metric": {
+      "le": "1",
+      "route": "agents/verifier"
+     },
+     "value": [
+      1796113307.132,
+      "298.33576035474596"
+     ]
+    },
+    {
+     "metric": {
+      "le": "10",
+      "route": "agents/verifier"
+     },
+     "value": [
+      1796113307.132,
+      "322.35528038979817"
+     ]
+    },
+    {
+     "metric": {
+      "le": "<redacted>",
+      "route": "agents/verifier"
+     },
+     "value": [
+      1796113307.132,
+      "406.45254044721014"
+     ]
+    },
+    {
+     "metric": {
+      "le": "2.5",
+      "route": "agents/verifier"
+     },
+     "value": [
+      1796113307.132,
+      "302.338040176102"
+     ]
+    },
+    {
+     "metric": {
+      "le": "30",
+      "route": "agents/verifier"
+     },
+     "value": [
+      1796113307.132,
+      "326.35756021115424"
+     ]
+    },
+    {
+     "metric": {
+      "le": "5",
+      "route": "agents/verifier"
+     },
+     "value": [
+      1796113307.132,
+      "306.34007531660967"
+     ]
+    },
+    {
+     "metric": {
+      "le": "80",
+      "route": "agents/verifier"
+     },
+     "value": [
+      1796113307.132,
+      "349.39013401607673"
+     ]
+    },
+    {
+     "metric": {
+      "le": "+Inf",
+      "route": "keycloak/registry-token"
+     },
+     "value": [
+      1796113307.132,
+      "3000.2850239699014"
+     ]
+    },
+    {
+     "metric": {
+      "le": "0.001",
+      "route": "keycloak/registry-token"
+     },
+     "value": [
+      1796113307.132,
+      "0"
+     ]
+    },
+    {
+     "metric": {
+      "le": "0.005",
+      "route": "keycloak/registry-token"
+     },
+     "value": [
+      1796113307.132,
+      "2531.7714480976974"
+     ]
+    },
+    {
+     "metric": {
+      "le": "0.01",
+      "route": "keycloak/registry-token"
+     },
+     "value": [
+      1796113307.132,
+      "2906.182405133259"
+     ]
+    },
+    {
+     "metric": {
+      "le": "0.025",
+      "route": "keycloak/registry-token"
+     },
+     "value": [
+      1796113307.132,
+      "2969.2512097255826"
+     ]
+    },
+    {
+     "metric": {
+      "le": "0.05",
+      "route": "keycloak/registry-token"
+     },
+     "value": [
+      1796113307.132,
+      "2985.268704899585"
+     ]
+    },
+    {
+     "metric": {
+      "le": "0.1",
+      "route": "keycloak/registry-token"
+     },
+     "value": [
+      1796113307.132,
+      "2996.280886334431"
+     ]
+    },
+    {
+     "metric": {
+      "le": "0.25",
+      "route": "keycloak/registry-token"
+     },
+     "value": [
+      1796113307.132,
+      "2999.28403679264"
+     ]
+    },
+    {
+     "metric": {
+      "le": "0.5",
+      "route": "keycloak/registry-token"
+     },
+     "value": [
+      1796113307.132,
+      "3000.2850239699014"
+     ]
+    },
+    {
+     "metric": {
+      "le": "1",
+      "route": "keycloak/registry-token"
+     },
+     "value": [
+      1796113307.132,
+      "3000.2850239699014"
+     ]
+    },
+    {
+     "metric": {
+      "le": "10",
+      "route": "keycloak/registry-token"
+     },
+     "value": [
+      1796113307.132,
+      "3000.2850239699014"
+     ]
+    },
+    {
+     "metric": {
+      "le": "<redacted>",
+      "route": "keycloak/registry-token"
+     },
+     "value": [
+      1796113307.132,
+      "3000.2850239699014"
+     ]
+    },
+    {
+     "metric": {
+      "le": "2.5",
+      "route": "keycloak/registry-token"
+     },
+     "value": [
+      1796113307.132,
+      "3000.2850239699014"
+     ]
+    },
+    {
+     "metric": {
+      "le": "30",
+      "route": "keycloak/registry-token"
+     },
+     "value": [
+      1796113307.132,
+      "3000.2850239699014"
+     ]
+    },
+    {
+     "metric": {
+      "le": "5",
+      "route": "keycloak/registry-token"
+     },
+     "value": [
+      1796113307.132,
+      "3000.2850239699014"
+     ]
+    },
+    {
+     "metric": {
+      "le": "80",
+      "route": "keycloak/registry-token"
+     },
+     "value": [
+      1796113307.132,
+      "3000.2850239699014"
+     ]
+    },
+    {
+     "metric": {
+      "le": "+Inf",
+      "route": "home-dashboard/blog-route"
+     },
+     "value": [
+      1796113307.132,
+      "9360.716901216058"
+     ]
+    },
+    {
+     "metric": {
+      "le": "0.001",
+      "route": "home-dashboard/blog-route"
+     },
+     "value": [
+      1796113307.132,
+      "0"
+     ]
+    },
+    {
+     "metric": {
+      "le": "0.005",
+      "route": "home-dashboard/blog-route"
+     },
+     "value": [
+      1796113307.132,
+      "2214.3002856595926"
+     ]
+    },
+    {
+     "metric": {
+      "le": "0.01",
+      "route": "home-dashboard/blog-route"
+     },
+     "value": [
+      1796113307.132,
+      "3053.781724293465"
+     ]
+    },
+    {
+     "metric": {
+      "le": "0.025",
+      "route": "home-dashboard/blog-route"
+     },
+     "value": [
+      1796113307.132,
+      "3738.154312725283"
+     ]
+    },
+    {
+     "metric": {
+      "le": "0.05",
+      "route": "home-dashboard/blog-route"
+     },
+     "value": [
+      1796113307.132,
+      "7301.720914039437"
+     ]
+    },
+    {
+     "metric": {
+      "le": "0.1",
+      "route": "home-dashboard/blog-route"
+     },
+     "value": [
+      1796113307.132,
+      "9220.614866372174"
+     ]
+    },
+    {
+     "metric": {
+      "le": "0.25",
+      "route": "home-dashboard/blog-route"
+     },
+     "value": [
+      1796113307.132,
+      "9356.715167944056"
+     ]
+    },
+    {
+     "metric": {
+      "le": "0.5",
+      "route": "home-dashboard/blog-route"
+     },
+     "value": [
+      1796113307.132,
+      "9360.716901216058"
+     ]
+    },
+    {
+     "metric": {
+      "le": "1",
+      "route": "home-dashboard/blog-route"
+     },
+     "value": [
+      1796113307.132,
+      "4663.444767081278"
+     ]
+    },
+    {
+     "metric": {
+      "le": "10",
+      "route": "home-dashboard/blog-route"
+     },
+     "value": [
+      1796113307.132,
+      "4663.444767081278"
+     ]
+    },
+    {
+     "metric": {
+      "le": "<redacted>",
+      "route": "home-dashboard/blog-route"
+     },
+     "value": [
+      1796113307.132,
+      "4663.444767081278"
+     ]
+    },
+    {
+     "metric": {
+      "le": "2.5",
+      "route": "home-dashboard/blog-route"
+     },
+     "value": [
+      1796113307.132,
+      "9360.716901216058"
+     ]
+    },
+    {
+     "metric": {
+      "le": "30",
+      "route": "home-dashboard/blog-route"
+     },
+     "value": [
+      1796113307.132,
+      "4663.444767081278"
+     ]
+    },
+    {
+     "metric": {
+      "le": "5",
+      "route": "home-dashboard/blog-route"
+     },
+     "value": [
+      1796113307.132,
+      "4663.444767081278"
+     ]
+    },
+    {
+     "metric": {
+      "le": "80",
+      "route": "home-dashboard/blog-route"
+     },
+     "value": [
+      1796113307.132,
+      "4663.444767081278"
+     ]
+    },
+    {
+     "metric": {
+      "le": "+Inf",
+      "route": "dungeon-door/dungeon-door-route"
+     },
+     "value": [
+      1796113307.132,
+      "6539.635452220285"
+     ]
+    },
+    {
+     "metric": {
+      "le": "0.001",
+      "route": "dungeon-door/dungeon-door-route"
+     },
+     "value": [
+      1796113307.132,
+      "460.27747521548025"
+     ]
+    },
+    {
+     "metric": {
+      "le": "0.005",
+      "route": "dungeon-door/dungeon-door-route"
+     },
+     "value": [
+      1796113307.132,
+      "6119.389845293241"
+     ]
+    },
+    {
+     "metric": {
+      "le": "0.01",
+      "route": "dungeon-door/dungeon-door-route"
+     },
+     "value": [
+      1796113307.132,
+      "6315.53223175748"
+     ]
+    },
+    {
+     "metric": {
+      "le": "0.025",
+      "route": "dungeon-door/dungeon-door-route"
+     },
+     "value": [
+      1796113307.132,
+      "6479.60824286152"
+     ]
+    },
+    {
+     "metric": {
+      "le": "0.05",
+      "route": "dungeon-door/dungeon-door-route"
+     },
+     "value": [
+      1796113307.132,
+      "6511.622765926262"
+     ]
+    },
+    {
+     "metric": {
+      "le": "0.1",
+      "route": "dungeon-door/dungeon-door-route"
+     },
+     "value": [
+      1796113307.132,
+      "6523.628222553203"
+     ]
+    },
+    {
+     "metric": {
+      "le": "0.25",
+      "route": "dungeon-door/dungeon-door-route"
+     },
+     "value": [
+      1796113307.132,
+      "6533.632746824567"
+     ]
+    },
+    {
+     "metric": {
+      "le": "0.5",
+      "route": "dungeon-door/dungeon-door-route"
+     },
+     "value": [
+      1796113307.132,
+      "6537.634550421712"
+     ]
+    },
+    {
+     "metric": {
+      "le": "1",
+      "route": "dungeon-door/dungeon-door-route"
+     },
+     "value": [
+      1796113307.132,
+      "3269.8424325704605"
+     ]
+    },
+    {
+     "metric": {
+      "le": "10",
+      "route": "dungeon-door/dungeon-door-route"
+     },
+     "value": [
+      1796113307.132,
+      "3269.8424325704605"
+     ]
+    },
+    {
+     "metric": {
+      "le": "<redacted>",
+      "route": "dungeon-door/dungeon-door-route"
+     },
+     "value": [
+      1796113307.132,
+      "3269.8424325704605"
+     ]
+    },
+    {
+     "metric": {
+      "le": "2.5",
+      "route": "dungeon-door/dungeon-door-route"
+     },
+     "value": [
+      1796113307.132,
+      "6539.635452220285"
+     ]
+    },
+    {
+     "metric": {
+      "le": "30",
+      "route": "dungeon-door/dungeon-door-route"
+     },
+     "value": [
+      1796113307.132,
+      "3269.8424325704605"
+     ]
+    },
+    {
+     "metric": {
+      "le": "5",
+      "route": "dungeon-door/dungeon-door-route"
+     },
+     "value": [
+      1796113307.132,
+      "3269.8424325704605"
+     ]
+    },
+    {
+     "metric": {
+      "le": "80",
+      "route": "dungeon-door/dungeon-door-route"
+     },
+     "value": [
+      1796113307.132,
+      "3269.8424325704605"
+     ]
+    },
+    {
+     "metric": {
+      "le": "+Inf",
+      "route": "agents/home"
+     },
+     "value": [
+      1796113307.132,
+      "56391.59827894304"
+     ]
+    },
+    {
+     "metric": {
+      "le": "+Inf",
+      "route": "agents/home-page"
+     },
+     "value": [
+      1796113307.132,
+      "5620.224601651279"
+     ]
+    },
+    {
+     "metric": {
+      "le": "0.001",
+      "route": "agents/home"
+     },
+     "value": [
+      1796113307.132,
+      "434.19067805891945"
+     ]
+    },
+    {
+     "metric": {
+      "le": "0.001",
+      "route": "agents/home-page"
+     },
+     "value": [
+      1796113307.132,
+      "2.000306905230934"
+     ]
+    },
+    {
+     "metric": {
+      "le": "0.005",
+      "route": "agents/home"
+     },
+     "value": [
+      1796113307.132,
+      "55009.91783516841"
+     ]
+    },
+    {
+     "metric": {
+      "le": "0.005",
+      "route": "agents/home-page"
+     },
+     "value": [
+      1796113307.132,
+      "446.10735012104976"
+     ]
+    },
+    {
+     "metric": {
+      "le": "0.01",
+      "route": "agents/home"
+     },
+     "value": [
+      1796113307.132,
+      "55477.058942482676"
+     ]
+    },
+    {
+     "metric": {
+      "le": "0.01",
+      "route": "agents/home-page"
+     },
+     "value": [
+      1796113307.132,
+      "476.1434511050349"
+     ]
+    },
+    {
+     "metric": {
+      "le": "0.025",
+      "route": "agents/home"
+     },
+     "value": [
+      1796113307.132,
+      "55649.15102690307"
+     ]
+    },
+    {
+     "metric": {
+      "le": "0.025",
+      "route": "agents/home-page"
+     },
+     "value": [
+      1796113307.132,
+      "3409.393401855758"
+     ]
+    },
+    {
+     "metric": {
+      "le": "0.05",
+      "route": "agents/home"
+     },
+     "value": [
+      1796113307.132,
+      "55715.17901244456"
+     ]
+    },
+    {
+     "metric": {
+      "le": "0.05",
+      "route": "agents/home-page"
+     },
+     "value": [
+      1796113307.132,
+      "5401.514282050085"
+     ]
+    },
+    {
+     "metric": {
+      "le": "0.1",
+      "route": "agents/home"
+     },
+     "value": [
+      1796113307.132,
+      "55763.19419035906"
+     ]
+    },
+    {
+     "metric": {
+      "le": "0.1",
+      "route": "agents/home-page"
+     },
+     "value": [
+      1796113307.132,
+      "5557.594146520469"
+     ]
+    },
+    {
+     "metric": {
+      "le": "0.25",
+      "route": "agents/home"
+     },
+     "value": [
+      1796113307.132,
+      "55815.20627100833"
+     ]
+    },
+    {
+     "metric": {
+      "le": "0.25",
+      "route": "agents/home-page"
+     },
+     "value": [
+      1796113307.132,
+      "5600.129119607639"
+     ]
+    },
+    {
+     "metric": {
+      "le": "0.5",
+      "route": "agents/home"
+     },
+     "value": [
+      1796113307.132,
+      "55833.21031936176"
+     ]
+    },
+    {
+     "metric": {
+      "le": "0.5",
+      "route": "agents/home-page"
+     },
+     "value": [
+      1796113307.132,
+      "5608.132664046967"
+     ]
+    },
+    {
+     "metric": {
+      "le": "1",
+      "route": "agents/home"
+     },
+     "value": [
+      1796113307.132,
+      "27924.805448704272"
+     ]
+    },
+    {
+     "metric": {
+      "le": "1",
+      "route": "agents/home-page"
+     },
+     "value": [
+      1796113307.132,
+      "2807.4602327764574"
+     ]
+    },
+    {
+     "metric": {
+      "le": "10",
+      "route": "agents/home"
+     },
+     "value": [
+      1796113307.132,
+      "27993.929858071817"
+     ]
+    },
+    {
+     "metric": {
+      "le": "10",
+      "route": "agents/home-page"
+     },
+     "value": [
+      1796113307.132,
+      "2810.531835015971"
+     ]
+    },
+    {
+     "metric": {
+      "le": "<redacted>",
+      "route": "agents/home"
+     },
+     "value": [
+      1796113307.132,
+      "28199.105146386497"
+     ]
+    },
+    {
+     "metric": {
+      "le": "<redacted>",
+      "route": "agents/home-page"
+     },
+     "value": [
+      1796113307.132,
+      "2810.531835015971"
+     ]
+    },
+    {
+     "metric": {
+      "le": "2.5",
+      "route": "agents/home"
+     },
+     "value": [
+      1796113307.132,
+      "55879.23271452257"
+     ]
+    },
+    {
+     "metric": {
+      "le": "2.5",
+      "route": "agents/home-page"
+     },
+     "value": [
+      1796113307.132,
+      "5614.135373263228"
+     ]
+    },
+    {
+     "metric": {
+      "le": "30",
+      "route": "agents/home"
+     },
+     "value": [
+      1796113307.132,
+      "28016.941332973576"
+     ]
+    },
+    {
+     "metric": {
+      "le": "30",
+      "route": "agents/home-page"
+     },
+     "value": [
+      1796113307.132,
+      "2810.531835015971"
+     ]
+    },
+    {
+     "metric": {
+      "le": "5",
+      "route": "agents/home"
+     },
+     "value": [
+      1796113307.132,
+      "27961.897923593442"
+     ]
+    },
+    {
+     "metric": {
+      "le": "5",
+      "route": "agents/home-page"
+     },
+     "value": [
+      1796113307.132,
+      "2810.474457966791"
+     ]
+    },
+    {
+     "metric": {
+      "le": "80",
+      "route": "agents/home"
+     },
+     "value": [
+      1796113307.132,
+      "28056.984970052246"
+     ]
+    },
+    {
+     "metric": {
+      "le": "80",
+      "route": "agents/home-page"
+     },
+     "value": [
+      1796113307.132,
+      "2810.531835015971"
+     ]
+    },
+    {
+     "metric": {
+      "le": "+Inf",
+      "route": "gonefungi/gonefungi-route"
+     },
+     "value": [
+      1796113307.132,
+      "2673.8622231859617"
+     ]
+    },
+    {
+     "metric": {
+      "le": "0.001",
+      "route": "gonefungi/gonefungi-route"
+     },
+     "value": [
+      1796113307.132,
+      "1705.2983232582435"
+     ]
+    },
+    {
+     "metric": {
+      "le": "0.005",
+      "route": "gonefungi/gonefungi-route"
+     },
+     "value": [
+      1796113307.132,
+      "2423.697749251373"
+     ]
+    },
+    {
+     "metric": {
+      "le": "0.01",
+      "route": "gonefungi/gonefungi-route"
+     },
+     "value": [
+      1796113307.132,
+      "2531.756164748013"
+     ]
+    },
+    {
+     "metric": {
+      "le": "0.025",
+      "route": "gonefungi/gonefungi-route"
+     },
+     "value": [
+      1796113307.132,
+      "2625.8317660999874"
+     ]
+    },
+    {
+     "metric": {
+      "le": "0.05",
+      "route": "gonefungi/gonefungi-route"
+     },
+     "value": [
+      1796113307.132,
+      "2633.836509996637"
+     ]
+    },
+    {
+     "metric": {
+      "le": "0.1",
+      "route": "gonefungi/gonefungi-route"
+     },
+     "value": [
+      1796113307.132,
+      "2653.843285313129"
+     ]
+    },
+    {
+     "metric": {
+      "le": "0.25",
+      "route": "gonefungi/gonefungi-route"
+     },
+     "value": [
+      1796113307.132,
+      "2673.8622231859617"
+     ]
+    },
+    {
+     "metric": {
+      "le": "0.5",
+      "route": "gonefungi/gonefungi-route"
+     },
+     "value": [
+      1796113307.132,
+      "2673.8622231859617"
+     ]
+    },
+    {
+     "metric": {
+      "le": "1",
+      "route": "gonefungi/gonefungi-route"
+     },
+     "value": [
+      1796113307.132,
+      "1337.4287433017712"
+     ]
+    },
+    {
+     "metric": {
+      "le": "10",
+      "route": "gonefungi/gonefungi-route"
+     },
+     "value": [
+      1796113307.132,
+      "1337.4287433017712"
+     ]
+    },
+    {
+     "metric": {
+      "le": "<redacted>",
+      "route": "gonefungi/gonefungi-route"
+     },
+     "value": [
+      1796113307.132,
+      "1337.4287433017712"
+     ]
+    },
+    {
+     "metric": {
+      "le": "2.5",
+      "route": "gonefungi/gonefungi-route"
+     },
+     "value": [
+      1796113307.132,
+      "2673.8622231859617"
+     ]
+    },
+    {
+     "metric": {
+      "le": "30",
+      "route": "gonefungi/gonefungi-route"
+     },
+     "value": [
+      1796113307.132,
+      "1337.4287433017712"
+     ]
+    },
+    {
+     "metric": {
+      "le": "5",
+      "route": "gonefungi/gonefungi-route"
+     },
+     "value": [
+      1796113307.132,
+      "1337.4287433017712"
+     ]
+    },
+    {
+     "metric": {
+      "le": "80",
+      "route": "gonefungi/gonefungi-route"
+     },
+     "value": [
+      1796113307.132,
+      "1337.4287433017712"
+     ]
+    },
+    {
+     "metric": {
+      "le": "+Inf",
+      "route": "roguebyte/roguebyte-route"
+     },
+     "value": [
+      1796113307.132,
+      "2536.3301295680444"
+     ]
+    },
+    {
+     "metric": {
+      "le": "0.001",
+      "route": "roguebyte/roguebyte-route"
+     },
+     "value": [
+      1796113307.132,
+      "1668.562265211057"
+     ]
+    },
+    {
+     "metric": {
+      "le": "0.005",
+      "route": "roguebyte/roguebyte-route"
+     },
+     "value": [
+      1796113307.132,
+      "2530.3261677099595"
+     ]
+    },
+    {
+     "metric": {
+      "le": "0.01",
+      "route": "roguebyte/roguebyte-route"
+     },
+     "value": [
+      1796113307.132,
+      "2534.329293058683"
+     ]
+    },
+    {
+     "metric": {
+      "le": "0.025",
+      "route": "roguebyte/roguebyte-route"
+     },
+     "value": [
+      1796113307.132,
+      "2534.329293058683"
+     ]
+    },
+    {
+     "metric": {
+      "le": "0.05",
+      "route": "roguebyte/roguebyte-route"
+     },
+     "value": [
+      1796113307.132,
+      "2536.3301295680444"
+     ]
+    },
+    {
+     "metric": {
+      "le": "0.1",
+      "route": "roguebyte/roguebyte-route"
+     },
+     "value": [
+      1796113307.132,
+      "2536.3301295680444"
+     ]
+    },
+    {
+     "metric": {
+      "le": "0.25",
+      "route": "roguebyte/roguebyte-route"
+     },
+     "value": [
+      1796113307.132,
+      "2536.3301295680444"
+     ]
+    },
+    {
+     "metric": {
+      "le": "0.5",
+      "route": "roguebyte/roguebyte-route"
+     },
+     "value": [
+      1796113307.132,
+      "2536.3301295680444"
+     ]
+    },
+    {
+     "metric": {
+      "le": "1",
+      "route": "roguebyte/roguebyte-route"
+     },
+     "value": [
+      1796113307.132,
+      "1246.047079907769"
+     ]
+    },
+    {
+     "metric": {
+      "le": "10",
+      "route": "roguebyte/roguebyte-route"
+     },
+     "value": [
+      1796113307.132,
+      "1246.047079907769"
+     ]
+    },
+    {
+     "metric": {
+      "le": "<redacted>",
+      "route": "roguebyte/roguebyte-route"
+     },
+     "value": [
+      1796113307.132,
+      "1246.047079907769"
+     ]
+    },
+    {
+     "metric": {
+      "le": "2.5",
+      "route": "roguebyte/roguebyte-route"
+     },
+     "value": [
+      1796113307.132,
+      "2536.3301295680444"
+     ]
+    },
+    {
+     "metric": {
+      "le": "30",
+      "route": "roguebyte/roguebyte-route"
+     },
+     "value": [
+      1796113307.132,
+      "1246.047079907769"
+     ]
+    },
+    {
+     "metric": {
+      "le": "5",
+      "route": "roguebyte/roguebyte-route"
+     },
+     "value": [
+      1796113307.132,
+      "1246.047079907769"
+     ]
+    },
+    {
+     "metric": {
+      "le": "80",
+      "route": "roguebyte/roguebyte-route"
+     },
+     "value": [
+      1796113307.132,
+      "1246.047079907769"
+     ]
+    },
+    {
+     "metric": {
+      "le": "+Inf",
+      "route": "unknown"
+     },
+     "value": [
+      1796113307.132,
+      "35.02564732073993"
+     ]
+    },
+    {
+     "metric": {
+      "le": "+Inf",
+      "route": "agents/agents"
+     },
+     "value": [
+      1796113307.132,
+      "846.375952114218"
+     ]
+    },
+    {
+     "metric": {
+      "le": "+Inf",
+      "route": "dungeon-door/dungeon-door-www-redirect"
+     },
+     "value": [
+      1796113307.132,
+      "658.3143553222608"
+     ]
+    },
+    {
+     "metric": {
+      "le": "+Inf",
+      "route": "gonefungi/gonefungi-www-redirect"
+     },
+     "value": [
+      1796113307.132,
+      "296.25026216582836"
+     ]
+    },
+    {
+     "metric": {
+      "le": "0.001",
+      "route": "unknown"
+     },
+     "value": [
+      1796113307.132,
+      "35.02564732073993"
+     ]
+    },
+    {
+     "metric": {
+      "le": "0.001",
+      "route": "agents/agents"
+     },
+     "value": [
+      1796113307.132,
+      "846.375952114218"
+     ]
+    },
+    {
+     "metric": {
+      "le": "0.001",
+      "route": "dungeon-door/dungeon-door-www-redirect"
+     },
+     "value": [
+      1796113307.132,
+      "658.3143553222608"
+     ]
+    },
+    {
+     "metric": {
+      "le": "0.001",
+      "route": "gonefungi/gonefungi-www-redirect"
+     },
+     "value": [
+      1796113307.132,
+      "296.22039068940813"
+     ]
+    },
+    {
+     "metric": {
+      "le": "0.005",
+      "route": "unknown"
+     },
+     "value": [
+      1796113307.132,
+      "35.02564732073993"
+     ]
+    },
+    {
+     "metric": {
+      "le": "0.005",
+      "route": "agents/agents"
+     },
+     "value": [
+      1796113307.132,
+      "846.375952114218"
+     ]
+    },
+    {
+     "metric": {
+      "le": "0.005",
+      "route": "dungeon-door/dungeon-door-www-redirect"
+     },
+     "value": [
+      1796113307.132,
+      "658.3143553222608"
+     ]
+    },
+    {
+     "metric": {
+      "le": "0.005",
+      "route": "gonefungi/gonefungi-www-redirect"
+     },
+     "value": [
+      1796113307.132,
+      "296.25026216582836"
+     ]
+    },
+    {
+     "metric": {
+      "le": "0.01",
+      "route": "unknown"
+     },
+     "value": [
+      1796113307.132,
+      "35.02564732073993"
+     ]
+    },
+    {
+     "metric": {
+      "le": "0.01",
+      "route": "agents/agents"
+     },
+     "value": [
+      1796113307.132,
+      "846.375952114218"
+     ]
+    },
+    {
+     "metric": {
+      "le": "0.01",
+      "route": "dungeon-door/dungeon-door-www-redirect"
+     },
+     "value": [
+      1796113307.132,
+      "658.3143553222608"
+     ]
+    },
+    {
+     "metric": {
+      "le": "0.01",
+      "route": "gonefungi/gonefungi-www-redirect"
+     },
+     "value": [
+      1796113307.132,
+      "296.25026216582836"
+     ]
+    },
+    {
+     "metric": {
+      "le": "0.025",
+      "route": "unknown"
+     },
+     "value": [
+      1796113307.132,
+      "35.02564732073993"
+     ]
+    },
+    {
+     "metric": {
+      "le": "0.025",
+      "route": "agents/agents"
+     },
+     "value": [
+      1796113307.132,
+      "846.375952114218"
+     ]
+    },
+    {
+     "metric": {
+      "le": "0.025",
+      "route": "dungeon-door/dungeon-door-www-redirect"
+     },
+     "value": [
+      1796113307.132,
+      "658.3143553222608"
+     ]
+    },
+    {
+     "metric": {
+      "le": "0.025",
+      "route": "gonefungi/gonefungi-www-redirect"
+     },
+     "value": [
+      1796113307.132,
+      "296.25026216582836"
+     ]
+    },
+    {
+     "metric": {
+      "le": "0.05",
+      "route": "unknown"
+     },
+     "value": [
+      1796113307.132,
+      "35.02564732073993"
+     ]
+    },
+    {
+     "metric": {
+      "le": "0.05",
+      "route": "agents/agents"
+     },
+     "value": [
+      1796113307.132,
+      "846.375952114218"
+     ]
+    },
+    {
+     "metric": {
+      "le": "0.05",
+      "route": "dungeon-door/dungeon-door-www-redirect"
+     },
+     "value": [
+      1796113307.132,
+      "658.3143553222608"
+     ]
+    },
+    {
+     "metric": {
+      "le": "0.05",
+      "route": "gonefungi/gonefungi-www-redirect"
+     },
+     "value": [
+      1796113307.132,
+      "296.25026216582836"
+     ]
+    },
+    {
+     "metric": {
+      "le": "0.1",
+      "route": "unknown"
+     },
+     "value": [
+      1796113307.132,
+      "35.02564732073993"
+     ]
+    },
+    {
+     "metric": {
+      "le": "0.1",
+      "route": "agents/agents"
+     },
+     "value": [
+      1796113307.132,
+      "846.375952114218"
+     ]
+    },
+    {
+     "metric": {
+      "le": "0.1",
+      "route": "dungeon-door/dungeon-door-www-redirect"
+     },
+     "value": [
+      1796113307.132,
+      "658.3143553222608"
+     ]
+    },
+    {
+     "metric": {
+      "le": "0.1",
+      "route": "gonefungi/gonefungi-www-redirect"
+     },
+     "value": [
+      1796113307.132,
+      "296.25026216582836"
+     ]
+    },
+    {
+     "metric": {
+      "le": "0.25",
+      "route": "unknown"
+     },
+     "value": [
+      1796113307.132,
+      "35.02564732073993"
+     ]
+    },
+    {
+     "metric": {
+      "le": "0.25",
+      "route": "agents/agents"
+     },
+     "value": [
+      1796113307.132,
+      "846.375952114218"
+     ]
+    },
+    {
+     "metric": {
+      "le": "0.25",
+      "route": "dungeon-door/dungeon-door-www-redirect"
+     },
+     "value": [
+      1796113307.132,
+      "658.3143553222608"
+     ]
+    },
+    {
+     "metric": {
+      "le": "0.25",
+      "route": "gonefungi/gonefungi-www-redirect"
+     },
+     "value": [
+      1796113307.132,
+      "296.25026216582836"
+     ]
+    },
+    {
+     "metric": {
+      "le": "0.5",
+      "route": "unknown"
+     },
+     "value": [
+      1796113307.132,
+      "35.02564732073993"
+     ]
+    },
+    {
+     "metric": {
+      "le": "0.5",
+      "route": "agents/agents"
+     },
+     "value": [
+      1796113307.132,
+      "846.375952114218"
+     ]
+    },
+    {
+     "metric": {
+      "le": "0.5",
+      "route": "dungeon-door/dungeon-door-www-redirect"
+     },
+     "value": [
+      1796113307.132,
+      "658.3143553222608"
+     ]
+    },
+    {
+     "metric": {
+      "le": "0.5",
+      "route": "gonefungi/gonefungi-www-redirect"
+     },
+     "value": [
+      1796113307.132,
+      "296.25026216582836"
+     ]
+    },
+    {
+     "metric": {
+      "le": "1",
+      "route": "unknown"
+     },
+     "value": [
+      1796113307.132,
+      "16.016151027974644"
+     ]
+    },
+    {
+     "metric": {
+      "le": "1",
+      "route": "agents/agents"
+     },
+     "value": [
+      1796113307.132,
+      "425.29345510436167"
+     ]
+    },
+    {
+     "metric": {
+      "le": "1",
+      "route": "dungeon-door/dungeon-door-www-redirect"
+     },
+     "value": [
+      1796113307.132,
+      "329.2467837694099"
+     ]
+    },
+    {
+     "metric": {
+      "le": "1",
+      "route": "gonefungi/gonefungi-www-redirect"
+     },
+     "value": [
+      1796113307.132,
+      "148.18919158819557"
+     ]
+    },
+    {
+     "metric": {
+      "le": "10",
+      "route": "unknown"
+     },
+     "value": [
+      1796113307.132,
+      "16.016151027974644"
+     ]
+    },
+    {
+     "metric": {
+      "le": "10",
+      "route": "agents/agents"
+     },
+     "value": [
+      1796113307.132,
+      "425.29345510436167"
+     ]
+    },
+    {
+     "metric": {
+      "le": "10",
+      "route": "dungeon-door/dungeon-door-www-redirect"
+     },
+     "value": [
+      1796113307.132,
+      "329.2467837694099"
+     ]
+    },
+    {
+     "metric": {
+      "le": "10",
+      "route": "gonefungi/gonefungi-www-redirect"
+     },
+     "value": [
+      1796113307.132,
+      "148.18919158819557"
+     ]
+    },
+    {
+     "metric": {
+      "le": "<redacted>",
+      "route": "unknown"
+     },
+     "value": [
+      1796113307.132,
+      "16.016151027974644"
+     ]
+    },
+    {
+     "metric": {
+      "le": "<redacted>",
+      "route": "agents/agents"
+     },
+     "value": [
+      1796113307.132,
+      "425.29345510436167"
+     ]
+    },
+    {
+     "metric": {
+      "le": "<redacted>",
+      "route": "dungeon-door/dungeon-door-www-redirect"
+     },
+     "value": [
+      1796113307.132,
+      "329.2467837694099"
+     ]
+    },
+    {
+     "metric": {
+      "le": "<redacted>",
+      "route": "gonefungi/gonefungi-www-redirect"
+     },
+     "value": [
+      1796113307.132,
+      "148.18919158819557"
+     ]
+    },
+    {
+     "metric": {
+      "le": "2.5",
+      "route": "unknown"
+     },
+     "value": [
+      1796113307.132,
+      "35.02564732073993"
+     ]
+    },
+    {
+     "metric": {
+      "le": "2.5",
+      "route": "agents/agents"
+     },
+     "value": [
+      1796113307.132,
+      "846.375952114218"
+     ]
+    },
+    {
+     "metric": {
+      "le": "2.5",
+      "route": "dungeon-door/dungeon-door-www-redirect"
+     },
+     "value": [
+      1796113307.132,
+      "658.3143553222608"
+     ]
+    },
+    {
+     "metric": {
+      "le": "2.5",
+      "route": "gonefungi/gonefungi-www-redirect"
+     },
+     "value": [
+      1796113307.132,
+      "296.25026216582836"
+     ]
+    },
+    {
+     "metric": {
+      "le": "30",
+      "route": "unknown"
+     },
+     "value": [
+      1796113307.132,
+      "16.016151027974644"
+     ]
+    },
+    {
+     "metric": {
+      "le": "30",
+      "route": "agents/agents"
+     },
+     "value": [
+      1796113307.132,
+      "425.29345510436167"
+     ]
+    },
+    {
+     "metric": {
+      "le": "30",
+      "route": "dungeon-door/dungeon-door-www-redirect"
+     },
+     "value": [
+      1796113307.132,
+      "329.2467837694099"
+     ]
+    },
+    {
+     "metric": {
+      "le": "30",
+      "route": "gonefungi/gonefungi-www-redirect"
+     },
+     "value": [
+      1796113307.132,
+      "148.18919158819557"
+     ]
+    },
+    {
+     "metric": {
+      "le": "5",
+      "route": "unknown"
+     },
+     "value": [
+      1796113307.132,
+      "16.016151027974644"
+     ]
+    },
+    {
+     "metric": {
+      "le": "5",
+      "route": "agents/agents"
+     },
+     "value": [
+      1796113307.132,
+      "425.29345510436167"
+     ]
+    },
+    {
+     "metric": {
+      "le": "5",
+      "route": "dungeon-door/dungeon-door-www-redirect"
+     },
+     "value": [
+      1796113307.132,
+      "329.2467837694099"
+     ]
+    },
+    {
+     "metric": {
+      "le": "5",
+      "route": "gonefungi/gonefungi-www-redirect"
+     },
+     "value": [
+      1796113307.132,
+      "148.18919158819557"
+     ]
+    },
+    {
+     "metric": {
+      "le": "80",
+      "route": "unknown"
+     },
+     "value": [
+      1796113307.132,
+      "16.016151027974644"
+     ]
+    },
+    {
+     "metric": {
+      "le": "80",
+      "route": "agents/agents"
+     },
+     "value": [
+      1796113307.132,
+      "425.29345510436167"
+     ]
+    },
+    {
+     "metric": {
+      "le": "80",
+      "route": "dungeon-door/dungeon-door-www-redirect"
+     },
+     "value": [
+      1796113307.132,
+      "329.2467837694099"
+     ]
+    },
+    {
+     "metric": {
+      "le": "80",
+      "route": "gonefungi/gonefungi-www-redirect"
+     },
+     "value": [
+      1796113307.132,
+      "148.18919158819557"
+     ]
+    },
+    {
+     "metric": {
+      "le": "+Inf",
+      "route": "unskunked/unskunked-route"
+     },
+     "value": [
+      1796113307.132,
+      "2229.5080273738854"
+     ]
+    },
+    {
+     "metric": {
+      "le": "0.001",
+      "route": "unskunked/unskunked-route"
+     },
+     "value": [
+      1796113307.132,
+      "2203.318595539954"
+     ]
+    },
+    {
+     "metric": {
+      "le": "0.005",
+      "route": "unskunked/unskunked-route"
+     },
+     "value": [
+      1796113307.132,
+      "2223.5053272561286"
+     ]
+    },
+    {
+     "metric": {
+      "le": "0.01",
+      "route": "unskunked/unskunked-route"
+     },
+     "value": [
+      1796113307.132,
+      "2225.5061946988685"
+     ]
+    },
+    {
+     "metric": {
+      "le": "0.025",
+      "route": "unskunked/unskunked-route"
+     },
+     "value": [
+      1796113307.132,
+      "2229.5080273738854"
+     ]
+    },
+    {
+     "metric": {
+      "le": "0.05",
+      "route": "unskunked/unskunked-route"
+     },
+     "value": [
+      1796113307.132,
+      "2229.5080273738854"
+     ]
+    },
+    {
+     "metric": {
+      "le": "0.1",
+      "route": "unskunked/unskunked-route"
+     },
+     "value": [
+      1796113307.132,
+      "2229.5080273738854"
+     ]
+    },
+    {
+     "metric": {
+      "le": "0.25",
+      "route": "unskunked/unskunked-route"
+     },
+     "value": [
+      1796113307.132,
+      "2229.5080273738854"
+     ]
+    },
+    {
+     "metric": {
+      "le": "0.5",
+      "route": "unskunked/unskunked-route"
+     },
+     "value": [
+      1796113307.132,
+      "2229.5080273738854"
+     ]
+    },
+    {
+     "metric": {
+      "le": "1",
+      "route": "unskunked/unskunked-route"
+     },
+     "value": [
+      1796113307.132,
+      "1115.1886441177492"
+     ]
+    },
+    {
+     "metric": {
+      "le": "10",
+      "route": "unskunked/unskunked-route"
+     },
+     "value": [
+      1796113307.132,
+      "1115.1886441177492"
+     ]
+    },
+    {
+     "metric": {
+      "le": "<redacted>",
+      "route": "unskunked/unskunked-route"
+     },
+     "value": [
+      1796113307.132,
+      "1115.1886441177492"
+     ]
+    },
+    {
+     "metric": {
+      "le": "2.5",
+      "route": "unskunked/unskunked-route"
+     },
+     "value": [
+      1796113307.132,
+      "2229.5080273738854"
+     ]
+    },
+    {
+     "metric": {
+      "le": "30",
+      "route": "unskunked/unskunked-route"
+     },
+     "value": [
+      1796113307.132,
+      "1115.1886441177492"
+     ]
+    },
+    {
+     "metric": {
+      "le": "5",
+      "route": "unskunked/unskunked-route"
+     },
+     "value": [
+      1796113307.132,
+      "1115.1886441177492"
+     ]
+    },
+    {
+     "metric": {
+      "le": "80",
+      "route": "unskunked/unskunked-route"
+     },
+     "value": [
+      1796113307.132,
+      "1115.1886441177492"
+     ]
+    },
+    {
+     "metric": {
+      "le": "1.0",
+      "route": "home-dashboard/blog-route"
+     },
+     "value": [
+      1796113307.132,
+      "4697.272134134781"
+     ]
+    },
+    {
+     "metric": {
+      "le": "10.0",
+      "route": "home-dashboard/blog-route"
+     },
+     "value": [
+      1796113307.132,
+      "4697.272134134781"
+     ]
+    },
+    {
+     "metric": {
+      "le": "30.0",
+      "route": "home-dashboard/blog-route"
+     },
+     "value": [
+      1796113307.132,
+      "4697.272134134781"
+     ]
+    },
+    {
+     "metric": {
+      "le": "5.0",
+      "route": "home-dashboard/blog-route"
+     },
+     "value": [
+      1796113307.132,
+      "4697.272134134781"
+     ]
+    },
+    {
+     "metric": {
+      "le": "80.0",
+      "route": "home-dashboard/blog-route"
+     },
+     "value": [
+      1796113307.132,
+      "4697.272134134781"
+     ]
+    },
+    {
+     "metric": {
+      "le": "1.0",
+      "route": "dungeon-door/dungeon-door-route"
+     },
+     "value": [
+      1796113307.132,
+      "3269.7930196498237"
+     ]
+    },
+    {
+     "metric": {
+      "le": "10.0",
+      "route": "dungeon-door/dungeon-door-route"
+     },
+     "value": [
+      1796113307.132,
+      "3269.7930196498237"
+     ]
+    },
+    {
+     "metric": {
+      "le": "30.0",
+      "route": "dungeon-door/dungeon-door-route"
+     },
+     "value": [
+      1796113307.132,
+      "3269.7930196498237"
+     ]
+    },
+    {
+     "metric": {
+      "le": "5.0",
+      "route": "dungeon-door/dungeon-door-route"
+     },
+     "value": [
+      1796113307.132,
+      "3269.7930196498237"
+     ]
+    },
+    {
+     "metric": {
+      "le": "80.0",
+      "route": "dungeon-door/dungeon-door-route"
+     },
+     "value": [
+      1796113307.132,
+      "3269.7930196498237"
+     ]
+    },
+    {
+     "metric": {
+      "le": "1.0",
+      "route": "agents/home"
+     },
+     "value": [
+      1796113307.132,
+      "27918.407505148738"
+     ]
+    },
+    {
+     "metric": {
+      "le": "1.0",
+      "route": "agents/home-page"
+     },
+     "value": [
+      1796113307.132,
+      "2806.675140486771"
+     ]
+    },
+    {
+     "metric": {
+      "le": "10.0",
+      "route": "agents/home"
+     },
+     "value": [
+      1796113307.132,
+      "27987.441762550832"
+     ]
+    },
+    {
+     "metric": {
+      "le": "10.0",
+      "route": "agents/home-page"
+     },
+     "value": [
+      1796113307.132,
+      "2809.6927666353085"
+     ]
+    },
+    {
+     "metric": {
+      "le": "30.0",
+      "route": "agents/home"
+     },
+     "value": [
+      1796113307.132,
+      "28010.44504949832"
+     ]
+    },
+    {
+     "metric": {
+      "le": "30.0",
+      "route": "agents/home-page"
+     },
+     "value": [
+      1796113307.132,
+      "2809.6927666353085"
+     ]
+    },
+    {
+     "metric": {
+      "le": "5.0",
+      "route": "agents/home"
+     },
+     "value": [
+      1796113307.132,
+      "27955.43296600875"
+     ]
+    },
+    {
+     "metric": {
+      "le": "5.0",
+      "route": "agents/home-page"
+     },
+     "value": [
+      1796113307.132,
+      "2809.6786537320827"
+     ]
+    },
+    {
+     "metric": {
+      "le": "80.0",
+      "route": "agents/home"
+     },
+     "value": [
+      1796113307.132,
+      "28050.459098677937"
+     ]
+    },
+    {
+     "metric": {
+      "le": "80.0",
+      "route": "agents/home-page"
+     },
+     "value": [
+      1796113307.132,
+      "2809.6927666353085"
+     ]
+    },
+    {
+     "metric": {
+      "le": "1.0",
+      "route": "gonefungi/gonefungi-route"
+     },
+     "value": [
+      1796113307.132,
+      "1336.4334798841905"
+     ]
+    },
+    {
+     "metric": {
+      "le": "10.0",
+      "route": "gonefungi/gonefungi-route"
+     },
+     "value": [
+      1796113307.132,
+      "1336.4334798841905"
+     ]
+    },
+    {
+     "metric": {
+      "le": "30.0",
+      "route": "gonefungi/gonefungi-route"
+     },
+     "value": [
+      1796113307.132,
+      "1336.4334798841905"
+     ]
+    },
+    {
+     "metric": {
+      "le": "5.0",
+      "route": "gonefungi/gonefungi-route"
+     },
+     "value": [
+      1796113307.132,
+      "1336.4334798841905"
+     ]
+    },
+    {
+     "metric": {
+      "le": "80.0",
+      "route": "gonefungi/gonefungi-route"
+     },
+     "value": [
+      1796113307.132,
+      "1336.4334798841905"
+     ]
+    },
+    {
+     "metric": {
+      "le": "1.0",
+      "route": "roguebyte/roguebyte-route"
+     },
+     "value": [
+      1796113307.132,
+      "1290.2830496602753"
+     ]
+    },
+    {
+     "metric": {
+      "le": "10.0",
+      "route": "roguebyte/roguebyte-route"
+     },
+     "value": [
+      1796113307.132,
+      "1290.2830496602753"
+     ]
+    },
+    {
+     "metric": {
+      "le": "30.0",
+      "route": "roguebyte/roguebyte-route"
+     },
+     "value": [
+      1796113307.132,
+      "1290.2830496602753"
+     ]
+    },
+    {
+     "metric": {
+      "le": "5.0",
+      "route": "roguebyte/roguebyte-route"
+     },
+     "value": [
+      1796113307.132,
+      "1290.2830496602753"
+     ]
+    },
+    {
+     "metric": {
+      "le": "80.0",
+      "route": "roguebyte/roguebyte-route"
+     },
+     "value": [
+      1796113307.132,
+      "1290.2830496602753"
+     ]
+    },
+    {
+     "metric": {
+      "le": "1.0",
+      "route": "unknown"
+     },
+     "value": [
+      1796113307.132,
+      "19.00949629276528"
+     ]
+    },
+    {
+     "metric": {
+      "le": "1.0",
+      "route": "agents/agents"
+     },
+     "value": [
+      1796113307.132,
+      "421.0824970098563"
+     ]
+    },
+    {
+     "metric": {
+      "le": "1.0",
+      "route": "dungeon-door/dungeon-door-www-redirect"
+     },
+     "value": [
+      1796113307.132,
+      "329.06757155285095"
+     ]
+    },
+    {
+     "metric": {
+      "le": "1.0",
+      "route": "gonefungi/gonefungi-www-redirect"
+     },
+     "value": [
+      1796113307.132,
+      "148.06107057763276"
+     ]
+    },
+    {
+     "metric": {
+      "le": "10.0",
+      "route": "unknown"
+     },
+     "value": [
+      1796113307.132,
+      "19.00949629276528"
+     ]
+    },
+    {
+     "metric": {
+      "le": "10.0",
+      "route": "agents/agents"
+     },
+     "value": [
+      1796113307.132,
+      "421.0824970098563"
+     ]
+    },
+    {
+     "metric": {
+      "le": "10.0",
+      "route": "dungeon-door/dungeon-door-www-redirect"
+     },
+     "value": [
+      1796113307.132,
+      "329.06757155285095"
+     ]
+    },
+    {
+     "metric": {
+      "le": "10.0",
+      "route": "gonefungi/gonefungi-www-redirect"
+     },
+     "value": [
+      1796113307.132,
+      "148.06107057763276"
+     ]
+    },
+    {
+     "metric": {
+      "le": "30.0",
+      "route": "unknown"
+     },
+     "value": [
+      1796113307.132,
+      "19.00949629276528"
+     ]
+    },
+    {
+     "metric": {
+      "le": "30.0",
+      "route": "agents/agents"
+     },
+     "value": [
+      1796113307.132,
+      "421.0824970098563"
+     ]
+    },
+    {
+     "metric": {
+      "le": "30.0",
+      "route": "dungeon-door/dungeon-door-www-redirect"
+     },
+     "value": [
+      1796113307.132,
+      "329.06757155285095"
+     ]
+    },
+    {
+     "metric": {
+      "le": "30.0",
+      "route": "gonefungi/gonefungi-www-redirect"
+     },
+     "value": [
+      1796113307.132,
+      "148.06107057763276"
+     ]
+    },
+    {
+     "metric": {
+      "le": "5.0",
+      "route": "unknown"
+     },
+     "value": [
+      1796113307.132,
+      "19.00949629276528"
+     ]
+    },
+    {
+     "metric": {
+      "le": "5.0",
+      "route": "agents/agents"
+     },
+     "value": [
+      1796113307.132,
+      "421.0824970098563"
+     ]
+    },
+    {
+     "metric": {
+      "le": "5.0",
+      "route": "dungeon-door/dungeon-door-www-redirect"
+     },
+     "value": [
+      1796113307.132,
+      "329.06757155285095"
+     ]
+    },
+    {
+     "metric": {
+      "le": "5.0",
+      "route": "gonefungi/gonefungi-www-redirect"
+     },
+     "value": [
+      1796113307.132,
+      "148.06107057763276"
+     ]
+    },
+    {
+     "metric": {
+      "le": "80.0",
+      "route": "unknown"
+     },
+     "value": [
+      1796113307.132,
+      "19.00949629276528"
+     ]
+    },
+    {
+     "metric": {
+      "le": "80.0",
+      "route": "agents/agents"
+     },
+     "value": [
+      1796113307.132,
+      "421.0824970098563"
+     ]
+    },
+    {
+     "metric": {
+      "le": "80.0",
+      "route": "dungeon-door/dungeon-door-www-redirect"
+     },
+     "value": [
+      1796113307.132,
+      "329.06757155285095"
+     ]
+    },
+    {
+     "metric": {
+      "le": "80.0",
+      "route": "gonefungi/gonefungi-www-redirect"
+     },
+     "value": [
+      1796113307.132,
+      "148.06107057763276"
+     ]
+    },
+    {
+     "metric": {
+      "le": "1.0",
+      "route": "unskunked/unskunked-route"
+     },
+     "value": [
+      1796113307.132,
+      "1114.3193832561362"
+     ]
+    },
+    {
+     "metric": {
+      "le": "10.0",
+      "route": "unskunked/unskunked-route"
+     },
+     "value": [
+      1796113307.132,
+      "1114.3193832561362"
+     ]
+    },
+    {
+     "metric": {
+      "le": "30.0",
+      "route": "unskunked/unskunked-route"
+     },
+     "value": [
+      1796113307.132,
+      "1114.3193832561362"
+     ]
+    },
+    {
+     "metric": {
+      "le": "5.0",
+      "route": "unskunked/unskunked-route"
+     },
+     "value": [
+      1796113307.132,
+      "1114.3193832561362"
+     ]
+    },
+    {
+     "metric": {
+      "le": "80.0",
+      "route": "unskunked/unskunked-route"
+     },
+     "value": [
+      1796113307.132,
+      "1114.3193832561362"
+     ]
+    },
+    {
+     "metric": {
+      "le": "+Inf",
+      "route": "dungeon-door/dungeon-door-telnet"
+     },
+     "value": [
+      1796113307.132,
+      "34.014348565124685"
+     ]
+    },
+    {
+     "metric": {
+      "le": "0.001",
+      "route": "dungeon-door/dungeon-door-telnet"
+     },
+     "value": [
+      1796113307.132,
+      "0"
+     ]
+    },
+    {
+     "metric": {
+      "le": "0.005",
+      "route": "dungeon-door/dungeon-door-telnet"
+     },
+     "value": [
+      1796113307.132,
+      "0"
+     ]
+    },
+    {
+     "metric": {
+      "le": "0.01",
+      "route": "dungeon-door/dungeon-door-telnet"
+     },
+     "value": [
+      1796113307.132,
+      "0"
+     ]
+    },
+    {
+     "metric": {
+      "le": "0.025",
+      "route": "dungeon-door/dungeon-door-telnet"
+     },
+     "value": [
+      1796113307.132,
+      "0"
+     ]
+    },
+    {
+     "metric": {
+      "le": "0.05",
+      "route": "dungeon-door/dungeon-door-telnet"
+     },
+     "value": [
+      1796113307.132,
+      "2.00032533156116"
+     ]
+    },
+    {
+     "metric": {
+      "le": "0.1",
+      "route": "dungeon-door/dungeon-door-telnet"
+     },
+     "value": [
+      1796113307.132,
+      "2.00032533156116"
+     ]
+    },
+    {
+     "metric": {
+      "le": "0.25",
+      "route": "dungeon-door/dungeon-door-telnet"
+     },
+     "value": [
+      1796113307.132,
+      "4.001152142236778"
+     ]
+    },
+    {
+     "metric": {
+      "le": "0.5",
+      "route": "dungeon-door/dungeon-door-telnet"
+     },
+     "value": [
+      1796113307.132,
+      "4.001152142236778"
+     ]
+    },
+    {
+     "metric": {
+      "le": "1",
+      "route": "dungeon-door/dungeon-door-telnet"
+     },
+     "value": [
+      1796113307.132,
+      "4.002183172041846"
+     ]
+    },
+    {
+     "metric": {
+      "le": "10",
+      "route": "dungeon-door/dungeon-door-telnet"
+     },
+     "value": [
+      1796113307.132,
+      "7.004142715031493"
+     ]
+    },
+    {
+     "metric": {
+      "le": "<redacted>",
+      "route": "dungeon-door/dungeon-door-telnet"
+     },
+     "value": [
+      1796113307.132,
+      "17.011196460588764"
+     ]
+    },
+    {
+     "metric": {
+      "le": "2.5",
+      "route": "dungeon-door/dungeon-door-telnet"
+     },
+     "value": [
+      1796113307.132,
+      "12.00445938493925"
+     ]
+    },
+    {
+     "metric": {
+      "le": "30",
+      "route": "dungeon-door/dungeon-door-telnet"
+     },
+     "value": [
+      1796113307.132,
+      "15.007649955226487"
+     ]
+    },
+    {
+     "metric": {
+      "le": "5",
+      "route": "dungeon-door/dungeon-door-telnet"
+     },
+     "value": [
+      1796113307.132,
+      "6.003489534034944"
+     ]
+    },
+    {
+     "metric": {
+      "le": "80",
+      "route": "dungeon-door/dungeon-door-telnet"
+     },
+     "value": [
+      1796113307.132,
+      "17.008956317219585"
+     ]
+    },
+    {
+     "metric": {
+      "le": "+Inf",
+      "route": "home-dashboard/http-to-https-redirect"
+     },
+     "value": [
+      1796113307.132,
+      "0"
+     ]
+    },
+    {
+     "metric": {
+      "le": "0.001",
+      "route": "home-dashboard/http-to-https-redirect"
+     },
+     "value": [
+      1796113307.132,
+      "0"
+     ]
+    },
+    {
+     "metric": {
+      "le": "0.005",
+      "route": "home-dashboard/http-to-https-redirect"
+     },
+     "value": [
+      1796113307.132,
+      "0"
+     ]
+    },
+    {
+     "metric": {
+      "le": "0.01",
+      "route": "home-dashboard/http-to-https-redirect"
+     },
+     "value": [
+      1796113307.132,
+      "0"
+     ]
+    },
+    {
+     "metric": {
+      "le": "0.025",
+      "route": "home-dashboard/http-to-https-redirect"
+     },
+     "value": [
+      1796113307.132,
+      "0"
+     ]
+    },
+    {
+     "metric": {
+      "le": "0.05",
+      "route": "home-dashboard/http-to-https-redirect"
+     },
+     "value": [
+      1796113307.132,
+      "0"
+     ]
+    },
+    {
+     "metric": {
+      "le": "0.1",
+      "route": "home-dashboard/http-to-https-redirect"
+     },
+     "value": [
+      1796113307.132,
+      "0"
+     ]
+    },
+    {
+     "metric": {
+      "le": "0.25",
+      "route": "home-dashboard/http-to-https-redirect"
+     },
+     "value": [
+      1796113307.132,
+      "0"
+     ]
+    },
+    {
+     "metric": {
+      "le": "0.5",
+      "route": "home-dashboard/http-to-https-redirect"
+     },
+     "value": [
+      1796113307.132,
+      "0"
+     ]
+    },
+    {
+     "metric": {
+      "le": "1",
+      "route": "home-dashboard/http-to-https-redirect"
+     },
+     "value": [
+      1796113307.132,
+      "0"
+     ]
+    },
+    {
+     "metric": {
+      "le": "10",
+      "route": "home-dashboard/http-to-https-redirect"
+     },
+     "value": [
+      1796113307.132,
+      "0"
+     ]
+    },
+    {
+     "metric": {
+      "le": "<redacted>",
+      "route": "home-dashboard/http-to-https-redirect"
+     },
+     "value": [
+      1796113307.132,
+      "0"
+     ]
+    },
+    {
+     "metric": {
+      "le": "2.5",
+      "route": "home-dashboard/http-to-https-redirect"
+     },
+     "value": [
+      1796113307.132,
+      "0"
+     ]
+    },
+    {
+     "metric": {
+      "le": "30",
+      "route": "home-dashboard/http-to-https-redirect"
+     },
+     "value": [
+      1796113307.132,
+      "0"
+     ]
+    },
+    {
+     "metric": {
+      "le": "5",
+      "route": "home-dashboard/http-to-https-redirect"
+     },
+     "value": [
+      1796113307.132,
+      "0"
+     ]
+    },
+    {
+     "metric": {
+      "le": "80",
+      "route": "home-dashboard/http-to-https-redirect"
+     },
+     "value": [
+      1796113307.132,
+      "0"
+     ]
+    },
+    {
+     "metric": {
+      "le": "+Inf",
+      "route": "agentregistry-system/agentregistry-ui"
+     },
+     "value": [
+      1796113307.132,
+      "216.1694522862719"
+     ]
+    },
+    {
+     "metric": {
+      "le": "0.001",
+      "route": "agentregistry-system/agentregistry-ui"
+     },
+     "value": [
+      1796113307.132,
+      "180.11955468008918"
+     ]
+    },
+    {
+     "metric": {
+      "le": "0.005",
+      "route": "agentregistry-system/agentregistry-ui"
+     },
+     "value": [
+      1796113307.132,
+      "212.1419565967697"
+     ]
+    },
+    {
+     "metric": {
+      "le": "0.01",
+      "route": "agentregistry-system/agentregistry-ui"
+     },
+     "value": [
+      1796113307.132,
+      "214.1433881146139"
+     ]
+    },
+    {
+     "metric": {
+      "le": "0.025",
+      "route": "agentregistry-system/agentregistry-ui"
+     },
+     "value": [
+      1796113307.132,
+      "216.1694522862719"
+     ]
+    },
+    {
+     "metric": {
+      "le": "0.05",
+      "route": "agentregistry-system/agentregistry-ui"
+     },
+     "value": [
+      1796113307.132,
+      "216.1694522862719"
+     ]
+    },
+    {
+     "metric": {
+      "le": "0.1",
+      "route": "agentregistry-system/agentregistry-ui"
+     },
+     "value": [
+      1796113307.132,
+      "216.1694522862719"
+     ]
+    },
+    {
+     "metric": {
+      "le": "0.25",
+      "route": "agentregistry-system/agentregistry-ui"
+     },
+     "value": [
+      1796113307.132,
+      "216.1694522862719"
+     ]
+    },
+    {
+     "metric": {
+      "le": "0.5",
+      "route": "agentregistry-system/agentregistry-ui"
+     },
+     "value": [
+      1796113307.132,
+      "216.1694522862719"
+     ]
+    },
+    {
+     "metric": {
+      "le": "1",
+      "route": "agentregistry-system/agentregistry-ui"
+     },
+     "value": [
+      1796113307.132,
+      "108.14424977140469"
+     ]
+    },
+    {
+     "metric": {
+      "le": "10",
+      "route": "agentregistry-system/agentregistry-ui"
+     },
+     "value": [
+      1796113307.132,
+      "108.14424977140469"
+     ]
+    },
+    {
+     "metric": {
+      "le": "<redacted>",
+      "route": "agentregistry-system/agentregistry-ui"
+     },
+     "value": [
+      1796113307.132,
+      "108.14424977140469"
+     ]
+    },
+    {
+     "metric": {
+      "le": "2.5",
+      "route": "agentregistry-system/agentregistry-ui"
+     },
+     "value": [
+      1796113307.132,
+      "216.1694522862719"
+     ]
+    },
+    {
+     "metric": {
+      "le": "30",
+      "route": "agentregistry-system/agentregistry-ui"
+     },
+     "value": [
+      1796113307.132,
+      "108.14424977140469"
+     ]
+    },
+    {
+     "metric": {
+      "le": "5",
+      "route": "agentregistry-system/agentregistry-ui"
+     },
+     "value": [
+      1796113307.132,
+      "108.14424977140469"
+     ]
+    },
+    {
+     "metric": {
+      "le": "80",
+      "route": "agentregistry-system/agentregistry-ui"
+     },
+     "value": [
+      1796113307.132,
+      "108.14424977140469"
+     ]
+    },
+    {
+     "metric": {
+      "le": "+Inf",
+      "route": "battlecats/battlecats"
+     },
+     "value": [
+      1796113307.132,
+      "5950.807242740728"
+     ]
+    },
+    {
+     "metric": {
+      "le": "0.001",
+      "route": "battlecats/battlecats"
+     },
+     "value": [
+      1796113307.132,
+      "3959.736975072314"
+     ]
+    },
+    {
+     "metric": {
+      "le": "0.005",
+      "route": "battlecats/battlecats"
+     },
+     "value": [
+      1796113307.132,
+      "5914.7814754195315"
+     ]
+    },
+    {
+     "metric": {
+      "le": "0.01",
+      "route": "battlecats/battlecats"
+     },
+     "value": [
+      1796113307.132,
+      "5932.79435908013"
+     ]
+    },
+    {
+     "metric": {
+      "le": "0.025",
+      "route": "battlecats/battlecats"
+     },
+     "value": [
+      1796113307.132,
+      "5940.800085151506"
+     ]
+    },
+    {
+     "metric": {
+      "le": "0.05",
+      "route": "battlecats/battlecats"
+     },
+     "value": [
+      1796113307.132,
+      "5940.800085151506"
+     ]
+    },
+    {
+     "metric": {
+      "le": "0.1",
+      "route": "battlecats/battlecats"
+     },
+     "value": [
+      1796113307.132,
+      "5944.8029481871945"
+     ]
+    },
+    {
+     "metric": {
+      "le": "0.25",
+      "route": "battlecats/battlecats"
+     },
+     "value": [
+      1796113307.132,
+      "5950.807242740728"
+     ]
+    },
+    {
+     "metric": {
+      "le": "0.5",
+      "route": "battlecats/battlecats"
+     },
+     "value": [
+      1796113307.132,
+      "5950.807242740728"
+     ]
+    },
+    {
+     "metric": {
+      "le": "1",
+      "route": "battlecats/battlecats"
+     },
+     "value": [
+      1796113307.132,
+      "2976.0434732983"
+     ]
+    },
+    {
+     "metric": {
+      "le": "10",
+      "route": "battlecats/battlecats"
+     },
+     "value": [
+      1796113307.132,
+      "2976.0434732983"
+     ]
+    },
+    {
+     "metric": {
+      "le": "<redacted>",
+      "route": "battlecats/battlecats"
+     },
+     "value": [
+      1796113307.132,
+      "2976.0434732983"
+     ]
+    },
+    {
+     "metric": {
+      "le": "2.5",
+      "route": "battlecats/battlecats"
+     },
+     "value": [
+      1796113307.132,
+      "5950.807242740728"
+     ]
+    },
+    {
+     "metric": {
+      "le": "30",
+      "route": "battlecats/battlecats"
+     },
+     "value": [
+      1796113307.132,
+      "2976.0434732983"
+     ]
+    },
+    {
+     "metric": {
+      "le": "5",
+      "route": "battlecats/battlecats"
+     },
+     "value": [
+      1796113307.132,
+      "2976.0434732983"
+     ]
+    },
+    {
+     "metric": {
+      "le": "80",
+      "route": "battlecats/battlecats"
+     },
+     "value": [
+      1796113307.132,
+      "2976.0434732983"
+     ]
+    },
+    {
+     "metric": {
+      "le": "+Inf",
+      "route": "gitlab-agent/registry"
+     },
+     "value": [
+      1796113307.132,
+      "1484.0733525804776"
+     ]
+    },
+    {
+     "metric": {
+      "le": "0.001",
+      "route": "gitlab-agent/registry"
+     },
+     "value": [
+      1796113307.132,
+      "0"
+     ]
+    },
+    {
+     "metric": {
+      "le": "0.005",
+      "route": "gitlab-agent/registry"
+     },
+     "value": [
+      1796113307.132,
+      "26.014873590506532"
+     ]
+    },
+    {
+     "metric": {
+      "le": "0.01",
+      "route": "gitlab-agent/registry"
+     },
+     "value": [
+      1796113307.132,
+      "497.3527063480284"
+     ]
+    },
+    {
+     "metric": {
+      "le": "0.025",
+      "route": "gitlab-agent/registry"
+     },
+     "value": [
+      1796113307.132,
+      "870.6341755131791"
+     ]
+    },
+    {
+     "metric": {
+      "le": "0.05",
+      "route": "gitlab-agent/registry"
+     },
+     "value": [
+      1796113307.132,
+      "1192.8661200734355"
+     ]
+    },
+    {
+     "metric": {
+      "le": "0.1",
+      "route": "gitlab-agent/registry"
+     },
+     "value": [
+      1796113307.132,
+      "1313.9515987469977"
+     ]
+    },
+    {
+     "metric": {
+      "le": "0.25",
+      "route": "gitlab-agent/registry"
+     },
+     "value": [
+      1796113307.132,
+      "1426.0339360184205"
+     ]
+    },
+    {
+     "metric": {
+      "le": "0.5",
+      "route": "gitlab-agent/registry"
+     },
+     "value": [
+      1796113307.132,
+      "1438.0428213444147"
+     ]
+    },
+    {
+     "metric": {
+      "le": "1",
+      "route": "gitlab-agent/registry"
+     },
+     "value": [
+      1796113307.132,
+      "718.9199760973161"
+     ]
+    },
+    {
+     "metric": {
+      "le": "10",
+      "route": "gitlab-agent/registry"
+     },
+     "value": [
+      1796113307.132,
+      "729.9338895168428"
+     ]
+    },
+    {
+     "metric": {
+      "le": "<redacted>",
+      "route": "gitlab-agent/registry"
+     },
+     "value": [
+      1796113307.132,
+      "731.9364052931732"
+     ]
+    },
+    {
+     "metric": {
+      "le": "2.5",
+      "route": "gitlab-agent/registry"
+     },
+     "value": [
+      1796113307.132,
+      "1464.0610866082661"
+     ]
+    },
+    {
+     "metric": {
+      "le": "30",
+      "route": "gitlab-agent/registry"
+     },
+     "value": [
+      1796113307.132,
+      "731.9364052931732"
+     ]
+    },
+    {
+     "metric": {
+      "le": "5",
+      "route": "gitlab-agent/registry"
+     },
+     "value": [
+      1796113307.132,
+      "725.928857964182"
+     ]
+    },
+    {
+     "metric": {
+      "le": "80",
+      "route": "gitlab-agent/registry"
+     },
+     "value": [
+      1796113307.132,
+      "731.9364052931732"
+     ]
+    },
+    {
+     "metric": {
+      "le": "+Inf",
+      "route": "gitlab-agent/gitlab"
+     },
+     "value": [
+      1796113307.132,
+      "1393443.4284228126"
+     ]
+    },
+    {
+     "metric": {
+      "le": "0.001",
+      "route": "gitlab-agent/gitlab"
+     },
+     "value": [
+      1796113307.132,
+      "0"
+     ]
+    },
+    {
+     "metric": {
+      "le": "0.005",
+      "route": "gitlab-agent/gitlab"
+     },
+     "value": [
+      1796113307.132,
+      "2092.3243135918956"
+     ]
+    },
+    {
+     "metric": {
+      "le": "0.01",
+      "route": "gitlab-agent/gitlab"
+     },
+     "value": [
+      1796113307.132,
+      "30606.185133559236"
+     ]
+    },
+    {
+     "metric": {
+      "le": "0.025",
+      "route": "gitlab-agent/gitlab"
+     },
+     "value": [
+      1796113307.132,
+      "42369.63518949225"
+     ]
+    },
+    {
+     "metric": {
+      "le": "0.05",
+      "route": "gitlab-agent/gitlab"
+     },
+     "value": [
+      1796113307.132,
+      "68568.03896850857"
+     ]
+    },
+    {
+     "metric": {
+      "le": "0.1",
+      "route": "gitlab-agent/gitlab"
+     },
+     "value": [
+      1796113307.132,
+      "115727.9255460532"
+     ]
+    },
+    {
+     "metric": {
+      "le": "0.25",
+      "route": "gitlab-agent/gitlab"
+     },
+     "value": [
+      1796113307.132,
+      "593087.476632463"
+     ]
+    },
+    {
+     "metric": {
+      "le": "0.5",
+      "route": "gitlab-agent/gitlab"
+     },
+     "value": [
+      1796113307.132,
+      "937144.0359795042"
+     ]
+    },
+    {
+     "metric": {
+      "le": "1",
+      "route": "gitlab-agent/gitlab"
+     },
+     "value": [
+      1796113307.132,
+      "589931.7298799107"
+     ]
+    },
+    {
+     "metric": {
+      "le": "10",
+      "route": "gitlab-agent/gitlab"
+     },
+     "value": [
+      1796113307.132,
+      "696714.4674847014"
+     ]
+    },
+    {
+     "metric": {
+      "le": "<redacted>",
+      "route": "gitlab-agent/gitlab"
+     },
+     "value": [
+      1796113307.132,
+      "696843.6627618816"
+     ]
+    },
+    {
+     "metric": {
+      "le": "2.5",
+      "route": "gitlab-agent/gitlab"
+     },
+     "value": [
+      1796113307.132,
+      "1361897.5214073332"
+     ]
+    },
+    {
+     "metric": {
+      "le": "30",
+      "route": "gitlab-agent/gitlab"
+     },
+     "value": [
+      1796113307.132,
+      "696762.536100902"
+     ]
+    },
+    {
+     "metric": {
+      "le": "5",
+      "route": "gitlab-agent/gitlab"
+     },
+     "value": [
+      1796113307.132,
+      "695622.1587328131"
+     ]
+    },
+    {
+     "metric": {
+      "le": "80",
+      "route": "gitlab-agent/gitlab"
+     },
+     "value": [
+      1796113307.132,
+      "696772.5532474928"
+     ]
+    },
+    {
+     "metric": {
+      "le": "+Inf",
+      "route": "headlamp/headlamp-route"
+     },
+     "value": [
+      1796113307.132,
+      "216.16961518565603"
+     ]
+    },
+    {
+     "metric": {
+      "le": "0.001",
+      "route": "headlamp/headlamp-route"
+     },
+     "value": [
+      1796113307.132,
+      "132.09244389079706"
+     ]
+    },
+    {
+     "metric": {
+      "le": "0.005",
+      "route": "headlamp/headlamp-route"
+     },
+     "value": [
+      1796113307.132,
+      "206.16235433599775"
+     ]
+    },
+    {
+     "metric": {
+      "le": "0.01",
+      "route": "headlamp/headlamp-route"
+     },
+     "value": [
+      1796113307.132,
+      "212.16671772982187"
+     ]
+    },
+    {
+     "metric": {
+      "le": "0.025",
+      "route": "headlamp/headlamp-route"
+     },
+     "value": [
+      1796113307.132,
+      "214.1681492476661"
+     ]
+    },
+    {
+     "metric": {
+      "le": "0.05",
+      "route": "headlamp/headlamp-route"
+     },
+     "value": [
+      1796113307.132,
+      "216.16961518565603"
+     ]
+    },
+    {
+     "metric": {
+      "le": "0.1",
+      "route": "headlamp/headlamp-route"
+     },
+     "value": [
+      1796113307.132,
+      "216.16961518565603"
+     ]
+    },
+    {
+     "metric": {
+      "le": "0.25",
+      "route": "headlamp/headlamp-route"
+     },
+     "value": [
+      1796113307.132,
+      "216.16961518565603"
+     ]
+    },
+    {
+     "metric": {
+      "le": "0.5",
+      "route": "headlamp/headlamp-route"
+     },
+     "value": [
+      1796113307.132,
+      "216.16961518565603"
+     ]
+    },
+    {
+     "metric": {
+      "le": "1",
+      "route": "headlamp/headlamp-route"
+     },
+     "value": [
+      1796113307.132,
+      "108.14436183277348"
+     ]
+    },
+    {
+     "metric": {
+      "le": "10",
+      "route": "headlamp/headlamp-route"
+     },
+     "value": [
+      1796113307.132,
+      "108.14436183277348"
+     ]
+    },
+    {
+     "metric": {
+      "le": "<redacted>",
+      "route": "headlamp/headlamp-route"
+     },
+     "value": [
+      1796113307.132,
+      "108.14436183277348"
+     ]
+    },
+    {
+     "metric": {
+      "le": "2.5",
+      "route": "headlamp/headlamp-route"
+     },
+     "value": [
+      1796113307.132,
+      "216.16961518565603"
+     ]
+    },
+    {
+     "metric": {
+      "le": "30",
+      "route": "headlamp/headlamp-route"
+     },
+     "value": [
+      1796113307.132,
+      "108.14436183277348"
+     ]
+    },
+    {
+     "metric": {
+      "le": "5",
+      "route": "headlamp/headlamp-route"
+     },
+     "value": [
+      1796113307.132,
+      "108.14436183277348"
+     ]
+    },
+    {
+     "metric": {
+      "le": "80",
+      "route": "headlamp/headlamp-route"
+     },
+     "value": [
+      1796113307.132,
+      "108.14436183277348"
+     ]
+    },
+    {
+     "metric": {
+      "le": "+Inf",
+      "route": "agents/home-lan"
+     },
+     "value": [
+      1796113307.132,
+      "83357.96608162869"
+     ]
+    },
+    {
+     "metric": {
+      "le": "0.001",
+      "route": "agents/home-lan"
+     },
+     "value": [
+      1796113307.132,
+      "158.11101348006378"
+     ]
+    },
+    {
+     "metric": {
+      "le": "0.005",
+      "route": "agents/home-lan"
+     },
+     "value": [
+      1796113307.132,
+      "71063.28034164265"
+     ]
+    },
+    {
+     "metric": {
+      "le": "0.01",
+      "route": "agents/home-lan"
+     },
+     "value": [
+      1796113307.132,
+      "76570.4564950955"
+     ]
+    },
+    {
+     "metric": {
+      "le": "0.025",
+      "route": "agents/home-lan"
+     },
+     "value": [
+      1796113307.132,
+      "80835.4699244252"
+     ]
+    },
+    {
+     "metric": {
+      "le": "0.05",
+      "route": "agents/home-lan"
+     },
+     "value": [
+      1796113307.132,
+      "82173.21303639012"
+     ]
+    },
+    {
+     "metric": {
+      "le": "0.1",
+      "route": "agents/home-lan"
+     },
+     "value": [
+      1796113307.132,
+      "82415.35654946185"
+     ]
+    },
+    {
+     "metric": {
+      "le": "0.25",
+      "route": "agents/home-lan"
+     },
+     "value": [
+      1796113307.132,
+      "82567.4470609442"
+     ]
+    },
+    {
+     "metric": {
+      "le": "0.5",
+      "route": "agents/home-lan"
+     },
+     "value": [
+      1796113307.132,
+      "82621.47903811558"
+     ]
+    },
+    {
+     "metric": {
+      "le": "1",
+      "route": "agents/home-lan"
+     },
+     "value": [
+      1796113307.132,
+      "41342.17704093613"
+     ]
+    },
+    {
+     "metric": {
+      "le": "10",
+      "route": "agents/home-lan"
+     },
+     "value": [
+      1796113307.132,
+      "41625.48854322446"
+     ]
+    },
+    {
+     "metric": {
+      "le": "<redacted>",
+      "route": "agents/home-lan"
+     },
+     "value": [
+      1796113307.132,
+      "41669.553173885346"
+     ]
+    },
+    {
+     "metric": {
+      "le": "2.5",
+      "route": "agents/home-lan"
+     },
+     "value": [
+      1796113307.132,
+      "83021.72237534841"
+     ]
+    },
+    {
+     "metric": {
+      "le": "30",
+      "route": "agents/home-lan"
+     },
+     "value": [
+      1796113307.132,
+      "41655.52998020586"
+     ]
+    },
+    {
+     "metric": {
+      "le": "5",
+      "route": "agents/home-lan"
+     },
+     "value": [
+      1796113307.132,
+      "41588.4398383304"
+     ]
+    },
+    {
+     "metric": {
+      "le": "80",
+      "route": "agents/home-lan"
+     },
+     "value": [
+      1796113307.132,
+      "41667.549157532616"
+     ]
+    },
+    {
+     "metric": {
+      "le": "+Inf",
+      "route": "ingress/github-api"
+     },
+     "value": [
+      1796113307.132,
+      "170597.5216463847"
+     ]
+    },
+    {
+     "metric": {
+      "le": "0.001",
+      "route": "ingress/github-api"
+     },
+     "value": [
+      1796113307.132,
+      "0"
+     ]
+    },
+    {
+     "metric": {
+      "le": "0.005",
+      "route": "ingress/github-api"
+     },
+     "value": [
+      1796113307.132,
+      "2.0019995406416324"
+     ]
+    },
+    {
+     "metric": {
+      "le": "0.01",
+      "route": "ingress/github-api"
+     },
+     "value": [
+      1796113307.132,
+      "4.003431058485874"
+     ]
+    },
+    {
+     "metric": {
+      "le": "0.025",
+      "route": "ingress/github-api"
+     },
+     "value": [
+      1796113307.132,
+      "4.003431058485874"
+     ]
+    },
+    {
+     "metric": {
+      "le": "0.05",
+      "route": "ingress/github-api"
+     },
+     "value": [
+      1796113307.132,
+      "6.004197478803258"
+     ]
+    },
+    {
+     "metric": {
+      "le": "0.1",
+      "route": "ingress/github-api"
+     },
+     "value": [
+      1796113307.132,
+      "12.008314443147949"
+     ]
+    },
+    {
+     "metric": {
+      "le": "0.25",
+      "route": "ingress/github-api"
+     },
+     "value": [
+      1796113307.132,
+      "65990.34982213902"
+     ]
+    },
+    {
+     "metric": {
+      "le": "0.5",
+      "route": "ingress/github-api"
+     },
+     "value": [
+      1796113307.132,
+      "167682.29140418"
+     ]
+    },
+    {
+     "metric": {
+      "le": "1",
+      "route": "ingress/github-api"
+     },
+     "value": [
+      1796113307.132,
+      "85115.56312661609"
+     ]
+    },
+    {
+     "metric": {
+      "le": "10",
+      "route": "ingress/github-api"
+     },
+     "value": [
+      1796113307.132,
+      "85258.74658889853"
+     ]
+    },
+    {
+     "metric": {
+      "le": "<redacted>",
+      "route": "ingress/github-api"
+     },
+     "value": [
+      1796113307.132,
+      "85272.78164080737"
+     ]
+    },
+    {
+     "metric": {
+      "le": "2.5",
+      "route": "ingress/github-api"
+     },
+     "value": [
+      1796113307.132,
+      "170549.45509984682"
+     ]
+    },
+    {
+     "metric": {
+      "le": "30",
+      "route": "ingress/github-api"
+     },
+     "value": [
+      1796113307.132,
+      "85264.7602559922"
+     ]
+    },
+    {
+     "metric": {
+      "le": "5",
+      "route": "ingress/github-api"
+     },
+     "value": [
+      1796113307.132,
+      "85257.74533101037"
+     ]
+    },
+    {
+     "metric": {
+      "le": "80",
+      "route": "ingress/github-api"
+     },
+     "value": [
+      1796113307.132,
+      "85272.78164080737"
+     ]
+    },
+    {
+     "metric": {
+      "le": "+Inf",
+      "route": "ingress/github"
+     },
+     "value": [
+      1796113307.132,
+      "386.58925777078866"
+     ]
+    },
+    {
+     "metric": {
+      "le": "0.001",
+      "route": "ingress/github"
+     },
+     "value": [
+      1796113307.132,
+      "0"
+     ]
+    },
+    {
+     "metric": {
+      "le": "0.005",
+      "route": "ingress/github"
+     },
+     "value": [
+      1796113307.132,
+      "0"
+     ]
+    },
+    {
+     "metric": {
+      "le": "0.01",
+      "route": "ingress/github"
+     },
+     "value": [
+      1796113307.132,
+      "0"
+     ]
+    },
+    {
+     "metric": {
+      "le": "0.025",
+      "route": "ingress/github"
+     },
+     "value": [
+      1796113307.132,
+      "0"
+     ]
+    },
+    {
+     "metric": {
+      "le": "0.05",
+      "route": "ingress/github"
+     },
+     "value": [
+      1796113307.132,
+      "0"
+     ]
+    },
+    {
+     "metric": {
+      "le": "0.1",
+      "route": "ingress/github"
+     },
+     "value": [
+      1796113307.132,
+      "148.167248079385"
+     ]
+    },
+    {
+     "metric": {
+      "le": "0.25",
+      "route": "ingress/github"
+     },
+     "value": [
+      1796113307.132,
+      "288.4405395049713"
+     ]
+    },
+    {
+     "metric": {
+      "le": "0.5",
+      "route": "ingress/github"
+     },
+     "value": [
+      1796113307.132,
+      "352.5374871423766"
+     ]
+    },
+    {
+     "metric": {
+      "le": "1",
+      "route": "ingress/github"
+     },
+     "value": [
+      1796113307.132,
+      "193.488665467452"
+     ]
+    },
+    {
+     "metric": {
+      "le": "10",
+      "route": "ingress/github"
+     },
+     "value": [
+      1796113307.132,
+      "193.488665467452"
+     ]
+    },
+    {
+     "metric": {
+      "le": "<redacted>",
+      "route": "ingress/github"
+     },
+     "value": [
+      1796113307.132,
+      "193.488665467452"
+     ]
+    },
+    {
+     "metric": {
+      "le": "2.5",
+      "route": "ingress/github"
+     },
+     "value": [
+      1796113307.132,
+      "386.58925777078866"
+     ]
+    },
+    {
+     "metric": {
+      "le": "30",
+      "route": "ingress/github"
+     },
+     "value": [
+      1796113307.132,
+      "193.488665467452"
+     ]
+    },
+    {
+     "metric": {
+      "le": "5",
+      "route": "ingress/github"
+     },
+     "value": [
+      1796113307.132,
+      "193.488665467452"
+     ]
+    },
+    {
+     "metric": {
+      "le": "80",
+      "route": "ingress/github"
+     },
+     "value": [
+      1796113307.132,
+      "193.488665467452"
+     ]
+    },
+    {
+     "metric": {
+      "le": "+Inf",
+      "route": "keycloak/keycloak"
+     },
+     "value": [
+      1796113307.132,
+      "10.007157589221206"
+     ]
+    },
+    {
+     "metric": {
+      "le": "0.001",
+      "route": "keycloak/keycloak"
+     },
+     "value": [
+      1796113307.132,
+      "0"
+     ]
+    },
+    {
+     "metric": {
+      "le": "0.005",
+      "route": "keycloak/keycloak"
+     },
+     "value": [
+      1796113307.132,
+      "6.0042945535327235"
+     ]
+    },
+    {
+     "metric": {
+      "le": "0.01",
+      "route": "keycloak/keycloak"
+     },
+     "value": [
+      1796113307.132,
+      "10.007157589221206"
+     ]
+    },
+    {
+     "metric": {
+      "le": "0.025",
+      "route": "keycloak/keycloak"
+     },
+     "value": [
+      1796113307.132,
+      "10.007157589221206"
+     ]
+    },
+    {
+     "metric": {
+      "le": "0.05",
+      "route": "keycloak/keycloak"
+     },
+     "value": [
+      1796113307.132,
+      "10.007157589221206"
+     ]
+    },
+    {
+     "metric": {
+      "le": "0.1",
+      "route": "keycloak/keycloak"
+     },
+     "value": [
+      1796113307.132,
+      "10.007157589221206"
+     ]
+    },
+    {
+     "metric": {
+      "le": "0.25",
+      "route": "keycloak/keycloak"
+     },
+     "value": [
+      1796113307.132,
+      "10.007157589221206"
+     ]
+    },
+    {
+     "metric": {
+      "le": "0.5",
+      "route": "keycloak/keycloak"
+     },
+     "value": [
+      1796113307.132,
+      "10.007157589221206"
+     ]
+    },
+    {
+     "metric": {
+      "le": "1",
+      "route": "keycloak/keycloak"
+     },
+     "value": [
+      1796113307.132,
+      "5.006289440825862"
+     ]
+    },
+    {
+     "metric": {
+      "le": "10",
+      "route": "keycloak/keycloak"
+     },
+     "value": [
+      1796113307.132,
+      "5.006289440825862"
+     ]
+    },
+    {
+     "metric": {
+      "le": "<redacted>",
+      "route": "keycloak/keycloak"
+     },
+     "value": [
+      1796113307.132,
+      "5.006289440825862"
+     ]
+    },
+    {
+     "metric": {
+      "le": "2.5",
+      "route": "keycloak/keycloak"
+     },
+     "value": [
+      1796113307.132,
+      "10.007157589221206"
+     ]
+    },
+    {
+     "metric": {
+      "le": "30",
+      "route": "keycloak/keycloak"
+     },
+     "value": [
+      1796113307.132,
+      "5.006289440825862"
+     ]
+    },
+    {
+     "metric": {
+      "le": "5",
+      "route": "keycloak/keycloak"
+     },
+     "value": [
+      1796113307.132,
+      "5.006289440825862"
+     ]
+    },
+    {
+     "metric": {
+      "le": "80",
+      "route": "keycloak/keycloak"
+     },
+     "value": [
+      1796113307.132,
+      "5.006289440825862"
+     ]
+    },
+    {
+     "metric": {
+      "le": "+Inf",
+      "route": "telemetry/grafana-route"
+     },
+     "value": [
+      1796113307.132,
+      "17481.329023650236"
+     ]
+    },
+    {
+     "metric": {
+      "le": "0.001",
+      "route": "telemetry/grafana-route"
+     },
+     "value": [
+      1796113307.132,
+      "10769.068365513098"
+     ]
+    },
+    {
+     "metric": {
+      "le": "0.005",
+      "route": "telemetry/grafana-route"
+     },
+     "value": [
+      1796113307.132,
+      "11546.667210404468"
+     ]
+    },
+    {
+     "metric": {
+      "le": "0.01",
+      "route": "telemetry/grafana-route"
+     },
+     "value": [
+      1796113307.132,
+      "11582.717737502713"
+     ]
+    },
+    {
+     "metric": {
+      "le": "0.025",
+      "route": "telemetry/grafana-route"
+     },
+     "value": [
+      1796113307.132,
+      "17183.13471178745"
+     ]
+    },
+    {
+     "metric": {
+      "le": "0.05",
+      "route": "telemetry/grafana-route"
+     },
+     "value": [
+      1796113307.132,
+      "17367.24822571722"
+     ]
+    },
+    {
+     "metric": {
+      "le": "0.1",
+      "route": "telemetry/grafana-route"
+     },
+     "value": [
+      1796113307.132,
+      "17415.27685298489"
+     ]
+    },
+    {
+     "metric": {
+      "le": "0.25",
+      "route": "telemetry/grafana-route"
+     },
+     "value": [
+      1796113307.132,
+      "17437.29137200391"
+     ]
+    },
+    {
+     "metric": {
+      "le": "0.5",
+      "route": "telemetry/grafana-route"
+     },
+     "value": [
+      1796113307.132,
+      "17449.29750575644"
+     ]
+    },
+    {
+     "metric": {
+      "le": "1",
+      "route": "telemetry/grafana-route"
+     },
+     "value": [
+      1796113307.132,
+      "8733.535145449323"
+     ]
+    },
+    {
+     "metric": {
+      "le": "10",
+      "route": "telemetry/grafana-route"
+     },
+     "value": [
+      1796113307.132,
+      "8742.549706734584"
+     ]
+    },
+    {
+     "metric": {
+      "le": "<redacted>",
+      "route": "telemetry/grafana-route"
+     },
+     "value": [
+      1796113307.132,
+      "8742.549706734584"
+     ]
+    },
+    {
+     "metric": {
+      "le": "2.5",
+      "route": "telemetry/grafana-route"
+     },
+     "value": [
+      1796113307.132,
+      "17471.316945418235"
+     ]
+    },
+    {
+     "metric": {
+      "le": "30",
+      "route": "telemetry/grafana-route"
+     },
+     "value": [
+      1796113307.132,
+      "8742.549706734584"
+     ]
+    },
+    {
+     "metric": {
+      "le": "5",
+      "route": "telemetry/grafana-route"
+     },
+     "value": [
+      1796113307.132,
+      "8741.548869325563"
+     ]
+    },
+    {
+     "metric": {
+      "le": "80",
+      "route": "telemetry/grafana-route"
+     },
+     "value": [
+      1796113307.132,
+      "8742.549706734584"
+     ]
+    },
+    {
+     "metric": {
+      "le": "+Inf",
+      "route": "telemetry/prometheus-route"
+     },
+     "value": [
+      1796113307.132,
+      "30142.234203130138"
+     ]
+    },
+    {
+     "metric": {
+      "le": "0.001",
+      "route": "telemetry/prometheus-route"
+     },
+     "value": [
+      1796113307.132,
+      "18.010389564035712"
+     ]
+    },
+    {
+     "metric": {
+      "le": "0.005",
+      "route": "telemetry/prometheus-route"
+     },
+     "value": [
+      1796113307.132,
+      "2947.171435333648"
+     ]
+    },
+    {
+     "metric": {
+      "le": "0.01",
+      "route": "telemetry/prometheus-route"
+     },
+     "value": [
+      1796113307.132,
+      "8049.238331392349"
+     ]
+    },
+    {
+     "metric": {
+      "le": "0.025",
+      "route": "telemetry/prometheus-route"
+     },
+     "value": [
+      1796113307.132,
+      "15091.668039750544"
+     ]
+    },
+    {
+     "metric": {
+      "le": "0.05",
+      "route": "telemetry/prometheus-route"
+     },
+     "value": [
+      1796113307.132,
+      "21670.65806967106"
+     ]
+    },
+    {
+     "metric": {
+      "le": "0.1",
+      "route": "telemetry/prometheus-route"
+     },
+     "value": [
+      1796113307.132,
+      "21840.770779460552"
+     ]
+    },
+    {
+     "metric": {
+      "le": "0.25",
+      "route": "telemetry/prometheus-route"
+     },
+     "value": [
+      1796113307.132,
+      "27355.42233085228"
+     ]
+    },
+    {
+     "metric": {
+      "le": "0.5",
+      "route": "telemetry/prometheus-route"
+     },
+     "value": [
+      1796113307.132,
+      "30016.152948650604"
+     ]
+    },
+    {
+     "metric": {
+      "le": "1",
+      "route": "telemetry/prometheus-route"
+     },
+     "value": [
+      1796113307.132,
+      "15068.476581983965"
+     ]
+    },
+    {
+     "metric": {
+      "le": "10",
+      "route": "telemetry/prometheus-route"
+     },
+     "value": [
+      1796113307.132,
+      "15071.480123619638"
+     ]
+    },
+    {
+     "metric": {
+      "le": "<redacted>",
+      "route": "telemetry/prometheus-route"
+     },
+     "value": [
+      1796113307.132,
+      "15071.480123619638"
+     ]
+    },
+    {
+     "metric": {
+      "le": "2.5",
+      "route": "telemetry/prometheus-route"
+     },
+     "value": [
+      1796113307.132,
+      "30138.231095744988"
+     ]
+    },
+    {
+     "metric": {
+      "le": "30",
+      "route": "telemetry/prometheus-route"
+     },
+     "value": [
+      1796113307.132,
+      "15071.480123619638"
+     ]
+    },
+    {
+     "metric": {
+      "le": "5",
+      "route": "telemetry/prometheus-route"
+     },
+     "value": [
+      1796113307.132,
+      "15071.480123619638"
+     ]
+    },
+    {
+     "metric": {
+      "le": "80",
+      "route": "telemetry/prometheus-route"
+     },
+     "value": [
+      1796113307.132,
+      "15071.480123619638"
+     ]
+    },
+    {
+     "metric": {
+      "le": "+Inf",
+      "route": "pkgproxy/nexus-route"
+     },
+     "value": [
+      1796113307.132,
+      "5679.559808934724"
+     ]
+    },
+    {
+     "metric": {
+      "le": "0.001",
+      "route": "pkgproxy/nexus-route"
+     },
+     "value": [
+      1796113307.132,
+      "785.7728753886894"
+     ]
+    },
+    {
+     "metric": {
+      "le": "0.005",
+      "route": "pkgproxy/nexus-route"
+     },
+     "value": [
+      1796113307.132,
+      "5435.361316127663"
+     ]
+    },
+    {
+     "metric": {
+      "le": "0.01",
+      "route": "pkgproxy/nexus-route"
+     },
+     "value": [
+      1796113307.132,
+      "5557.439360273068"
+     ]
+    },
+    {
+     "metric": {
+      "le": "0.025",
+      "route": "pkgproxy/nexus-route"
+     },
+     "value": [
+      1796113307.132,
+      "5569.447965060405"
+     ]
+    },
+    {
+     "metric": {
+      "le": "0.05",
+      "route": "pkgproxy/nexus-route"
+     },
+     "value": [
+      1796113307.132,
+      "5573.478138212278"
+     ]
+    },
+    {
+     "metric": {
+      "le": "0.1",
+      "route": "pkgproxy/nexus-route"
+     },
+     "value": [
+      1796113307.132,
+      "5573.478138212278"
+     ]
+    },
+    {
+     "metric": {
+      "le": "0.25",
+      "route": "pkgproxy/nexus-route"
+     },
+     "value": [
+      1796113307.132,
+      "5679.559808934724"
+     ]
+    },
+    {
+     "metric": {
+      "le": "0.5",
+      "route": "pkgproxy/nexus-route"
+     },
+     "value": [
+      1796113307.132,
+      "5679.559808934724"
+     ]
+    },
+    {
+     "metric": {
+      "le": "1",
+      "route": "pkgproxy/nexus-route"
+     },
+     "value": [
+      1796113307.132,
+      "2841.8442580134683"
+     ]
+    },
+    {
+     "metric": {
+      "le": "10",
+      "route": "pkgproxy/nexus-route"
+     },
+     "value": [
+      1796113307.132,
+      "2841.8442580134683"
+     ]
+    },
+    {
+     "metric": {
+      "le": "<redacted>",
+      "route": "pkgproxy/nexus-route"
+     },
+     "value": [
+      1796113307.132,
+      "2841.8442580134683"
+     ]
+    },
+    {
+     "metric": {
+      "le": "2.5",
+      "route": "pkgproxy/nexus-route"
+     },
+     "value": [
+      1796113307.132,
+      "5679.559808934724"
+     ]
+    },
+    {
+     "metric": {
+      "le": "30",
+      "route": "pkgproxy/nexus-route"
+     },
+     "value": [
+      1796113307.132,
+      "2841.8442580134683"
+     ]
+    },
+    {
+     "metric": {
+      "le": "5",
+      "route": "pkgproxy/nexus-route"
+     },
+     "value": [
+      1796113307.132,
+      "2841.8442580134683"
+     ]
+    },
+    {
+     "metric": {
+      "le": "80",
+      "route": "pkgproxy/nexus-route"
+     },
+     "value": [
+      1796113307.132,
+      "2841.8442580134683"
+     ]
+    },
+    {
+     "metric": {
+      "le": "+Inf",
+      "route": "portainer/portainer"
+     },
+     "value": [
+      1796113307.132,
+      "477337.2494233025"
+     ]
+    },
+    {
+     "metric": {
+      "le": "0.001",
+      "route": "portainer/portainer"
+     },
+     "value": [
+      1796113307.132,
+      "2.000766420317384"
+     ]
+    },
+    {
+     "metric": {
+      "le": "0.005",
+      "route": "portainer/portainer"
+     },
+     "value": [
+      1796113307.132,
+      "634.4505704287095"
+     ]
+    },
+    {
+     "metric": {
+      "le": "0.01",
+      "route": "portainer/portainer"
+     },
+     "value": [
+      1796113307.132,
+      "14900.813100835203"
+     ]
+    },
+    {
+     "metric": {
+      "le": "0.025",
+      "route": "portainer/portainer"
+     },
+     "value": [
+      1796113307.132,
+      "90065.20357248488"
+     ]
+    },
+    {
+     "metric": {
+      "le": "0.05",
+      "route": "portainer/portainer"
+     },
+     "value": [
+      1796113307.132,
+      "205912.1289009202"
+     ]
+    },
+    {
+     "metric": {
+      "le": "0.1",
+      "route": "portainer/portainer"
+     },
+     "value": [
+      1796113307.132,
+      "260984.7720511025"
+     ]
+    },
+    {
+     "metric": {
+      "le": "0.25",
+      "route": "portainer/portainer"
+     },
+     "value": [
+      1796113307.132,
+      "339263.02548565005"
+     ]
+    },
+    {
+     "metric": {
+      "le": "0.5",
+      "route": "portainer/portainer"
+     },
+     "value": [
+      1796113307.132,
+      "420301.3179460145"
+     ]
+    },
+    {
+     "metric": {
+      "le": "1",
+      "route": "portainer/portainer"
+     },
+     "value": [
+      1796113307.132,
+      "229439.77704521143"
+     ]
+    },
+    {
+     "metric": {
+      "le": "10",
+      "route": "portainer/portainer"
+     },
+     "value": [
+      1796113307.132,
+      "238717.6295590778"
+     ]
+    },
+    {
+     "metric": {
+      "le": "<redacted>",
+      "route": "portainer/portainer"
+     },
+     "value": [
+      1796113307.132,
+      "238728.6449029494"
+     ]
+    },
+    {
+     "metric": {
+      "le": "2.5",
+      "route": "portainer/portainer"
+     },
+     "value": [
+      1796113307.132,
+      "476444.54716817196"
+     ]
+    },
+    {
+     "metric": {
+      "le": "30",
+      "route": "portainer/portainer"
+     },
+     "value": [
+      1796113307.132,
+      "238718.63081696595"
+     ]
+    },
+    {
+     "metric": {
+      "le": "5",
+      "route": "portainer/portainer"
+     },
+     "value": [
+      1796113307.132,
+      "238692.55983933285"
+     ]
+    },
+    {
+     "metric": {
+      "le": "80",
+      "route": "portainer/portainer"
+     },
+     "value": [
+      1796113307.132,
+      "238719.63357543052"
+     ]
+    },
+    {
+     "metric": {
+      "le": "+Inf",
+      "route": "agents/home-lan-http-redirect"
+     },
+     "value": [
+      1796113307.132,
+      "0"
+     ]
+    },
+    {
+     "metric": {
+      "le": "0.001",
+      "route": "agents/home-lan-http-redirect"
+     },
+     "value": [
+      1796113307.132,
+      "0"
+     ]
+    },
+    {
+     "metric": {
+      "le": "0.005",
+      "route": "agents/home-lan-http-redirect"
+     },
+     "value": [
+      1796113307.132,
+      "0"
+     ]
+    },
+    {
+     "metric": {
+      "le": "0.01",
+      "route": "agents/home-lan-http-redirect"
+     },
+     "value": [
+      1796113307.132,
+      "0"
+     ]
+    },
+    {
+     "metric": {
+      "le": "0.025",
+      "route": "agents/home-lan-http-redirect"
+     },
+     "value": [
+      1796113307.132,
+      "0"
+     ]
+    },
+    {
+     "metric": {
+      "le": "0.05",
+      "route": "agents/home-lan-http-redirect"
+     },
+     "value": [
+      1796113307.132,
+      "0"
+     ]
+    },
+    {
+     "metric": {
+      "le": "0.1",
+      "route": "agents/home-lan-http-redirect"
+     },
+     "value": [
+      1796113307.132,
+      "0"
+     ]
+    },
+    {
+     "metric": {
+      "le": "0.25",
+      "route": "agents/home-lan-http-redirect"
+     },
+     "value": [
+      1796113307.132,
+      "0"
+     ]
+    },
+    {
+     "metric": {
+      "le": "0.5",
+      "route": "agents/home-lan-http-redirect"
+     },
+     "value": [
+      1796113307.132,
+      "0"
+     ]
+    },
+    {
+     "metric": {
+      "le": "1",
+      "route": "agents/home-lan-http-redirect"
+     },
+     "value": [
+      1796113307.132,
+      "0"
+     ]
+    },
+    {
+     "metric": {
+      "le": "10",
+      "route": "agents/home-lan-http-redirect"
+     },
+     "value": [
+      1796113307.132,
+      "0"
+     ]
+    },
+    {
+     "metric": {
+      "le": "<redacted>",
+      "route": "agents/home-lan-http-redirect"
+     },
+     "value": [
+      1796113307.132,
+      "0"
+     ]
+    },
+    {
+     "metric": {
+      "le": "2.5",
+      "route": "agents/home-lan-http-redirect"
+     },
+     "value": [
+      1796113307.132,
+      "0"
+     ]
+    },
+    {
+     "metric": {
+      "le": "30",
+      "route": "agents/home-lan-http-redirect"
+     },
+     "value": [
+      1796113307.132,
+      "0"
+     ]
+    },
+    {
+     "metric": {
+      "le": "5",
+      "route": "agents/home-lan-http-redirect"
+     },
+     "value": [
+      1796113307.132,
+      "0"
+     ]
+    },
+    {
+     "metric": {
+      "le": "80",
+      "route": "agents/home-lan-http-redirect"
+     },
+     "value": [
+      1796113307.132,
+      "0"
+     ]
+    },
+    {
+     "metric": {
+      "le": "+Inf",
+      "route": "keycloak/keycloak-http-redirect"
+     },
+     "value": [
+      1796113307.132,
+      "0"
+     ]
+    },
+    {
+     "metric": {
+      "le": "0.001",
+      "route": "keycloak/keycloak-http-redirect"
+     },
+     "value": [
+      1796113307.132,
+      "0"
+     ]
+    },
+    {
+     "metric": {
+      "le": "0.005",
+      "route": "keycloak/keycloak-http-redirect"
+     },
+     "value": [
+      1796113307.132,
+      "0"
+     ]
+    },
+    {
+     "metric": {
+      "le": "0.01",
+      "route": "keycloak/keycloak-http-redirect"
+     },
+     "value": [
+      1796113307.132,
+      "0"
+     ]
+    },
+    {
+     "metric": {
+      "le": "0.025",
+      "route": "keycloak/keycloak-http-redirect"
+     },
+     "value": [
+      1796113307.132,
+      "0"
+     ]
+    },
+    {
+     "metric": {
+      "le": "0.05",
+      "route": "keycloak/keycloak-http-redirect"
+     },
+     "value": [
+      1796113307.132,
+      "0"
+     ]
+    },
+    {
+     "metric": {
+      "le": "0.1",
+      "route": "keycloak/keycloak-http-redirect"
+     },
+     "value": [
+      1796113307.132,
+      "0"
+     ]
+    },
+    {
+     "metric": {
+      "le": "0.25",
+      "route": "keycloak/keycloak-http-redirect"
+     },
+     "value": [
+      1796113307.132,
+      "0"
+     ]
+    },
+    {
+     "metric": {
+      "le": "0.5",
+      "route": "keycloak/keycloak-http-redirect"
+     },
+     "value": [
+      1796113307.132,
+      "0"
+     ]
+    },
+    {
+     "metric": {
+      "le": "1",
+      "route": "keycloak/keycloak-http-redirect"
+     },
+     "value": [
+      1796113307.132,
+      "0"
+     ]
+    },
+    {
+     "metric": {
+      "le": "10",
+      "route": "keycloak/keycloak-http-redirect"
+     },
+     "value": [
+      1796113307.132,
+      "0"
+     ]
+    },
+    {
+     "metric": {
+      "le": "<redacted>",
+      "route": "keycloak/keycloak-http-redirect"
+     },
+     "value": [
+      1796113307.132,
+      "0"
+     ]
+    },
+    {
+     "metric": {
+      "le": "2.5",
+      "route": "keycloak/keycloak-http-redirect"
+     },
+     "value": [
+      1796113307.132,
+      "0"
+     ]
+    },
+    {
+     "metric": {
+      "le": "30",
+      "route": "keycloak/keycloak-http-redirect"
+     },
+     "value": [
+      1796113307.132,
+      "0"
+     ]
+    },
+    {
+     "metric": {
+      "le": "5",
+      "route": "keycloak/keycloak-http-redirect"
+     },
+     "value": [
+      1796113307.132,
+      "0"
+     ]
+    },
+    {
+     "metric": {
+      "le": "80",
+      "route": "keycloak/keycloak-http-redirect"
+     },
+     "value": [
+      1796113307.132,
+      "0"
+     ]
+    },
+    {
+     "metric": {
+      "le": "1.0",
+      "route": "agentregistry-system/agentregistry-ui"
+     },
+     "value": [
+      1796113307.132,
+      "108.02520251486722"
+     ]
+    },
+    {
+     "metric": {
+      "le": "10.0",
+      "route": "agentregistry-system/agentregistry-ui"
+     },
+     "value": [
+      1796113307.132,
+      "108.02520251486722"
+     ]
+    },
+    {
+     "metric": {
+      "le": "30.0",
+      "route": "agentregistry-system/agentregistry-ui"
+     },
+     "value": [
+      1796113307.132,
+      "108.02520251486722"
+     ]
+    },
+    {
+     "metric": {
+      "le": "5.0",
+      "route": "agentregistry-system/agentregistry-ui"
+     },
+     "value": [
+      1796113307.132,
+      "108.02520251486722"
+     ]
+    },
+    {
+     "metric": {
+      "le": "80.0",
+      "route": "agentregistry-system/agentregistry-ui"
+     },
+     "value": [
+      1796113307.132,
+      "108.02520251486722"
+     ]
+    },
+    {
+     "metric": {
+      "le": "1.0",
+      "route": "battlecats/battlecats"
+     },
+     "value": [
+      1796113307.132,
+      "2974.763769442428"
+     ]
+    },
+    {
+     "metric": {
+      "le": "10.0",
+      "route": "battlecats/battlecats"
+     },
+     "value": [
+      1796113307.132,
+      "2974.763769442428"
+     ]
+    },
+    {
+     "metric": {
+      "le": "30.0",
+      "route": "battlecats/battlecats"
+     },
+     "value": [
+      1796113307.132,
+      "2974.763769442428"
+     ]
+    },
+    {
+     "metric": {
+      "le": "5.0",
+      "route": "battlecats/battlecats"
+     },
+     "value": [
+      1796113307.132,
+      "2974.763769442428"
+     ]
+    },
+    {
+     "metric": {
+      "le": "80.0",
+      "route": "battlecats/battlecats"
+     },
+     "value": [
+      1796113307.132,
+      "2974.763769442428"
+     ]
+    },
+    {
+     "metric": {
+      "le": "1.0",
+      "route": "dungeon-door/dungeon-door-telnet"
+     },
+     "value": [
+      1796113307.132,
+      "4.000622591546167"
+     ]
+    },
+    {
+     "metric": {
+      "le": "10.0",
+      "route": "dungeon-door/dungeon-door-telnet"
+     },
+     "value": [
+      1796113307.132,
+      "7.001143480583373"
+     ]
+    },
+    {
+     "metric": {
+      "le": "30.0",
+      "route": "dungeon-door/dungeon-door-telnet"
+     },
+     "value": [
+      1796113307.132,
+      "15.00224480933549"
+     ]
+    },
+    {
+     "metric": {
+      "le": "5.0",
+      "route": "dungeon-door/dungeon-door-telnet"
+     },
+     "value": [
+      1796113307.132,
+      "6.000969850904305"
+     ]
+    },
+    {
+     "metric": {
+      "le": "80.0",
+      "route": "dungeon-door/dungeon-door-telnet"
+     },
+     "value": [
+      1796113307.132,
+      "17.002592068693627"
+     ]
+    },
+    {
+     "metric": {
+      "le": "1.0",
+      "route": "gitlab-agent/registry"
+     },
+     "value": [
+      1796113307.132,
+      "734.1336507247216"
+     ]
+    },
+    {
+     "metric": {
+      "le": "10.0",
+      "route": "gitlab-agent/registry"
+     },
+     "value": [
+      1796113307.132,
+      "749.136396570582"
+     ]
+    },
+    {
+     "metric": {
+      "le": "30.0",
+      "route": "gitlab-agent/registry"
+     },
+     "value": [
+      1796113307.132,
+      "752.1369472873045"
+     ]
+    },
+    {
+     "metric": {
+      "le": "5.0",
+      "route": "gitlab-agent/registry"
+     },
+     "value": [
+      1796113307.132,
+      "742.1350916797726"
+     ]
+    },
+    {
+     "metric": {
+      "le": "80.0",
+      "route": "gitlab-agent/registry"
+     },
+     "value": [
+      1796113307.132,
+      "752.1369472873045"
+     ]
+    },
+    {
+     "metric": {
+      "le": "1.0",
+      "route": "gitlab-agent/gitlab"
+     },
+     "value": [
+      1796113307.132,
+      "589755.6384041848"
+     ]
+    },
+    {
+     "metric": {
+      "le": "10.0",
+      "route": "gitlab-agent/gitlab"
+     },
+     "value": [
+      1796113307.132,
+      "696470.7165480274"
+     ]
+    },
+    {
+     "metric": {
+      "le": "30.0",
+      "route": "gitlab-agent/gitlab"
+     },
+     "value": [
+      1796113307.132,
+      "696518.7343117429"
+     ]
+    },
+    {
+     "metric": {
+      "le": "5.0",
+      "route": "gitlab-agent/gitlab"
+     },
+     "value": [
+      1796113307.132,
+      "695379.4332285778"
+     ]
+    },
+    {
+     "metric": {
+      "le": "80.0",
+      "route": "gitlab-agent/gitlab"
+     },
+     "value": [
+      1796113307.132,
+      "696528.7395616827"
+     ]
+    },
+    {
+     "metric": {
+      "le": "1.0",
+      "route": "headlamp/headlamp-route"
+     },
+     "value": [
+      1796113307.132,
+      "108.02525335288256"
+     ]
+    },
+    {
+     "metric": {
+      "le": "10.0",
+      "route": "headlamp/headlamp-route"
+     },
+     "value": [
+      1796113307.132,
+      "108.02525335288256"
+     ]
+    },
+    {
+     "metric": {
+      "le": "30.0",
+      "route": "headlamp/headlamp-route"
+     },
+     "value": [
+      1796113307.132,
+      "108.02525335288256"
+     ]
+    },
+    {
+     "metric": {
+      "le": "5.0",
+      "route": "headlamp/headlamp-route"
+     },
+     "value": [
+      1796113307.132,
+      "108.02525335288256"
+     ]
+    },
+    {
+     "metric": {
+      "le": "80.0",
+      "route": "headlamp/headlamp-route"
+     },
+     "value": [
+      1796113307.132,
+      "108.02525335288256"
+     ]
+    },
+    {
+     "metric": {
+      "le": "1.0",
+      "route": "agents/home-lan"
+     },
+     "value": [
+      1796113307.132,
+      "41361.3499902525"
+     ]
+    },
+    {
+     "metric": {
+      "le": "10.0",
+      "route": "agents/home-lan"
+     },
+     "value": [
+      1796113307.132,
+      "41644.39738087561"
+     ]
+    },
+    {
+     "metric": {
+      "le": "30.0",
+      "route": "agents/home-lan"
+     },
+     "value": [
+      1796113307.132,
+      "41674.40591380599"
+     ]
+    },
+    {
+     "metric": {
+      "le": "5.0",
+      "route": "agents/home-lan"
+     },
+     "value": [
+      1796113307.132,
+      "41607.38881648097"
+     ]
+    },
+    {
+     "metric": {
+      "le": "80.0",
+      "route": "agents/home-lan"
+     },
+     "value": [
+      1796113307.132,
+      "41686.41139612612"
+     ]
+    },
+    {
+     "metric": {
+      "le": "1.0",
+      "route": "ingress/github-api"
+     },
+     "value": [
+      1796113307.132,
+      "85167.69750588818"
+     ]
+    },
+    {
+     "metric": {
+      "le": "10.0",
+      "route": "ingress/github-api"
+     },
+     "value": [
+      1796113307.132,
+      "85310.72554201673"
+     ]
+    },
+    {
+     "metric": {
+      "le": "30.0",
+      "route": "ingress/github-api"
+     },
+     "value": [
+      1796113307.132,
+      "85316.7311975781"
+     ]
+    },
+    {
+     "metric": {
+      "le": "5.0",
+      "route": "ingress/github-api"
+     },
+     "value": [
+      1796113307.132,
+      "85309.72536838705"
+     ]
+    },
+    {
+     "metric": {
+      "le": "80.0",
+      "route": "ingress/github-api"
+     },
+     "value": [
+      1796113307.132,
+      "85324.74000557735"
+     ]
+    },
+    {
+     "metric": {
+      "le": "1.0",
+      "route": "ingress/github"
+     },
+     "value": [
+      1796113307.132,
+      "193.1005923033367"
+     ]
+    },
+    {
+     "metric": {
+      "le": "10.0",
+      "route": "ingress/github"
+     },
+     "value": [
+      1796113307.132,
+      "193.1005923033367"
+     ]
+    },
+    {
+     "metric": {
+      "le": "30.0",
+      "route": "ingress/github"
+     },
+     "value": [
+      1796113307.132,
+      "193.1005923033367"
+     ]
+    },
+    {
+     "metric": {
+      "le": "5.0",
+      "route": "ingress/github"
+     },
+     "value": [
+      1796113307.132,
+      "193.1005923033367"
+     ]
+    },
+    {
+     "metric": {
+      "le": "80.0",
+      "route": "ingress/github"
+     },
+     "value": [
+      1796113307.132,
+      "193.1005923033367"
+     ]
+    },
+    {
+     "metric": {
+      "le": "1.0",
+      "route": "keycloak/keycloak"
+     },
+     "value": [
+      1796113307.132,
+      "5.0008681483953445"
+     ]
+    },
+    {
+     "metric": {
+      "le": "10.0",
+      "route": "keycloak/keycloak"
+     },
+     "value": [
+      1796113307.132,
+      "5.0008681483953445"
+     ]
+    },
+    {
+     "metric": {
+      "le": "30.0",
+      "route": "keycloak/keycloak"
+     },
+     "value": [
+      1796113307.132,
+      "5.0008681483953445"
+     ]
+    },
+    {
+     "metric": {
+      "le": "5.0",
+      "route": "keycloak/keycloak"
+     },
+     "value": [
+      1796113307.132,
+      "5.0008681483953445"
+     ]
+    },
+    {
+     "metric": {
+      "le": "80.0",
+      "route": "keycloak/keycloak"
+     },
+     "value": [
+      1796113307.132,
+      "5.0008681483953445"
+     ]
+    },
+    {
+     "metric": {
+      "le": "1.0",
+      "route": "telemetry/grafana-route"
+     },
+     "value": [
+      1796113307.132,
+      "8729.774227414782"
+     ]
+    },
+    {
+     "metric": {
+      "le": "10.0",
+      "route": "telemetry/grafana-route"
+     },
+     "value": [
+      1796113307.132,
+      "8738.77931691565"
+     ]
+    },
+    {
+     "metric": {
+      "le": "30.0",
+      "route": "telemetry/grafana-route"
+     },
+     "value": [
+      1796113307.132,
+      "8738.77931691565"
+     ]
+    },
+    {
+     "metric": {
+      "le": "5.0",
+      "route": "telemetry/grafana-route"
+     },
+     "value": [
+      1796113307.132,
+      "8737.779132032585"
+     ]
+    },
+    {
+     "metric": {
+      "le": "80.0",
+      "route": "telemetry/grafana-route"
+     },
+     "value": [
+      1796113307.132,
+      "8738.77931691565"
+     ]
+    },
+    {
+     "metric": {
+      "le": "1.0",
+      "route": "telemetry/prometheus-route"
+     },
+     "value": [
+      1796113307.132,
+      "15067.753232661116"
+     ]
+    },
+    {
+     "metric": {
+      "le": "10.0",
+      "route": "telemetry/prometheus-route"
+     },
+     "value": [
+      1796113307.132,
+      "15070.754079510498"
+     ]
+    },
+    {
+     "metric": {
+      "le": "30.0",
+      "route": "telemetry/prometheus-route"
+     },
+     "value": [
+      1796113307.132,
+      "15070.754079510498"
+     ]
+    },
+    {
+     "metric": {
+      "le": "5.0",
+      "route": "telemetry/prometheus-route"
+     },
+     "value": [
+      1796113307.132,
+      "15070.754079510498"
+     ]
+    },
+    {
+     "metric": {
+      "le": "80.0",
+      "route": "telemetry/prometheus-route"
+     },
+     "value": [
+      1796113307.132,
+      "15070.754079510498"
+     ]
+    },
+    {
+     "metric": {
+      "le": "1.0",
+      "route": "pkgproxy/nexus-route"
+     },
+     "value": [
+      1796113307.132,
+      "2837.7155509212553"
+     ]
+    },
+    {
+     "metric": {
+      "le": "10.0",
+      "route": "pkgproxy/nexus-route"
+     },
+     "value": [
+      1796113307.132,
+      "2837.7155509212553"
+     ]
+    },
+    {
+     "metric": {
+      "le": "30.0",
+      "route": "pkgproxy/nexus-route"
+     },
+     "value": [
+      1796113307.132,
+      "2837.7155509212553"
+     ]
+    },
+    {
+     "metric": {
+      "le": "5.0",
+      "route": "pkgproxy/nexus-route"
+     },
+     "value": [
+      1796113307.132,
+      "2837.7155509212553"
+     ]
+    },
+    {
+     "metric": {
+      "le": "80.0",
+      "route": "pkgproxy/nexus-route"
+     },
+     "value": [
+      1796113307.132,
+      "2837.7155509212553"
+     ]
+    },
+    {
+     "metric": {
+      "le": "1.0",
+      "route": "portainer/portainer"
+     },
+     "value": [
+      1796113307.132,
+      "229329.82214984085"
+     ]
+    },
+    {
+     "metric": {
+      "le": "10.0",
+      "route": "portainer/portainer"
+     },
+     "value": [
+      1796113307.132,
+      "238597.60141230864"
+     ]
+    },
+    {
+     "metric": {
+      "le": "30.0",
+      "route": "portainer/portainer"
+     },
+     "value": [
+      1796113307.132,
+      "238598.6015859383"
+     ]
+    },
+    {
+     "metric": {
+      "le": "5.0",
+      "route": "portainer/portainer"
+     },
+     "value": [
+      1796113307.132,
+      "238572.59291303484"
+     ]
+    },
+    {
+     "metric": {
+      "le": "80.0",
+      "route": "portainer/portainer"
+     },
+     "value": [
+      1796113307.132,
+      "238599.60292392585"
+     ]
+    },
+    {
+     "metric": {
+      "le": "1.0",
+      "route": "home-dashboard/http-to-https-redirect"
+     },
+     "value": [
+      1796113307.132,
+      "0"
+     ]
+    },
+    {
+     "metric": {
+      "le": "10.0",
+      "route": "home-dashboard/http-to-https-redirect"
+     },
+     "value": [
+      1796113307.132,
+      "0"
+     ]
+    },
+    {
+     "metric": {
+      "le": "30.0",
+      "route": "home-dashboard/http-to-https-redirect"
+     },
+     "value": [
+      1796113307.132,
+      "0"
+     ]
+    },
+    {
+     "metric": {
+      "le": "5.0",
+      "route": "home-dashboard/http-to-https-redirect"
+     },
+     "value": [
+      1796113307.132,
+      "0"
+     ]
+    },
+    {
+     "metric": {
+      "le": "80.0",
+      "route": "home-dashboard/http-to-https-redirect"
+     },
+     "value": [
+      1796113307.132,
+      "0"
+     ]
+    },
+    {
+     "metric": {
+      "le": "1.0",
+      "route": "agents/home-lan-http-redirect"
+     },
+     "value": [
+      1796113307.132,
+      "0"
+     ]
+    },
+    {
+     "metric": {
+      "le": "10.0",
+      "route": "agents/home-lan-http-redirect"
+     },
+     "value": [
+      1796113307.132,
+      "0"
+     ]
+    },
+    {
+     "metric": {
+      "le": "30.0",
+      "route": "agents/home-lan-http-redirect"
+     },
+     "value": [
+      1796113307.132,
+      "0"
+     ]
+    },
+    {
+     "metric": {
+      "le": "5.0",
+      "route": "agents/home-lan-http-redirect"
+     },
+     "value": [
+      1796113307.132,
+      "0"
+     ]
+    },
+    {
+     "metric": {
+      "le": "80.0",
+      "route": "agents/home-lan-http-redirect"
+     },
+     "value": [
+      1796113307.132,
+      "0"
+     ]
+    },
+    {
+     "metric": {
+      "le": "1.0",
+      "route": "keycloak/keycloak-http-redirect"
+     },
+     "value": [
+      1796113307.132,
+      "0"
+     ]
+    },
+    {
+     "metric": {
+      "le": "10.0",
+      "route": "keycloak/keycloak-http-redirect"
+     },
+     "value": [
+      1796113307.132,
+      "0"
+     ]
+    },
+    {
+     "metric": {
+      "le": "30.0",
+      "route": "keycloak/keycloak-http-redirect"
+     },
+     "value": [
+      1796113307.132,
+      "0"
+     ]
+    },
+    {
+     "metric": {
+      "le": "5.0",
+      "route": "keycloak/keycloak-http-redirect"
+     },
+     "value": [
+      1796113307.132,
+      "0"
+     ]
+    },
+    {
+     "metric": {
+      "le": "80.0",
+      "route": "keycloak/keycloak-http-redirect"
+     },
+     "value": [
+      1796113307.132,
+      "0"
+     ]
+    }
+   ]
+  }
+ },
+ "redacted": {
+  "opaque": 46
+ }
+}

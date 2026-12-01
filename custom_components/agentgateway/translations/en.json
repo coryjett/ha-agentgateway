@@ -3,15 +3,16 @@
     "step": {
       "user": {
         "title": "Agentgateway LLM route",
-        "description": "Base URL of an OpenAI-compatible route served by agentgateway, ending in /v1 (for example https://gateway.example/v1). The key is a bearer token sent only in the Authorization header.",
+        "description": "Base URL of an OpenAI-compatible route served by agentgateway, ending in /v1 (for example {example_base}). The key is a bearer token sent only in the Authorization header. The deployment mode sets the metrics defaults and the help on the next steps — it changes no feature: everything the integration reads is open-source agentgateway, on Kubernetes or standalone.",
         "data": {
           "base_url": "Route base URL (…/v1)",
-          "api_key": "API key (optional if the route is open)"
+          "api_key": "API key (optional if the route is open)",
+          "deployment_mode": "Deployment mode (Standalone default | Kubernetes)"
         }
       },
       "metrics": {
         "title": "Gateway metrics (optional)",
-        "description": "Where to read agentgateway's own Prometheus metrics — the source for the token, request and latency sensors.",
+        "description": "Where to read agentgateway's own Prometheus metrics — the source for the token, request and latency sensors. Standalone defaults to the pod endpoints, Kubernetes to a Prometheus server; both are selectable in either mode.",
         "menu_options": {
           "endpoints": "Pod endpoints (:15020/metrics)",
           "prometheus": "Prometheus server",
@@ -20,16 +21,18 @@
       },
       "endpoints": {
         "title": "Metrics endpoints",
-        "description": "One or more data-plane endpoints, one per line. Several gateway replicas sum into one view.",
+        "description": "One or more data-plane endpoints, one per line. Several gateway replicas sum into one view. The optional admin URL enables the inventory sensors (it serves /config_dump).\n{mode_help}",
         "data": {
-          "metrics_endpoints": "Endpoints (http://<host>:15020/metrics, one per line)"
+          "metrics_endpoints": "Endpoints (one per line; the stats port is conventionally 15020/metrics)",
+          "admin_url": "Admin API URL (optional — conventionally port 15000; enables the inventory sensors)"
         }
       },
       "prometheus": {
         "title": "Prometheus server",
-        "description": "For gateways whose pods are not reachable from Home Assistant: a Prometheus that already scrapes them. Sensors read increase() values over the configured window (default 24 h).",
+        "description": "For gateways whose pods are not reachable from Home Assistant: a Prometheus that already scrapes them. Sensors read increase() values over the configured window (default 24 h). The optional admin URL enables the inventory sensors (it serves /config_dump).\n{mode_help}",
         "data": {
-          "prometheus_url": "Prometheus base URL"
+          "prometheus_url": "Prometheus base URL",
+          "admin_url": "Admin API URL (optional — enables the inventory sensors)"
         }
       }
     },
@@ -46,7 +49,7 @@
     "step": {
       "init": {
         "title": "Agentgateway conversation",
-        "description": "The model Assist talks to, how often the metrics are polled, an optional label to break the token and request sensors down by, and the Prometheus query options: the increase() window, how many per-route / per-tool / per-gateway sensors each group creates, and whether the breakdown-label request sensors count only LLM traffic.",
+        "description": "The model Assist talks to, how often the metrics are polled, the per-caller breakdown (off by default: tick it to also group the token and request sensors by a metric label), and the Prometheus query options: the increase() window, how many per-route / per-tool / per-gateway sensors each group creates, and whether the breakdown-label request sensors count only LLM traffic.",
         "data": {
           "model": "Model",
           "prompt": "System prompt (optional)",
@@ -54,7 +57,8 @@
           "max_tokens": "Max tokens",
           "temperature": "Temperature",
           "poll_interval": "Metrics poll interval (seconds)",
-          "breakdown_label": "Breakdown label (optional — a metric label like \"agent\"; empty = off)",
+          "breakdown_enabled": "Per-caller breakdown (off by default)",
+          "breakdown_label": "Breakdown label (metric label to group by, e.g. agent, route)",
           "window": "Metrics window (Prometheus source: the increase() window of every query — 1h, 6h, 24h or 7d)",
           "top_n": "Top N (max sensors per route / MCP-tool / gateway group)",
           "llm_only_breakdown": "LLM-only breakdown (on: breakdown request sensors count only protocol=\"llm\" traffic, not all gateway traffic)"
@@ -62,6 +66,7 @@
       }
     },
     "error": {
+      "breakdown_label_required": "The per-caller breakdown is on but no label is set: name the metric label to group tokens and requests by (e.g. agent or route).",
       "invalid_breakdown_label": "Not a valid Prometheus label name: letters, digits and underscores only, not starting with a digit."
     }
   }

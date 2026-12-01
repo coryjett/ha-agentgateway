@@ -18,9 +18,22 @@ prom_time_per_output_token, prom_gateway_*) carry the sample values
 the brief recorded from this lab's Prometheus on 2026-11-30, in
 that same hand-made shape, and each _note says which query it answers.
 The fixtures/live/ files ARE verbatim captures from this lab's
-Prometheus (2026-11-30): the review round pins which counter name
-live Prometheus actually stores, and the review round pins that the new
-union-spelling queries answer it with real series.
+Prometheus: 2026-11-30 for which counter name live Prometheus
+actually stores and that the union-spelling queries answer it with
+real series, and 2026-12-01 — the cost queries answer an
+EMPTY vector for this gateway version, the sync gauge answers 1, and
+the p95 pair answers ~1e308 quantiles over a histogram whose top
+finite le is itself float-max-sized (the buckets capture is the
+unfiltered production query; the p95 capture is the same query
+filtered to the trap routes to keep the fixture small, and the
+capture tool's secret scrubber redacts that huge le label to
+"<redacted>" — the code has to skip unparseable le labels too). The
+new hand-made fixtures are in the same shapes: config_dump.json is a
+trimmed admin /config_dump (the same top-level StoresDump keys, small
+generic lists), prom_cost_total / prom_cost_by_model answer the cost
+queries, and prom_route_p95 / prom_route_buckets are the p95 pair —
+the p95 fixture carries the ~1e308 answer for a long-running route,
+the buckets fixture the bound the clamp reports.
 """
 import json
 import pathlib
@@ -466,10 +479,16 @@ def test_breakdown_groups_values_and_missing_label_is_unknown():
     assert data["requests"] == 10.0
 
 
-def test_breakdown_off_by_default_no_breakdown_keys():
-    """The option is empty by default, and then the breakdown keys do
-    not exist at all — the sensor platform creates no per-value
-    sensors."""
+def test_breakdown_off_by_default_no_breakdown_keys():  # verifier: guard-test
+    # guard: the absence half (the checkbox change touched only this
+    # docstring); the client already returns no breakdown keys for a
+    # None/"" label on main, so red/green cannot hold here — the
+    # coordinator-side gate that feeds it None is pinned in
+    # test_glue.py
+    """With no effective breakdown label — the default, the
+    checkbox off — the coordinator hands in None or "", and then the
+    breakdown keys do not exist at all: the sensor platform creates
+    no per-value sensors."""
     on = agw_client.summarize_metrics(
         dict([ep("u", AGENT_TEXT)]), None)
     off = agw_client.summarize_metrics(
@@ -608,10 +627,13 @@ def test_promql_breakdown_requests_llm_only():
 def test_promql_parity_queries_are_the_verified_ones():
     """The brief's queries, run against the live Prometheus
     2026-11-30, pinned as the code builds them — with the requests
-    counter's union spelling (see PROMQL_REQUESTS). Mean duration is a
+    counter's union spelling (see PROMQL_REQUESTS). MEAN duration is a
     ratio of increases, NEVER histogram_quantile: the quantile answers
-    ~1e308 for long-running routes (requests pass the top bucket), so
-    no histogram name may appear in any query either."""
+    ~1e308 for long-running routes (requests pass the top bucket).
+    The one quantile query the integration does send (the p95) is
+    a different builder, and its answer is clamped downstream — the
+    guard below pins that none of these builders drifted into
+    quantiles."""
     assert agw_client.promql_error_rate() == (
         'sum(increase({__name__=~"agentgateway_requests|'
         'agentgateway_requests_total",status=~"5.."}[24h])) '
@@ -940,3 +962,291 @@ def test_summarize_prometheus_on_live_parity_captures():
         pytest.approx(367.8580525463368 / 101331.48014066645 * 100)
     assert prom["gateway_error_rates"]["default/cluster-internal"] == \
         pytest.approx(1803.7731811914982 / 68940.11857863386 * 100)
+
+
+# --- open-source additions: cost, clamped p95, inventory -------
+
+def test_config_dump_fixture_shape_and_counts():
+    """The trimmed /config_dump fixture carries the open-source
+    StoresDump's top-level keys with small lists; summarize_config_dump
+    counts the five inventoried stores. A store the dump does not
+    carry reads None — unavailable, not 0 — and a dump that is not a
+    dict counts nothing."""
+    dump = json.loads(fixture_text("config_dump.json"))
+    assert set(dump) == {"workloads", "services", "binds", "routes",
+                         "policies", "backends", "models", "version",
+                         "config"}, "the fixture drifted off StoresDump"
+    inv = agw_client.summarize_config_dump(dump)
+    assert inv == {"inventory_binds": 2, "inventory_routes": 3,
+                   "inventory_policies": 5, "inventory_backends": 7,
+                   "inventory_models": 2}
+    assert set(inv) == set(agw_client.INVENTORY_KEYS)
+    partial = agw_client.summarize_config_dump({"binds": [1, 2],
+                                                "routes": "not a store"})
+    assert partial["inventory_binds"] == 2
+    assert partial["inventory_routes"] is None, (
+        "a store that is not a list/dict must not be counted")
+    empty = agw_client.summarize_config_dump({})
+    assert all(empty[key] is None for key in agw_client.INVENTORY_KEYS)
+
+
+def test_config_dump_http_and_shape_errors():
+    """config_dump is the module's usual HTTP contract: GET
+    <admin>/config_dump, errors carry URL and status only, and JSON
+    that is not an object is a ResponseError — counting a list would
+    invent inventory numbers."""
+    class Resp:
+        def __init__(self, status, text):
+            self.status_code = status
+            self.text = text
+
+        def json(self):
+            return json.loads(self.text)
+
+    class FakeSession:
+        def __init__(self, resp):
+            self.resp = resp
+            self.urls = []
+
+        def get(self, url, **kw):
+            self.urls.append(url)
+            return self.resp
+
+    session = FakeSession(Resp(200, fixture_text("config_dump.json")))
+    dump = agw_client.config_dump("http://admin:15000/", session)
+    assert session.urls == ["http://admin:15000/config_dump"]
+    assert len(dump["binds"]) == 2
+    with pytest.raises(agw_client.AuthError):
+        agw_client.config_dump("http://a", FakeSession(Resp(403, "{}")))
+    with pytest.raises(agw_client.ResponseError):
+        agw_client.config_dump("http://a", FakeSession(Resp(200, "[1,2]")))
+    with pytest.raises(agw_client.ConnectError):
+        class NotJson(Resp):
+            def json(self):
+                raise ValueError("no json here")
+        agw_client.config_dump("http://a", FakeSession(NotJson(200, "")))
+
+
+def test_promql_cost_sync_and_p95_queries():
+    """The new query builders, pinned as the code builds them: the
+    cost counter over the window (total and by model), the sync gauge
+    (a min, no window — it answers the current state), and the p95 /
+    bucket pair over the duration histogram."""
+    assert agw_client.promql_cost_total() == (
+        "sum(increase(agentgateway_gen_ai_client_cost_usd_total[24h]))")
+    assert agw_client.promql_cost_by_model() == (
+        "sum by (gen_ai_request_model) (increase("
+        "agentgateway_gen_ai_client_cost_usd_total[24h]))")
+    assert agw_client.promql_config_synchronized() == (
+        "min(agentgateway_config_synchronized)")
+    assert agw_client.promql_route_p95() == (
+        "histogram_quantile(0.95, sum by (route, le) (increase("
+        "agentgateway_request_duration_seconds_bucket[24h])))")
+    assert agw_client.promql_route_buckets() == (
+        "sum by (route, le) (increase("
+        "agentgateway_request_duration_seconds_bucket[24h]))")
+    # the window option reaches all windowed builders
+    assert "[1h]" in agw_client.promql_cost_total("1h")
+    assert "[7d]" in agw_client.promql_route_p95("7d")
+    assert "[6h]" in agw_client.promql_route_buckets("6h")
+    with pytest.raises(ValueError):
+        agw_client.promql_cost_total("30m")
+
+
+def test_summarize_prometheus_cost_total_and_per_model():
+    """Cost sensors over the window: the total and the per-
+    model split; an absent cost metric is None / {} — unavailable,
+    never $0."""
+    prom = _parity(cost_total=prom_fixture("prom_cost_total.json"),
+                   cost_by_model=prom_fixture("prom_cost_by_model.json"))
+    assert prom["cost_usd"] == pytest.approx(12.34)
+    assert prom["cost_by_model"] == {"model-a": 8.0,
+                                     "model-b": pytest.approx(4.34)}
+    assert sum(prom["cost_by_model"].values()) == pytest.approx(
+        prom["cost_usd"])
+    absent = _parity(cost_total=[], cost_by_model=[])
+    assert absent["cost_usd"] is None
+    assert absent["cost_by_model"] == {}
+    failed = _parity(cost_total=None, cost_by_model=None)
+    assert failed["cost_usd"] is None and failed["cost_by_model"] == {}
+
+
+def test_summarize_prometheus_route_p95_clamps_the_inf_bucket():
+    """The brief's clamp: a p95 whose quantile lands in the +Inf
+    bucket — Prometheus answers ~1e308 — comes back as the route's
+    largest finite le with capped=True, never a value >= 1e300.
+    Ordinary quantiles pass through; the p95 follows the same
+    top_n-by-requests route set as the other route groups; and a
+    capped route with no bucket series is left out (unavailable)
+    rather than reported as ~1e308."""
+    routes = [{"metric": {"route": "llm/chat"},
+               "value": [1764489600, "900"]},
+              {"metric": {"route": "long/stream"},
+               "value": [1764489600, "40"]}]
+    prom = _parity(route_requests=routes,
+                   route_p95=prom_fixture("prom_route_p95.json"),
+                   route_buckets=prom_fixture("prom_route_buckets.json"))
+    assert prom["route_p95"]["llm/chat"] == pytest.approx(0.42)
+    assert prom["route_p95"]["long/stream"] == 10.0  # largest finite le
+    assert prom["route_p95_capped"] == {"long/stream": True}
+    assert all(v < 1e300 for v in prom["route_p95"].values()), (
+        "a ~1e308 quantile reached the dict the sensor reads")
+    # the p95 set follows the capped route set
+    assert list(prom["route_p95"]) == list(prom["routes"])
+    # a capped route with no bucket series: no bound to report
+    prom = _parity(
+        route_requests=routes,
+        route_p95=[{"metric": {"route": "llm/chat"},
+                    "value": [1764489600, "1.7976931348623157e+308"]}],
+        route_buckets=[])
+    assert prom["route_p95"] == {} and prom["route_p95_capped"] == {}
+    # measured 2026-12-01 (fixtures/live/prom_route_buckets.json):
+    # the gateway's TOP FINITE le is itself float-max-sized — a
+    # 300+ digit label the capture tool's scrubber redacts — and the
+    # quantile interpolates inside it. An le at or above the
+    # threshold is no usable bound (it would re-report the very
+    # number the clamp removes), and neither is an unparseable one;
+    # the clamp falls back to the largest usable le
+    prom = _parity(
+        route_requests=routes,
+        route_p95=[{"metric": {"route": "long/stream"},
+                    "value": [1764489600, "1.2e+308"]}],
+        route_buckets=[
+            {"metric": {"route": "long/stream", "le": "10"},
+             "value": [1764489600, "40"]},
+            {"metric": {"route": "long/stream",
+                        "le": "1.7976931348623157e+308"},
+             "value": [1764489600, "40"]},
+            {"metric": {"route": "long/stream", "le": "1" + "0" * 310},
+             "value": [1764489600, "40"]},
+            {"metric": {"route": "long/stream", "le": "<redacted>"},
+             "value": [1764489600, "40"]},
+            {"metric": {"route": "long/stream", "le": "+Inf"},
+             "value": [1764489600, "40"]}])
+    assert prom["route_p95"] == {"long/stream": 10.0}
+    assert prom["route_p95_capped"] == {"long/stream": True}
+    # a NaN p95 series — a route with no requests in the window,
+    # present in this lab's live capture — is dropped, never shown
+    prom = _parity(
+        route_requests=[{"metric": {"route": "llm/chat"},
+                         "value": [1764489600, "0"]}],
+        route_p95=[{"metric": {"route": "llm/chat"},
+                    "value": [1764489600, "NaN"]}],
+        route_buckets=prom_fixture("prom_route_buckets.json"))
+    assert prom["route_p95"] == {} and prom["route_p95_capped"] == {}
+    # failed / empty queries: no p95 sensors, never 0
+    prom = _parity(route_requests=routes, route_p95=None,
+                   route_buckets=None)
+    assert prom["route_p95"] == {} and prom["route_p95_capped"] == {}
+    # a route only in the p95 vector (outside the requests cap) is
+    # not invented into a sensor
+    prom = _parity(
+        route_requests=[{"metric": {"route": "llm/chat"},
+                         "value": [1764489600, "5"]}],
+        route_p95=prom_fixture("prom_route_p95.json"),
+        route_buckets=prom_fixture("prom_route_buckets.json"))
+    assert list(prom["route_p95"]) == ["llm/chat"]
+
+
+def test_summarize_prometheus_config_synchronized():
+    """The sync gauge over Prometheus: min across gateways is
+    what the query answers; absent or failed -> None (unavailable),
+    never 0."""
+    prom = _parity(config_synchronized=[
+        {"metric": {}, "value": [1764489600, "1"]}])
+    assert prom["config_synchronized"] == 1.0
+    prom = _parity(config_synchronized=[
+        {"metric": {}, "value": [1764489600, "0"]}])
+    assert prom["config_synchronized"] == 0.0
+    assert _parity(config_synchronized=[])["config_synchronized"] is None
+    assert _parity(config_synchronized=None)["config_synchronized"] is None
+
+
+def test_summarize_metrics_cost_and_synchronized_endpoints():
+    """The same two families read from the :15020 text (both
+    deployment modes serve them): spend since-start total and per
+    model, the sync gauge as the min across replicas; absent metrics
+    read None / {}, never 0."""
+    text = (
+        'agentgateway_gen_ai_client_cost_usd_total{gen_ai_request_model='
+        '"model-a",gateway="gw-a"} 4.5\n'
+        'agentgateway_gen_ai_client_cost_usd_total{gen_ai_request_model='
+        '"model-b",gateway="gw-a"} 2.0\n'
+        'agentgateway_config_synchronized{gateway="gw-a"} 1\n'
+        'agentgateway_config_synchronized{gateway="gw-b"} 0\n')
+    ends = agw_client.summarize_metrics(
+        {"u": agw_client.parse_prometheus_text(text)})
+    assert ends["cost_usd"] == pytest.approx(6.5)
+    assert ends["cost_by_model"] == {"model-a": 4.5, "model-b": 2.0}
+    assert ends["config_synchronized"] == 0.0
+    plain = agw_client.summarize_metrics(
+        {"u": agw_client.parse_prometheus_text(
+            'agentgateway_requests{route="r"} 7\n')})
+    assert plain["cost_usd"] is None
+    assert plain["cost_by_model"] == {}
+    assert plain["config_synchronized"] is None
+    # the endpoints dict carries the keys the same way the Prometheus
+    # dict does: one interface, either source
+    assert {"cost_usd", "cost_by_model",
+            "config_synchronized"} <= set(ends) <= set(plain)
+
+
+def test_promql_new_queries_are_what_the_live_captures_sent():
+    """The new builders against the 2026-12-01 fixtures/live/
+    captures: the pinned query string is byte-equal to the one the
+    capture tool actually sent. (The p95 capture is the same query
+    filtered to the trap routes to keep the fixture small, so its
+    request string is not the builder's — the unfiltered p95 string
+    is pinned in test_promql_cost_sync_and_p95_queries, and the
+    buckets capture for the same histogram and window is
+    unfiltered.)"""
+    for name, built in (
+            ("prom_cost_total_empty.json", agw_client.promql_cost_total()),
+            ("prom_cost_by_model_empty.json",
+             agw_client.promql_cost_by_model()),
+            ("prom_config_synchronized.json",
+             agw_client.promql_config_synchronized()),
+            ("prom_route_buckets.json", agw_client.promql_route_buckets())):
+        captured = json.loads(fixture_text("live/" + name))
+        assert captured["request"]["params"]["query"] == built, name
+
+
+def test_summarize_prometheus_on_live_cost_sync_and_p95_captures():
+    """The new live captures read through the summarizer: this lab's
+    Prometheus answers BOTH cost queries as an empty vector, so spend
+    is None — unavailable, never $0 — while the sync gauge answers 1.
+    The p95 clamp bites on real data: the four runaway quantiles in
+    the capture (1.0e308 to 1.3e308) come back as each route's
+    largest usable finite le — 80 s, the float-max-sized top le and
+    the scrubber-redacted one both skipped — with capped=True, while
+    llm/strata's ordinary ~55 s quantile passes through uncapped and
+    the NaN route never appears. No value >= 1e300 and no NaN reaches
+    the dict the sensors read; and at the default top_n the p95 set
+    is still the top_n-by-requests set (llm/strata is in the live top
+    8, agents/mcp is rank 19 and gets no sensor)."""
+    base = dict(
+        route_requests=live_fixture("prom_route_requests.json"),
+        cost_total=live_fixture("prom_cost_total_empty.json"),
+        cost_by_model=live_fixture("prom_cost_by_model_empty.json"),
+        config_synchronized=live_fixture("prom_config_synchronized.json"),
+        route_p95=live_fixture("prom_route_p95_trap_routes.json"),
+        route_buckets=live_fixture("prom_route_buckets.json"))
+    prom = agw_client.summarize_prometheus(
+        [], live_fixture("prom_requests_union.json"), [], top_n=46, **base)
+    assert prom["cost_usd"] is None and prom["cost_by_model"] == {}
+    assert prom["config_synchronized"] == 1.0
+    for route in ("agents/mcp", "agents/reviewer", "agents/verifier",
+                  "agents/researcher"):
+        assert prom["route_p95"][route] == 80.0
+        assert prom["route_p95_capped"][route] is True
+    assert prom["route_p95"]["llm/strata"] == pytest.approx(
+        55.179313871294994)
+    assert "llm/strata" not in prom["route_p95_capped"]
+    assert "home-dashboard/http-to-https-redirect" not in prom["route_p95"]
+    assert all(v < 1e300 for v in prom["route_p95"].values()), (
+        "a runaway live quantile reached the dict the sensor reads")
+    capped = agw_client.summarize_prometheus(
+        [], live_fixture("prom_requests_union.json"), [], **base)
+    assert "llm/strata" in capped["route_p95"]
+    assert "agents/mcp" not in capped["route_p95"]
+    assert set(capped["route_p95"]) <= set(capped["routes"])
