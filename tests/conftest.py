@@ -16,10 +16,57 @@ tests touch — RequestException and its subclasses, aliased at the
 top level the way requests itself aliases them, plus the
 requests.exceptions module. Nothing else is faked: the session is
 always the tests' own fake, and where the real package is installed
-this file changes nothing.
+the stand-in changes nothing.
+
+The one HA-side piece this file carries is the enabling of custom-
+integration loading for the HA-backed tests in test_init.py, through
+the harness's own enable_custom_integrations fixture (below).
 """
+import importlib.util
 import sys
 import types
+
+# --- custom integrations for the HA-backed tests -----------------------------
+#
+# With the CI harness installed (requirements_test.txt), the tests in
+# test_init.py run the integration inside a real Home Assistant, and
+# HA's loader only sees custom_components/agentgateway once the
+# harness's own enable_custom_integrations fixture has cleared its
+# cached component list. Pulling that fixture in lazily — only for a
+# test that requests `hass` itself — keeps every plain-pytest test in
+# this suite free of a full HA instance, exactly as before: an
+# autouse fixture with a direct enable_custom_integrations (hence
+# hass) dependency would stand Home Assistant up and tear it back
+# down for all ~180 HA-free tests, for a loader patch only the
+# HA-backed ones can use.
+#
+# Whether that fixture can be registered at all is just the question
+# of whether the harness package is installed, so ask it directly:
+# find_spec looks the package up without importing anything, and an
+# import of homeassistant wrapped in except ImportError would also
+# swallow a half-installed harness. The fixture comes from the
+# harness plugin, not from homeassistant itself; and a broken install
+# hides nothing here — test_init's own import fails in that case,
+# which skip-marks its tests rather than letting them pass unseen.
+#
+# The other side of that skip arrangement lives in test_init.py: its
+# HA-backed tests are skip-marked, not importorskipped, when the
+# harness is absent — a module-level importorskip would leave pytest
+# with nothing collected from the module (exit code 5, which reads as
+# a failure), while a skip mark keeps the suite collected and each
+# test reported with a reason either way. This file follows the same
+# rule at its own end: it never imports homeassistant at module
+# level, so the plain suite stays collectable on an interpreter where
+# the harness's core cannot run (it needs Python >= 3.14).
+if importlib.util.find_spec(
+        "pytest_homeassistant_custom_component") is not None:
+    import pytest
+
+    @pytest.fixture(autouse=True)
+    def _enable_custom_integrations(request):
+        """Enable custom integrations for HA-backed tests only."""
+        if "hass" in request.fixturenames:
+            request.getfixturevalue("enable_custom_integrations")
 
 
 def _install_requests_stand_in():
