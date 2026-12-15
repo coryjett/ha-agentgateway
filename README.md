@@ -45,7 +45,9 @@ mushroom cards work just as well if you prefer them.
 
 1. In HACS, add `https://github.com/coryjett/ha-agentgateway` as a custom repository (category **Integration**) and download it.
 2. Restart Home Assistant.
-3. Go to **Settings → Devices & services → Add integration → Agentgateway**.
+3. Go to **Settings → Devices & services → Add integration → Agentgateway**, or use this button:
+
+   [![Add integration](https://my.home-assistant.io/badges/config_flow_start.svg)](https://my.home-assistant.io/redirect/config_flow_start/?domain=agentgateway)
 
 ## Documentation
 
