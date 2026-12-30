@@ -552,17 +552,22 @@ def test_chat_requests_use_the_longer_read_timeout():
 # config flow — the homeassistant names the glue imports are stood in
 # for, conversation.py is exec'd as a member of a package (its
 # relative imports are real), and its methods are driven with the
-# fakes below. What this section installs into sys.modules it removes
-# once the module is loaded. With the CI harness installed the real
-# ChatLog and llm API need a real hass; test_init.py runs the
-# integration inside real HA instead, so these tests skip there.
+# fakes below. The stand-in runs in EVERY environment, with Home
+# Assistant installed or not: driving the glue against the real
+# ChatLog/llm API needs a core new enough to carry them, so a venv
+# that resolved an older core (the harness pin decides, but a venv
+# builds what pip could resolve) would skip exactly the tests the
+# review asked for — while the behaviours under test are the glue's,
+# not core's. What makes that safe with the harness installed is the
+# restore rule below, the lesson of issue #14: the section shadows
+# the homeassistant names it installs and, once the module is
+# loaded, hands back the very module objects that were in sys.modules
+# before it — deleting a name it merely shadowed takes the real
+# module away and the harness's autouse fixtures then error every
+# test in the suite at setup. The guard test below pins that;
+# test_init.py still runs the integration inside real HA.
 
 _CONV_HA = importlib.util.find_spec("homeassistant") is not None
-_CONV_STAND_IN = pytest.mark.skipif(
-    _CONV_HA,
-    reason="with the HA harness installed the glue runs against the "
-           "real ChatLog and llm API, which need a real hass "
-           "(test_init.py covers that path)")
 
 _COMPONENT_DIR = (pathlib.Path(__file__).resolve().parent.parent
                   / "custom_components" / "agentgateway")
@@ -747,39 +752,74 @@ def _install_conversation_stand_in():
     return set(names)
 
 
-if _CONV_HA:
-    conv_mod = None
-    conv_const = None
-else:
-    _conv_installed = _install_conversation_stand_in()
-    if not hasattr(typing, "override"):
-        # conversation.py's @override marker decorator is 3.12 typing;
-        # at runtime it is the identity function, so on an older
-        # interpreter this stands in faithfully. CI's harness runs a
-        # newer Python, where typing.override exists and this is a
-        # no-op.
-        typing.override = lambda func: func
-    _conv_pkg_name = "agentgateway_conversation_under_test"
-    _conv_pkg = types.ModuleType(_conv_pkg_name)
-    _conv_pkg.__path__ = [str(_COMPONENT_DIR)]
-    sys.modules[_conv_pkg_name] = _conv_pkg
-    _conv_mods = {}
-    # agw_client and const first: conversation.py's relative imports
-    # are real, and this package's agw_client is the same shipped file
-    # the loader at the top of this file execs.
-    for _name in ("agw_client", "const", "conversation"):
-        _full = "%s.%s" % (_conv_pkg_name, _name)
-        _spec = importlib.util.spec_from_file_location(
-            _full, _COMPONENT_DIR / ("%s.py" % _name))
-        _module = importlib.util.module_from_spec(_spec)
-        sys.modules[_full] = _module
-        setattr(_conv_pkg, _name, _module)
-        _spec.loader.exec_module(_module)
-        _conv_mods[_name] = _module
-    conv_mod = _conv_mods["conversation"]
-    conv_const = _conv_mods["const"]
-    for _stub in _conv_installed:
-        del sys.modules[_stub]
+# What sys.modules holds for every homeassistant name this section
+# could shadow, captured before it touches anything: with the real HA
+# installed these are the real modules, and the load below must hand
+# each one back. Deleting a name this file only shadowed removes the
+# real module from under the harness's autouse fixtures — the exact
+# issue #14 failure, every test in the suite errors at setup — so the
+# restore below rebinds the original object when there was one and
+# deletes the stub only when the name was this file's own.
+_CONV_HA_NAMES = ("homeassistant", "homeassistant.core",
+                  "homeassistant.config_entries",
+                  "homeassistant.exceptions", "homeassistant.const",
+                  "homeassistant.components",
+                  "homeassistant.components.conversation",
+                  "homeassistant.helpers",
+                  "homeassistant.helpers.intent",
+                  "homeassistant.helpers.llm",
+                  "homeassistant.helpers.entity_platform")
+_CONV_BEFORE = {name: sys.modules.get(name) for name in _CONV_HA_NAMES}
+
+_conv_installed = _install_conversation_stand_in()
+if not hasattr(typing, "override"):
+    # conversation.py's @override marker decorator is 3.12 typing;
+    # at runtime it is the identity function, so on an older
+    # interpreter this stands in faithfully. CI's harness runs a
+    # newer Python, where typing.override exists and this is a
+    # no-op.
+    typing.override = lambda func: func
+_conv_pkg_name = "agentgateway_conversation_under_test"
+_conv_pkg = types.ModuleType(_conv_pkg_name)
+_conv_pkg.__path__ = [str(_COMPONENT_DIR)]
+sys.modules[_conv_pkg_name] = _conv_pkg
+_conv_mods = {}
+# agw_client and const first: conversation.py's relative imports
+# are real, and this package's agw_client is the same shipped file
+# the loader at the top of this file execs.
+for _name in ("agw_client", "const", "conversation"):
+    _full = "%s.%s" % (_conv_pkg_name, _name)
+    _spec = importlib.util.spec_from_file_location(
+        _full, _COMPONENT_DIR / ("%s.py" % _name))
+    _module = importlib.util.module_from_spec(_spec)
+    sys.modules[_full] = _module
+    setattr(_conv_pkg, _name, _module)
+    _spec.loader.exec_module(_module)
+    _conv_mods[_name] = _module
+conv_mod = _conv_mods["conversation"]
+conv_const = _conv_mods["const"]
+for _stub in _conv_installed:
+    _original = _CONV_BEFORE[_stub]
+    if _original is None:
+        del sys.modules[_stub]  # this file installed the name
+    else:
+        sys.modules[_stub] = _original  # this file only shadowed it
+
+
+def test_conversation_stand_in_leaves_real_homeassistant_modules_alone():  # verifier: guard-test
+    """Loading this section must never replace or remove a real
+    homeassistant module: the harness's autouse fixtures patch the
+    real homeassistant names, and once a test file deletes them
+    every test in the suite errors at setup (issue #14). With the
+    real HA installed, every name the section shadows must be the
+    very same object after the load as before it."""
+    if not _CONV_HA:
+        pytest.skip("no real homeassistant installed to protect")
+    for name, before in _CONV_BEFORE.items():
+        if before is not None:
+            assert sys.modules.get(name) is before, (
+                "this file removed or replaced the real %r module "
+                "that was already in sys.modules" % name)
 
 
 class ConvHass:
@@ -854,7 +894,6 @@ def _drive_turn(entity_options, stream, llm_api=None,
             del conv_mod.requests.Session
 
 
-@_CONV_STAND_IN
 def test_a_stream_dropped_midway_is_an_error_not_a_complete_answer():
     """The review: a connection that drops or times out MID-stream
     makes iterating the SSE body raise requests' errors, not
@@ -876,7 +915,6 @@ def test_a_stream_dropped_midway_is_an_error_not_a_complete_answer():
         "the partial answer was reported as the complete one")
 
 
-@_CONV_STAND_IN
 def test_continue_conversation_follows_the_chat_log():
     """The review: continue_conversation must ride the chat log's
     flag, not the constant True — a reply that does not ask for
@@ -897,7 +935,6 @@ def test_continue_conversation_follows_the_chat_log():
     assert result.continue_conversation is True
 
 
-@_CONV_STAND_IN
 def test_the_llm_api_prompt_is_in_the_system_prompt():
     """The review: with an HA LLM API selected, that API's api_prompt
     joins the system prompt, AFTER the configured one — the model has
