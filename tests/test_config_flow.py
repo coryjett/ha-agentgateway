@@ -700,6 +700,37 @@ def test_event_loop_fixture_resolves_when_the_harness_is_installed(
     assert isinstance(event_loop, asyncio.AbstractEventLoop)
 
 
+@pytest.mark.skipif(
+    not _HARNESS,
+    reason="nothing to drive or override when the harness package is "
+           "absent")
+def test_harness_loop_fixtures_are_driven_or_overridden(request):
+    """The newer harness lines autouse loop fixtures an undriven run
+    turns into a setup error for EVERY test: configure_event_loop and
+    enable_event_loop_debug are async def on plain @pytest.fixture
+    (only pytest-asyncio in auto mode runs those), and verify_cleanup
+    calls asyncio.get_event_loop(), which from Python 3.14 on raises
+    when no loop is current. This sync test only gets to run at all if
+    tests/conftest.py overrode them (or a driver owns them); pin which
+    of the two this run is, so a future conftest cannot quietly drop
+    the override and re-error the whole suite."""
+    if getattr(request.config, "_agw_async_driven", True):
+        pytest.skip("a registered pytest-asyncio in auto mode drives "
+                    "the harness's real fixtures; no override by design")
+    harness = sys.modules.get(
+        "pytest_homeassistant_custom_component.plugins")
+    if harness is None:
+        pytest.skip("the harness package is installed but its plugin "
+                    "did not load, so it autouses nothing")
+    for name in ("configure_event_loop", "configure_session_event_loop",
+                 "enable_event_loop_debug", "verify_cleanup"):
+        if hasattr(harness, name):
+            assert request.config.pluginmanager.hasplugin(
+                "agw_harness_loop_overrides"), (
+                "the harness autouse fixture %r was left undriven and "
+                "un-overridden: every test would error at setup" % name)
+
+
 # --- the reconfigure flow, without Home Assistant -----------------------------
 
 @_STAND_IN
