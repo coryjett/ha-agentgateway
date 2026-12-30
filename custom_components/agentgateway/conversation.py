@@ -15,12 +15,17 @@ ConversationResult.
 
 When the entry's options pick the "assist" LLM API, llm.async_get_api
 gives an APIInstance whose .tools are offered to the route as OpenAI
-functions and run with api.async_call_tool; the loop runs at most
-TOOL_CALL_ROUNDS (10) rounds; with no LLM API the model just answers.
+functions and run with api.async_call_tool, and whose .api_prompt
+joins the system prompt after the configured one; the loop runs at
+most TOOL_CALL_ROUNDS (10) rounds; with no LLM API the model just
+answers.
 
-This module is HA glue and is only compile-checked by the suite (no
-HA package in CI); test_glue.py pins it to the entity.py / llm.py /
-chat_log.py shapes above. The route's answer is read from the streamed
+This module is HA glue: test_glue.py pins it to the entity.py /
+llm.py / chat_log.py shapes above, test_init.py runs it inside real
+HA, and test_chat.py drives a whole turn — the streamed read, the
+chat log's continue_conversation, the LLM API prompt — against HA
+stand-ins the way test_config_flow.py drives the config flow. The
+route's answer is read from the streamed
 SSE body (chat_stream_events): the blocking read runs in an executor
 job that hands stream_events events to the event loop through a queue,
 and the text deltas and tool calls go into HA's chat log through
@@ -159,8 +164,9 @@ class AgentgatewayConversation(ConversationEntity, AbstractConversationAgent):
         async_unset_agent(self.hass, self._entry)
         await super().async_will_remove_from_hass()
 
-    def _result(self, user_input: ConversationInput, text: str,
-                error: str | None, used_tool: bool) -> ConversationResult:
+    def _result(self, user_input: ConversationInput, chat_log: ChatLog,
+                text: str, error: str | None,
+                used_tool: bool) -> ConversationResult:
         response = intent.IntentResponse(
             language=user_input.language or self.hass.config.language)
         if error:
@@ -174,7 +180,10 @@ class AgentgatewayConversation(ConversationEntity, AbstractConversationAgent):
         return ConversationResult(
             response=response,
             conversation_id=user_input.conversation_id,
-            continue_conversation=True,
+            # the chat log's flag, not a constant (HACS review): a
+            # reply that does not ask for anything back must stop a
+            # voice satellite from sitting and listening after it
+            continue_conversation=chat_log.continue_conversation,
         )
 
     @override
@@ -183,14 +192,23 @@ class AgentgatewayConversation(ConversationEntity, AbstractConversationAgent):
         llm_context = user_input.as_llm_context(DOMAIN)
         api = None
         ha_tools: dict[str, llm.Tool] = {}
+        prompt = self._prompt
         if self._ha_llm == "assist":
             try:
                 api = await llm.async_get_api(self.hass, "assist",
                                               llm_context)
             except HomeAssistantError as err:
-                return self._result(user_input, "",
-                                    "HA LLM API unavailable: %s" % err, False)
+                return self._result(user_input, chat_log, "",
+                                    "HA LLM API unavailable: %s" % err,
+                                    False)
             ha_tools = {tool.name: tool for tool in api.tools}
+            # the API's own instructions ride along AFTER the
+            # configured prompt (HACS review): they tell the model
+            # what the HA LLM API gives it — entities, tools, the
+            # assistant context — which the user's prompt cannot know
+            if api.api_prompt:
+                prompt = ("%s\n\n%s" % (prompt, api.api_prompt)
+                          if prompt else api.api_prompt)
 
         messages = _history_from_chat_log(chat_log, user_input.text)
         text = ""
@@ -198,7 +216,7 @@ class AgentgatewayConversation(ConversationEntity, AbstractConversationAgent):
         used_tool = False
         for _round in range(TOOL_CALL_ROUNDS + 1):
             body = build_request(
-                self._model, messages, prompt=self._prompt or None,
+                self._model, messages, prompt=prompt or None,
                 tools=list(ha_tools.values()) or None,
                 max_tokens=self._max_tokens,
                 temperature=self._temperature)
@@ -251,7 +269,7 @@ class AgentgatewayConversation(ConversationEntity, AbstractConversationAgent):
                                  "tool_call_id": call["id"],
                                  "name": call["name"],
                                  "content": _tool_result_text(result)})
-        return self._result(user_input, text, error, used_tool)
+        return self._result(user_input, chat_log, text, error, used_tool)
 
     async def _deltas(self, body: dict, round_result: dict):
         """One streamed round, as chat-log deltas.
@@ -279,6 +297,21 @@ class AgentgatewayConversation(ConversationEntity, AbstractConversationAgent):
                     loop.call_soon_threadsafe(queue.put_nowait, event)
             except (AuthError, ConnectError, ResponseError) as err:
                 loop.call_soon_threadsafe(queue.put_nowait, ("error", err))
+            except requests.RequestException as err:
+                # the connection dropped or timed out MID-stream:
+                # iterating the SSE body raises requests', not
+                # agw_client's errors. Queue it as a ConnectError so
+                # the turn ends with an error — without this the
+                # finally below queues "done" and the partial answer
+                # is reported as complete (HACS review). The message
+                # carries the URL and the exception type only, never
+                # the key.
+                loop.call_soon_threadsafe(
+                    queue.put_nowait,
+                    ("error", ConnectError("cannot read the stream from "
+                                           "%s (%s)"
+                                           % (self._base_url,
+                                              type(err).__name__))))
             finally:
                 loop.call_soon_threadsafe(queue.put_nowait, ("done", None))
 

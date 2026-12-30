@@ -23,6 +23,7 @@ _spec.loader.exec_module(_core)
 
 # The public surface, re-exported by name so `agw_client.X` resolves.
 DEFAULT_TIMEOUT = _core.DEFAULT_TIMEOUT
+CHAT_READ_TIMEOUT = _core.CHAT_READ_TIMEOUT
 TOKEN_USAGE = _core.TOKEN_USAGE
 REQUEST_DURATION = _core.REQUEST_DURATION
 TIME_TO_FIRST_TOKEN = _core.TIME_TO_FIRST_TOKEN

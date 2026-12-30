@@ -45,12 +45,12 @@ Open the integration's **⋮ → Configure** menu. Saving reloads the entry, so 
 
 | Option | Default | Description |
 |---|---|---|
-| Model | (none) | The model Assist uses, listed from the route. Picking one turns the conversation agent on. |
+| Model | (none) | The model Assist uses, listed from the route. Picking one turns the conversation agent on; leaving it empty keeps it off. |
 | System prompt | | Instructions sent with every conversation. |
 | Home Assistant LLM API | `assist` | `assist` gives the model Home Assistant's tools; `none` is plain chat. |
 | Max tokens | 4096 | Reply length limit. |
 | Temperature | 0.7 | Sampling temperature. |
-| Poll interval | 60 s | How often metrics are read. |
+| Poll interval | 60 s | How often metrics are read; at least 10 s. |
 | Per-caller breakdown | off | Ticks the breakdown on or off. See [Per-caller breakdown](#per-caller-breakdown-optional). |
 | Breakdown label | `agent` | The metric label to group by, while the breakdown is on. |
 | Window | `24h` | Prometheus only: `1h`, `6h`, `24h` or `7d`. Per-minute values divide by the window's minutes. |

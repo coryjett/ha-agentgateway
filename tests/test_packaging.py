@@ -140,6 +140,17 @@ def test_manifest_version_is_plain_semver():  # verifier: guard-test
         "manifest version %r is not X.Y.Z" % version)
 
 
+def test_manifest_version_is_0_2_3():
+    """The release the HACS review asked for: the manifest version and
+    the docs' version/tag example must read 0.2.3 / v0.2.3 together
+    (the tag is v + the manifest version; the cross-file agreement is
+    pinned by test_manifest_version_matches_docs)."""
+    assert load_manifest().get("version") == "0.2.3"
+    doc = (ROOT / "docs" / "development.md").read_text(encoding="utf-8")
+    assert "0.2.3" in doc, "development.md does not state the version"
+    assert "v0.2.3" in doc, "development.md does not state the tag"
+
+
 def test_manifest_version_matches_docs():
     """Every X.Y.Z version the README or docs state is the release
     version: the tag is v + the manifest version and HACS and the

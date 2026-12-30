@@ -5,11 +5,19 @@ fake session, so the suite runs with no network.
 The key rule is pinned here too: the API key goes out in the
 Authorization header and appears in NO exception text and NO repr,
 because HA logs the repr of whatever a poll raises.
+
+The end of the file drives the conversation agent's glue
+(conversation.py) without Home Assistant — the stand-in mechanism is
+the same one test_config_flow.py uses for the config flow.
 """
+import asyncio
+import importlib.util
 import json
 import pathlib
 import sys
 import traceback
+import types
+import typing
 
 import pytest
 import requests
@@ -505,3 +513,421 @@ def test_chat_stream_events_auth_error_on_first_event():
                                            session, {"model": "m"})
     with pytest.raises(agw_client.AuthError):
         next(events)
+
+
+def test_chat_requests_use_the_longer_read_timeout():
+    """The HACS review: a chat answer stays open while the model
+    thinks, so the chat POSTs read with CHAT_READ_TIMEOUT (120 s) —
+    the 10 s DEFAULT_TIMEOUT would cut off a turn that is merely
+    thinking — while the metrics and model-list reads keep the short
+    one, which turns a dead endpoint into unavailable sensors fast."""
+    assert agw_client.CHAT_READ_TIMEOUT == 120
+
+    session = FakeSession(FakeResponse(lines=sse(
+        [{"choices": [{"delta": {"content": "hi"}}]}])))
+    text, _ = agw_client.chat_stream("https://gw.example/v1", KEY, session,
+                                     {"model": "m"})
+    assert text == "hi"
+    method, url, kw = session.calls[0]
+    assert method == "POST" and url.endswith("/chat/completions")
+    assert kw["timeout"] == agw_client.CHAT_READ_TIMEOUT, (
+        "the chat POST reads with %r, not CHAT_READ_TIMEOUT"
+        % kw["timeout"])
+
+    session = FakeSession(FakeResponse(text=json.dumps({"data": []})))
+    agw_client.list_models("https://gw.example/v1", KEY, session)
+    method, url, kw = session.calls[0]
+    assert method == "GET" and url.endswith("/models")
+    assert kw["timeout"] == agw_client.DEFAULT_TIMEOUT, (
+        "the model-list read lost the short timeout")
+
+
+# --- the conversation agent's glue, driven without Home Assistant ----------
+#
+# Three of the HACS review's fixes live in conversation.py: a stream
+# dropped mid-answer must end the turn with an error, the result's
+# continue_conversation must follow the chat log, and the HA LLM API's
+# api_prompt must join the system prompt. Those are behaviours, not
+# structure, so — exactly the way test_config_flow.py does for the
+# config flow — the homeassistant names the glue imports are stood in
+# for, conversation.py is exec'd as a member of a package (its
+# relative imports are real), and its methods are driven with the
+# fakes below. What this section installs into sys.modules it removes
+# once the module is loaded. With the CI harness installed the real
+# ChatLog and llm API need a real hass; test_init.py runs the
+# integration inside real HA instead, so these tests skip there.
+
+_CONV_HA = importlib.util.find_spec("homeassistant") is not None
+_CONV_STAND_IN = pytest.mark.skipif(
+    _CONV_HA,
+    reason="with the HA harness installed the glue runs against the "
+           "real ChatLog and llm API, which need a real hass "
+           "(test_init.py covers that path)")
+
+_COMPONENT_DIR = (pathlib.Path(__file__).resolve().parent.parent
+                  / "custom_components" / "agentgateway")
+
+
+def _install_conversation_stand_in():
+    """Only the homeassistant surface conversation.py touches. The
+    ChatLog keeps the parts the turn drives: the delta stream passed
+    through as an async generator, and the continue_conversation flag
+    under test. The intent stand-in records what the response was set
+    to, so the assertions can read the turn's outcome back off it."""
+    ha = types.ModuleType("homeassistant")
+
+    core = types.ModuleType("homeassistant.core")
+
+    class HomeAssistant:
+        pass
+
+    core.HomeAssistant = HomeAssistant
+
+    ce = types.ModuleType("homeassistant.config_entries")
+
+    class ConfigEntry:
+        pass
+
+    ce.ConfigEntry = ConfigEntry
+
+    exceptions = types.ModuleType("homeassistant.exceptions")
+
+    class HomeAssistantError(Exception):
+        pass
+
+    exceptions.HomeAssistantError = HomeAssistantError
+
+    ha_const = types.ModuleType("homeassistant.const")
+    ha_const.MATCH_ALL = "*"
+
+    components = types.ModuleType("homeassistant.components")
+    conv = types.ModuleType("homeassistant.components.conversation")
+
+    class ConversationEntity:
+        _attr_name = None
+        _attr_unique_id = None
+        _attr_supported_features = None
+        hass = None
+
+    class AbstractConversationAgent:
+        pass
+
+    class ConversationEntityFeature:
+        CONTROL = 1
+
+    class ChatLog:
+        def __init__(self):
+            self.content = []
+            self.continue_conversation = True
+
+        def async_add_assistant_content_without_tools(self, content):
+            self.content.append(content)
+
+        async def async_add_delta_content_stream(self, agent_id, stream):
+            async for delta in stream:
+                yield delta
+
+    class ConversationInput:
+        pass
+
+    class ConversationResult:
+        def __init__(self, *, response, conversation_id=None,
+                     continue_conversation=True):
+            self.response = response
+            self.conversation_id = conversation_id
+            self.continue_conversation = continue_conversation
+
+    class AssistantContentDeltaDict(dict):
+        pass
+
+    class ToolResultContent:
+        def __init__(self, **kwargs):
+            self.__dict__.update(kwargs)
+
+    conv.AbstractConversationAgent = AbstractConversationAgent
+    conv.AssistantContentDeltaDict = AssistantContentDeltaDict
+    conv.ChatLog = ChatLog
+    conv.ConversationEntity = ConversationEntity
+    conv.ConversationEntityFeature = ConversationEntityFeature
+    conv.ConversationInput = ConversationInput
+    conv.ConversationResult = ConversationResult
+    conv.ToolResultContent = ToolResultContent
+    conv.async_set_agent = lambda hass, entry, agent: None
+    conv.async_unset_agent = lambda hass, entry: None
+    components.conversation = conv
+
+    helpers = types.ModuleType("homeassistant.helpers")
+
+    intent = types.ModuleType("homeassistant.helpers.intent")
+
+    class IntentResponse:
+        def __init__(self, language=None):
+            self.language = language
+            self.response_type = None
+            self.speech = None
+            self.error_code = None
+            self.error_message = None
+
+        def async_set_error(self, error_code, error_message):
+            self.error_code = error_code
+            self.error_message = error_message
+
+        def async_set_speech(self, speech):
+            self.speech = speech
+
+    class IntentResponseErrorCode:
+        FAILED_TO_HANDLE = "failed_to_handle"
+
+    class IntentResponseType:
+        ACTION_DONE = "action_done"
+        QUERY_ANSWER = "query_answer"
+
+    intent.IntentResponse = IntentResponse
+    intent.IntentResponseErrorCode = IntentResponseErrorCode
+    intent.IntentResponseType = IntentResponseType
+
+    llm_mod = types.ModuleType("homeassistant.helpers.llm")
+
+    class Tool:
+        pass
+
+    class ToolInput:
+        def __init__(self, *, tool_name, tool_args, id=None, external=None):
+            self.tool_name = tool_name
+            self.tool_args = tool_args
+            self.id = id
+            self.external = external
+
+    class ToolResult:
+        def __init__(self, *, data, error=False):
+            self.data = data
+            self.error = error
+
+    async def async_get_api(hass, api_id, llm_context):
+        raise HomeAssistantError("no API installed in the stand-in")
+
+    llm_mod.Tool = Tool
+    llm_mod.ToolInput = ToolInput
+    llm_mod.ToolResult = ToolResult
+    llm_mod.async_get_api = async_get_api
+
+    entity_platform = types.ModuleType(
+        "homeassistant.helpers.entity_platform")
+
+    class AddEntitiesCallback:
+        pass
+
+    entity_platform.AddEntitiesCallback = AddEntitiesCallback
+
+    helpers.intent = intent
+    helpers.llm = llm_mod
+    helpers.entity_platform = entity_platform
+
+    ha.core = core
+    ha.config_entries = ce
+    ha.exceptions = exceptions
+    ha.const = ha_const
+    ha.components = components
+    ha.helpers = helpers
+
+    names = {
+        "homeassistant": ha,
+        "homeassistant.core": core,
+        "homeassistant.config_entries": ce,
+        "homeassistant.exceptions": exceptions,
+        "homeassistant.const": ha_const,
+        "homeassistant.components": components,
+        "homeassistant.components.conversation": conv,
+        "homeassistant.helpers": helpers,
+        "homeassistant.helpers.intent": intent,
+        "homeassistant.helpers.llm": llm_mod,
+        "homeassistant.helpers.entity_platform": entity_platform,
+    }
+    sys.modules.update(names)
+    return set(names)
+
+
+if _CONV_HA:
+    conv_mod = None
+    conv_const = None
+else:
+    _conv_installed = _install_conversation_stand_in()
+    if not hasattr(typing, "override"):
+        # conversation.py's @override marker decorator is 3.12 typing;
+        # at runtime it is the identity function, so on an older
+        # interpreter this stands in faithfully. CI's harness runs a
+        # newer Python, where typing.override exists and this is a
+        # no-op.
+        typing.override = lambda func: func
+    _conv_pkg_name = "agentgateway_conversation_under_test"
+    _conv_pkg = types.ModuleType(_conv_pkg_name)
+    _conv_pkg.__path__ = [str(_COMPONENT_DIR)]
+    sys.modules[_conv_pkg_name] = _conv_pkg
+    _conv_mods = {}
+    # agw_client and const first: conversation.py's relative imports
+    # are real, and this package's agw_client is the same shipped file
+    # the loader at the top of this file execs.
+    for _name in ("agw_client", "const", "conversation"):
+        _full = "%s.%s" % (_conv_pkg_name, _name)
+        _spec = importlib.util.spec_from_file_location(
+            _full, _COMPONENT_DIR / ("%s.py" % _name))
+        _module = importlib.util.module_from_spec(_spec)
+        sys.modules[_full] = _module
+        setattr(_conv_pkg, _name, _module)
+        _spec.loader.exec_module(_module)
+        _conv_mods[_name] = _module
+    conv_mod = _conv_mods["conversation"]
+    conv_const = _conv_mods["const"]
+    for _stub in _conv_installed:
+        del sys.modules[_stub]
+
+
+class ConvHass:
+    """hass, as far as the streaming read goes: the event loop, and an
+    executor job that really runs the blocking read in a thread the
+    way HA's executor does — that thread is where a dropped
+    connection raises."""
+
+    def __init__(self, loop):
+        self.loop = loop
+
+    def async_add_executor_job(self, func, *args):
+        return self.loop.run_in_executor(None, func, *args)
+
+
+class ConvEntry:
+    def __init__(self, **options):
+        self.entry_id = "01ENTRY000000000000000001"
+        self.data = {conv_const.CONF_BASE_URL: "https://gw.example/v1",
+                     conv_const.CONF_API_KEY: KEY}
+        self.options = {conv_const.CONF_MODEL: "gpt-test", **options}
+
+
+class ConvUserInput:
+    def __init__(self, text="kitchen lights?"):
+        self.text = text
+        self.language = "en"
+        self.conversation_id = "conv-1"
+
+    def as_llm_context(self, domain):
+        return object()
+
+
+def _drive_turn(entity_options, stream, llm_api=None,
+                continue_conversation=True):
+    """One full _async_handle_message turn: the entity, a chat log
+    carrying the flag, and the module's chat_stream_events swapped for
+    the given generator function — plus its llm.async_get_api for
+    llm_api when the turn picks an HA LLM API. Both swaps are undone
+    whatever the turn does."""
+    entry = ConvEntry(**entity_options)
+    chat_log = conv_mod.ChatLog()
+    chat_log.continue_conversation = continue_conversation
+    user_input = ConvUserInput()
+
+    # the entity builds a requests.Session(); on a bare interpreter
+    # the tests/conftest.py stand-in carries only the exception
+    # hierarchy, so hand it an inert one — the session never gets used
+    # here anyway, the stream function is swapped. The real requests
+    # has Session, and is left alone.
+    had_session = hasattr(conv_mod.requests, "Session")
+    if not had_session:
+        conv_mod.requests.Session = lambda: None
+
+    original_stream = conv_mod.chat_stream_events
+    original_get_api = conv_mod.llm.async_get_api
+    conv_mod.chat_stream_events = stream
+    if llm_api is not None:
+        conv_mod.llm.async_get_api = llm_api
+    try:
+        entity = conv_mod.AgentgatewayConversation(entry)
+
+        async def run():
+            entity.hass = ConvHass(asyncio.get_running_loop())
+            return await entity._async_handle_message(user_input,
+                                                       chat_log)
+        return asyncio.run(run())
+    finally:
+        conv_mod.chat_stream_events = original_stream
+        conv_mod.llm.async_get_api = original_get_api
+        if not had_session:
+            del conv_mod.requests.Session
+
+
+@_CONV_STAND_IN
+def test_a_stream_dropped_midway_is_an_error_not_a_complete_answer():
+    """The review: a connection that drops or times out MID-stream
+    makes iterating the SSE body raise requests' errors, not
+    agw_client's — the read must queue that as a ConnectError event,
+    or the turn ends with the partial text reported as a complete
+    answer. On main the uncaught exception only leaves the read's
+    finally queueing "done", which is exactly what the asserts below
+    catch."""
+
+    def dropped(base_url, api_key, session, body):
+        yield ("text", "the kitchen light is ")
+        raise requests.ConnectionError("peer closed connection")
+
+    result = _drive_turn({conv_const.CONF_HA_LLM_API: ""}, dropped)
+    assert result.response.error_message is not None, (
+        "a dropped stream ended the turn with no error at all")
+    assert "ConnectionError" in result.response.error_message
+    assert result.response.speech is None, (
+        "the partial answer was reported as the complete one")
+
+
+@_CONV_STAND_IN
+def test_continue_conversation_follows_the_chat_log():
+    """The review: continue_conversation must ride the chat log's
+    flag, not the constant True — a reply that does not ask for
+    anything back must stop a voice satellite from listening on. The
+    flag's other way has to ride through too."""
+
+    def answered(base_url, api_key, session, body):
+        yield ("text", "The kitchen light is on.")
+
+    result = _drive_turn({conv_const.CONF_HA_LLM_API: ""}, answered,
+                         continue_conversation=False)
+    assert result.response.speech == "The kitchen light is on."
+    assert result.continue_conversation is False, (
+        "the result ignored the chat log's flag — the constant True "
+        "keeps every satellite listening after every reply")
+    result = _drive_turn({conv_const.CONF_HA_LLM_API: ""}, answered,
+                         continue_conversation=True)
+    assert result.continue_conversation is True
+
+
+@_CONV_STAND_IN
+def test_the_llm_api_prompt_is_in_the_system_prompt():
+    """The review: with an HA LLM API selected, that API's api_prompt
+    joins the system prompt, AFTER the configured one — the model has
+    to be told what the API gives it, which the user's prompt cannot
+    know."""
+    bodies = []
+
+    def recorder(base_url, api_key, session, body):
+        bodies.append(body)
+        return iter(())
+
+    class FakeApi:
+        tools = []
+        api_prompt = "Use the exposed entities; answer briefly."
+
+        async def async_call_tool(self, tool_input):
+            raise AssertionError("no tool calls in this turn")
+
+    async def get_api(hass, api_id, llm_context):
+        assert api_id == "assist"
+        return FakeApi()
+
+    _drive_turn({conv_const.CONF_HA_LLM_API: "assist",
+                 conv_const.CONF_PROMPT: "You are the home bot."},
+                recorder, llm_api=get_api)
+    assert len(bodies) == 1, "the turn made %d chat requests" % len(bodies)
+    system = bodies[0]["messages"][0]
+    assert system["role"] == "system"
+    assert FakeApi.api_prompt in system["content"], (
+        "the LLM API's own prompt never reached the model")
+    assert (system["content"].index("You are the home bot.")
+            < system["content"].index(FakeApi.api_prompt)), (
+        "the API prompt must come after the configured prompt")
