@@ -3,8 +3,9 @@
 The reconfigure step's promise — an existing entry keeps its id,
 unique id and entity ids while its mode, metrics fields and admin
 URL change — is behaviour, not structure, and AST cannot check it.
-What makes the flow untestable is really only its two HA imports
-and voluptuous; everything else it calls (list_models,
+What makes the flow untestable is really only its three HA imports
+(config_entries, core and the helpers.selector the masked API key
+field needs) and voluptuous; everything else it calls (list_models,
 _probe_endpoints, prometheus_query, config_dump) is the HA-free
 core the rest of the suite already exercises through fake sessions.
 
@@ -293,9 +294,11 @@ _HA_BEFORE = {name: sys.modules.get(name) for name in _HA_NAMES}
 # importable the flow is loaded against the real thing and no
 # homeassistant name is touched at all.
 _HA = importlib.util.find_spec("homeassistant") is not None
-# the harness PLUGIN, whose autouse fixtures (0.13.109/0.13.11x line)
-# request an event_loop fixture the installed pytest-asyncio may not
-# provide — tests/conftest.py shims that; the test below pins it
+# the harness PLUGIN, whose autouse fixtures request loop fixtures the
+# installed pytest-asyncio may not provide or may not drive (event_loop
+# on the 0.13.109/0.13.11x line; configure_event_loop and friends on
+# the newer ones) — tests/conftest.py shims and overrides those; the
+# tests below pin both
 _HARNESS = (importlib.util.find_spec(
     "pytest_homeassistant_custom_component") is not None)
 
