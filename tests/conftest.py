@@ -94,12 +94,13 @@ if importlib.util.find_spec(
     # executor shutdown at teardown — and a fixture's finalizer runs
     # after the fixtures that depend on it, so verify_cleanup gets a
     # live loop and the close comes after it.
-    _pa_plugin = None
     try:
         import pytest_asyncio.plugin as _pa_plugin
     except ImportError:
-        pass  # no pytest-asyncio: the plugin itself cannot load, so
-              # there is nothing here to hand a loop to
+        # ImportError only, and the fallback is explicit: with no
+        # pytest-asyncio the harness plugin itself cannot load, so
+        # there is no autouse fixture here to hand a loop to
+        _pa_plugin = None
 
     if _pa_plugin is not None and not hasattr(_pa_plugin, "event_loop"):
 
