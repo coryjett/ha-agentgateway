@@ -1,7 +1,8 @@
 """Config flow for the Agentgateway integration.
 
 Step `user`: the base URL of an OpenAI-compatible LLM route agentgateway
-serves (ending /v1), the bearer key, and the DEPLOYMENT MODE —
+serves (ending /v1), the bearer key (a password field, masked in the
+UI), and the DEPLOYMENT MODE —
 `standalone` | `kubernetes`, standalone first and the default, stored
 in entry data. The route+key are validated by one
 list_models call, so a wrong URL or key is caught at setup, not at
@@ -28,9 +29,11 @@ async_update_reload_and_abort. The entry, its unique id and its
 entity ids survive; the route URL and key are not offered, they are
 the entry's identity.
 The options flow holds the conversation settings: model (from
-list_models), prompt, the HA LLM API, max tokens, temperature, the
-metrics poll interval (default 60 s), the per-caller breakdown (a
-breakdown_enabled checkbox, off by default, and the breakdown label
+list_models, plus an empty choice — no model keeps the conversation
+agent off), prompt, the HA LLM API, max tokens, temperature, the
+metrics poll interval (default 60 s, minimum 10 s), the per-caller
+breakdown (a breakdown_enabled checkbox, off by default, and the
+breakdown label
 it groups by, pre-filled with "agent" — validated as a Prometheus
 label name only when the box is on, and required then) and the
 Prometheus-only options: the query window (1h/6h/24h/7d, default
@@ -47,6 +50,11 @@ import voluptuous as vol
 
 from homeassistant import config_entries
 from homeassistant.core import callback
+from homeassistant.helpers.selector import (
+    TextSelector,
+    TextSelectorConfig,
+    TextSelectorType,
+)
 
 from .agw_client import (
     AuthError,
@@ -109,7 +117,12 @@ def _parse_url_list(raw):
 def _probe_endpoints(urls):
     """One poll of every endpoint URL; True only if all answered and at
     least one sample parsed. A metrics source that reads nothing must
-    fail at setup, not show zero sensors forever."""
+    fail at setup, not show zero sensors forever. An endpoint that
+    answers with something that is not exposition text — an HTML proxy
+    page, a captive portal — makes parse_prometheus_text raise
+    ResponseError: that is a wrong URL, not a crash, so it is caught
+    here and answered False, which is what shows both callers their
+    invalid_metrics error instead of an unknown one."""
     if not urls:
         return False
     session = requests.Session()
@@ -120,7 +133,11 @@ def _probe_endpoints(urls):
             return False
         if resp.status_code >= 400:
             return False
-        if not parse_prometheus_text(resp.text):
+        try:
+            samples = parse_prometheus_text(resp.text)
+        except ResponseError:
+            return False
+        if not samples:
             return False
     return True
 
@@ -198,7 +215,11 @@ class AgentgatewayConfigFlow(config_entries.ConfigFlow, domain=DOMAIN):
             step_id="user",
             data_schema=vol.Schema({
                 vol.Required(CONF_BASE_URL): str,
-                vol.Optional(CONF_API_KEY, default=""): str,
+                # masked in the UI (HACS review): the bearer key is a
+                # secret, it must not sit in the form in plain text
+                vol.Optional(CONF_API_KEY, default=""):
+                    TextSelector(TextSelectorConfig(
+                        type=TextSelectorType.PASSWORD)),
                 # standalone first, standalone the default
                 vol.Optional(CONF_DEPLOYMENT_MODE,
                              default=DEFAULT_DEPLOYMENT_MODE):
@@ -441,7 +462,12 @@ class AgentgatewayOptionsFlow(config_entries.OptionsFlow):
         options = self._config_entry.options
         # vol.In over an empty list rejects everything: if the route
         # cannot be probed now, fall back to a free-text model name.
-        model_field = vol.In(self._models) if self._models else str
+        # The empty choice is always on the list: no model keeps the
+        # conversation agent off, so the options can be saved to
+        # change only the poll interval or the breakdown (HACS
+        # review).
+        model_field = (vol.In(["", *self._models]) if self._models
+                       else str)
         return self.async_show_form(
             step_id="init",
             errors=errors,
@@ -461,9 +487,13 @@ class AgentgatewayOptionsFlow(config_entries.OptionsFlow):
                 vol.Optional(CONF_TEMPERATURE,
                              default=options.get(CONF_TEMPERATURE,
                                                  DEFAULT_TEMPERATURE)): float,
+                # a floor of 10 s (HACS review): a sub-10 s poll
+                # hammers the gateway's metrics endpoint for no
+                # visible gain
                 vol.Optional(CONF_POLL_INTERVAL,
                              default=options.get(CONF_POLL_INTERVAL,
-                                                 DEFAULT_POLL_INTERVAL)): int,
+                                                 DEFAULT_POLL_INTERVAL)):
+                    vol.All(vol.Coerce(int), vol.Range(min=10)),
                 # the per-caller breakdown is an explicit
                 # checkbox, off by default. Its default shows the
                 # EFFECTIVE state (effective_breakdown_label), so a

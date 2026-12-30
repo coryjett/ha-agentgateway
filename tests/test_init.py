@@ -21,9 +21,14 @@ patched factory below and answers from the routing table; an
 unrouted URL raises instead of reaching the wire.
 
 The four tests skip — collected, marked, reported with a reason —
-on an interpreter without the harness: the core it pins needs
-Python >= 3.14, and below that there is no homeassistant to test
-inside. They are skip-marked, not importorskipped: a module-level
+when the HA test stack is not fully installed here: the core the
+harness pins needs Python >= 3.14, and below that there is no
+homeassistant to test inside; and these tests are async def, so
+they need pytest-asyncio registered too — the harness plugin
+installs itself without it, and a pytest that has no plugin to run
+an async def reports it as a failure, which would read as a broken
+component rather than an incomplete environment. They are
+skip-marked, not importorskipped: a module-level
 importorskip leaves pytest with nothing collected (exit 5, which
 reads as a failure), while a skip mark keeps the plain suite green
 and collectable either way (tests/conftest.py explains both sides
@@ -36,6 +41,11 @@ import pytest
 
 try:
     import requests
+    # the tests below are async def: without pytest-asyncio registered
+    # they cannot run at all (the harness plugin installs itself
+    # without it, and pytest then reports an async test as a failure),
+    # so the import guard covers it alongside the harness itself
+    import pytest_asyncio  # noqa: F401
     from homeassistant.components.conversation.agent_manager import (
         async_get_agent,
     )
@@ -60,8 +70,9 @@ try:
     )
 except ImportError:
     pytestmark = pytest.mark.skip(
-        reason="the pinned HA test harness (requirements_test.txt) "
-               "is not installed here; its core needs Python >= 3.14")
+        reason="the HA test stack (homeassistant, pytest-homeassistant-"
+               "custom-component, pytest-asyncio) is not fully "
+               "installed here")
 
 # --- the canned HTTP answers ---------------------------------------------------
 

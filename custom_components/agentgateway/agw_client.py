@@ -72,10 +72,19 @@ import time
 
 import requests
 
-# Seconds for every HTTP read here. A route or a metrics endpoint that
-# does not answer in this long is down for our purposes; ConnectError
-# then turns the sensors unavailable rather than hanging the poll.
+# Seconds for the metrics and model-list reads. A route or a metrics
+# endpoint that does not answer in this long is down for our purposes;
+# ConnectError then turns the sensors unavailable rather than hanging
+# the poll. Chat reads are different: a model can think far longer than
+# this before its first streamed token, so they get their own, longer
+# read timeout (CHAT_READ_TIMEOUT below).
 DEFAULT_TIMEOUT = 10.0
+
+# Read timeout for the chat POSTs (chat, chat_stream,
+# chat_stream_events): a streamed answer stays open while the model
+# works, and 10 s would cut off a turn that is merely thinking
+# (review).
+CHAT_READ_TIMEOUT = 120.0
 
 # The metric families agentgateway emits (measured 2026-11-30 on the
 # lab gateway; the names are agentgateway's, not this lab's).
@@ -394,9 +403,11 @@ def _request(method, url, session, api_key=None, body=None, params=None,
             resp = session.get(url, headers=_headers(api_key),
                                params=params, timeout=DEFAULT_TIMEOUT)
         else:
+            # every POST here is a /chat/completions call: its read
+            # gets CHAT_READ_TIMEOUT, not the metrics timeout
             resp = session.post(url, json=body, headers=_headers(api_key),
                                 params=params, stream=stream,
-                                timeout=DEFAULT_TIMEOUT)
+                                timeout=CHAT_READ_TIMEOUT)
     except requests.RequestException as exc:
         raise ConnectError("cannot reach %s (%s)"
                            % (url, type(exc).__name__)) from None

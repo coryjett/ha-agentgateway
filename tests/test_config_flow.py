@@ -1,10 +1,11 @@
-"""The config flow's reconfigure step, driven for real — two ways.
+"""The config flow's steps — reconfigure, setup and options — driven for real, two ways.
 
 The reconfigure step's promise — an existing entry keeps its id,
 unique id and entity ids while its mode, metrics fields and admin
 URL change — is behaviour, not structure, and AST cannot check it.
-What makes the flow untestable is really only its two HA imports
-and voluptuous; everything else it calls (list_models,
+What makes the flow untestable is really only its three HA imports
+(config_entries, core and the helpers.selector the masked API key
+field needs) and voluptuous; everything else it calls (list_models,
 _probe_endpoints, prometheus_query, config_dump) is the HA-free
 core the rest of the suite already exercises through fake sessions.
 
@@ -26,7 +27,8 @@ Which way the steps are driven depends on what is installed:
   (issue #12).
 
 * Home Assistant not importable (bare interpreter, no harness):
-  stand in for exactly those three HA names, load config_flow.py
+  stand in for exactly those HA names (config_entries, core and the
+  helpers.selector the masked API key field needs), load config_flow.py
   from the component as a package member (its relative imports are
   real), and drive the steps with the user_input dicts HA hands
   them after validating the form. The stand-ins are minimal on
@@ -69,7 +71,7 @@ COMPONENT = ROOT / "custom_components" / "agentgateway"
 _NO_PAYLOAD = object()
 
 
-# --- the three stand-ins (only installed when HA is not importable) ----------
+# --- the HA stand-ins (only installed when HA is not importable) -------------
 
 def _install_homeassistant_stand_in():
     ha = types.ModuleType("homeassistant")
@@ -123,16 +125,66 @@ def _install_homeassistant_stand_in():
                     "reason": reason or "reconfigure_successful"}
 
     class OptionsFlow:
+        # the same result dicts the ConfigFlow stand-in returns: the
+        # options step is driven exactly like a config step
         def __init__(self, config_entry=None, **kwargs):
             self.config_entry = config_entry
+
+        def async_show_form(self, *, step_id, data_schema=None,
+                            errors=None, description_placeholders=None,
+                            **kwargs):
+            return {"type": "form", "step_id": step_id,
+                    "data_schema": data_schema,
+                    "errors": errors if errors is not None else {},
+                    "description_placeholders": description_placeholders}
+
+        def async_create_entry(self, *, title, data, **kwargs):
+            return {"type": "create_entry", "title": title, "data": data}
 
     ce.ConfigFlow = ConfigFlow
     ce.OptionsFlow = OptionsFlow
     ha.config_entries = ce
     ha.core = core
+
+    # homeassistant.helpers.selector: the flow masks the API key with
+    # a TextSelector(type=PASSWORD). The real TextSelectorConfig is a
+    # TypedDict — called, it is just the dict — and the real
+    # TextSelector stores its config on .config; TextSelectorType is a
+    # StrEnum, so its PASSWORD compares equal to "password", exactly
+    # what the stand-in's plain string does for the test below.
+    helpers = types.ModuleType("homeassistant.helpers")
+    selector = types.ModuleType("homeassistant.helpers.selector")
+
+    class TextSelectorType:
+        TEXT = "text"
+        PASSWORD = "password"
+
+    class TextSelector:
+        def __init__(self, config=None):
+            self.config = dict(config) if config else {}
+
+        def __call__(self, value):
+            # the real Selector is callable — it validates the value
+            # and returns it — and voluptuous accepts a schema value
+            # only if it is; with the real voluptuous installed (the
+            # harness brings it) a non-callable stand-in would make
+            # the flow's own vol.Schema fail to compile
+            return value
+
+    def TextSelectorConfig(**kwargs):
+        return kwargs
+
+    selector.TextSelector = TextSelector
+    selector.TextSelectorConfig = TextSelectorConfig
+    selector.TextSelectorType = TextSelectorType
+    helpers.selector = selector
+    ha.helpers = helpers
+
     names = {"homeassistant": ha,
              "homeassistant.config_entries": ce,
-             "homeassistant.core": core}
+             "homeassistant.core": core,
+             "homeassistant.helpers": helpers,
+             "homeassistant.helpers.selector": selector}
     sys.modules.update(names)
     return set(names)
 
@@ -234,13 +286,21 @@ def _voluptuous_stand_in():
 # disturb, captured before this file touches anything; the guard
 # test below compares the state after the loading against this.
 _HA_NAMES = ("homeassistant", "homeassistant.core",
-             "homeassistant.config_entries", "homeassistant.util")
+             "homeassistant.config_entries", "homeassistant.helpers",
+             "homeassistant.helpers.selector", "homeassistant.util")
 _HA_BEFORE = {name: sys.modules.get(name) for name in _HA_NAMES}
 # The Tests workflow installs the pinned harness, which brings
 # homeassistant itself (requirements_test.txt); when it is
 # importable the flow is loaded against the real thing and no
 # homeassistant name is touched at all.
 _HA = importlib.util.find_spec("homeassistant") is not None
+# the harness PLUGIN, whose autouse fixtures request loop fixtures the
+# installed pytest-asyncio may not provide or may not drive (event_loop
+# on the 0.13.109/0.13.11x line; configure_event_loop and friends on
+# the newer ones) — tests/conftest.py shims and overrides those; the
+# tests below pin both
+_HARNESS = (importlib.util.find_spec(
+    "pytest_homeassistant_custom_component") is not None)
 
 _ha_installed = set()
 if not _HA:
@@ -291,9 +351,25 @@ except ImportError:
 _STAND_IN = pytest.mark.skipif(
     _HA, reason="with homeassistant installed the flow is driven "
                 "against the real ConfigFlow instead")
+# The harness pin decides which core runs here (requirements_test.txt
+# — 2026.10.4 today), but a venv that resolved an older core must
+# skip, not fail: the reconfigure flow these tests drive is built
+# through the flow context's SOURCE_RECONFIGURE and the real
+# _get_reconfigure_entry, an API older cores simply do not have.
+# And the steps are async def, so they need a pytest-asyncio to
+# drive them at all: a venv with the harness but without that
+# plugin (the harness line up to 0.13.11x never installs it) cannot
+# run them, and pytest without it reports an async test as a
+# failure. Same rule as test_init.py's skip marks — an environment
+# that cannot run the HA-backed tests reports a reason, never a
+# failure.
 _REAL_HA = pytest.mark.skipif(
-    MockConfigEntry is None,
-    reason="needs homeassistant and pytest-homeassistant-custom-component")
+    MockConfigEntry is None
+    or not hasattr(_ha_config_entries, "SOURCE_RECONFIGURE")
+    or importlib.util.find_spec("pytest_asyncio") is None,
+    reason="needs homeassistant and pytest-homeassistant-custom-component, "
+           "with a core new enough to carry the reconfigure API, and "
+           "pytest-asyncio to drive the async steps")
 
 
 # --- the fakes a driven step needs --------------------------------------------
@@ -437,6 +513,154 @@ def _ok(text=None, payload=None):
     return handler
 
 
+def _schema_fields(data_schema):
+    """{field: validator} for one shown form's schema — the marker
+    unwrap of _field_defaults, keeping the validator instead of the
+    default."""
+    return {getattr(key, "schema", key): validator
+            for key, validator in data_schema.schema.items()}
+
+
+# --- the HACS review fixes (masked key, metrics probe, options) ---------------
+#
+# These run against the stand-in ConfigFlow AND the real one: the
+# steps they drive need only an async_add_executor_job on hass and
+# the plain dicts async_show_form / async_create_entry return — the
+# real FlowManager builds those without a flow context. The real
+# reconfigure step is the exception: its _get_reconfigure_entry
+# resolves through the flow context and the entry manager, so the
+# reconfigure scans below are stand-in-only (the _REAL_HA tests
+# further down drive reconfigure against a real hass).
+
+def test_api_key_fields_are_password_selectors():
+    """The review: the bearer key is a secret, so every flow schema
+    field that asks for CONF_API_KEY is a TextSelector of type
+    PASSWORD — masked in the UI — not a bare str. The user step is
+    the step that asks for it (the reconfigure step does not: the
+    key is the entry's identity there); with HA stood in the
+    reconfigure form is scanned too, so a step that starts offering
+    the key cannot offer it unmasked."""
+    flow = cf.AgentgatewayConfigFlow()
+    flow.hass = FakeHass()
+    fields = _schema_fields(
+        asyncio.run(flow.async_step_user())["data_schema"])
+    assert const.CONF_API_KEY in fields, "the user step lost the key"
+    selector = fields[const.CONF_API_KEY]
+    assert isinstance(selector, cf.TextSelector), (
+        "the user step's API key field is %s, not a TextSelector"
+        % type(selector).__name__)
+    assert selector.config.get("type") == "password", (
+        "the API key field is not masked: config %r" % selector.config)
+
+    if not _HA:
+        # stand-in only: the real step's _get_reconfigure_entry
+        # needs the flow context and the entry manager (the
+        # _REAL_HA tests drive that path against a real hass)
+        fields = _schema_fields(asyncio.run(
+            _reconfigure_flow(_entry(), {}).async_step_reconfigure())
+            ["data_schema"])
+    else:
+        fields = {}
+    if const.CONF_API_KEY in fields:
+        selector = fields[const.CONF_API_KEY]
+        assert isinstance(selector, cf.TextSelector), (
+            "the reconfigure step's API key field is not a TextSelector")
+        assert selector.config.get("type") == "password", (
+            "the reconfigure step's API key field is not masked")
+
+
+def test_probe_returns_false_on_a_non_metrics_page():
+    """The review: an endpoint that answers 200 with something that is
+    not exposition text — an HTML proxy page — makes
+    parse_prometheus_text raise ResponseError. _probe_endpoints must
+    catch that and return False, so both callers — the endpoints step
+    of setup and the reconfigure step — show their invalid_metrics
+    error instead of an unknown one."""
+    html = "<html><body>502 from the proxy in front of the gateway" \
+           "</body></html>"
+    routes = {METRICS_URL: _ok(text=html)}
+
+    _swap_requests(routes)
+    assert cf._probe_endpoints([METRICS_URL]) is False, (
+        "an HTML page read as metrics text")
+
+    flow = cf.AgentgatewayConfigFlow()
+    flow.hass = FakeHass()
+    result = asyncio.run(flow.async_step_endpoints({
+        const.CONF_METRICS_ENDPOINTS: METRICS_URL,
+        const.CONF_ADMIN_URL: "",
+    }))
+    assert result["type"] == "form"
+    assert result["errors"] == {"base": "invalid_metrics"}
+
+    if not _HA:
+        # stand-in only: the real step's _get_reconfigure_entry
+        # needs the flow context and the entry manager (the
+        # _REAL_HA tests drive that path against a real hass)
+        entry = _entry()
+        result = asyncio.run(_reconfigure_flow(entry, routes)
+                              .async_step_reconfigure({
+                                  const.CONF_DEPLOYMENT_MODE:
+                                      const.MODE_STANDALONE,
+                                  const.CONF_METRICS_ENDPOINTS:
+                                      METRICS_URL,
+                                  const.CONF_ADMIN_URL: "",
+                              }))
+        assert result["type"] == "form"
+        assert result["errors"] == {"base": "invalid_metrics"}
+        # refused: the entry keeps the source it had
+        assert entry.data[const.CONF_METRICS_ENDPOINTS] == [METRICS_URL]
+
+
+def test_options_save_without_a_model_and_poll_interval_has_a_minimum():
+    """The review: the options step's model field carries the empty
+    choice, so the options can be saved to change only the poll
+    interval or the breakdown — no model, conversation agent off —
+    and the poll interval has a 10 s floor: a 0 would hammer the
+    gateway's metrics endpoint every second."""
+    entry = _entry()
+    entry.options = {const.CONF_MODEL: "gpt-test",
+                     const.CONF_POLL_INTERVAL: 60}
+    _swap_requests({BASE_URL + "/models": _ok(payload={
+        "data": [{"id": "gpt-test"}, {"id": "oai-mini"}]})})
+    flow = cf.AgentgatewayOptionsFlow(entry)
+    flow.hass = FakeHass()
+    form = asyncio.run(flow.async_step_init())
+    assert form["type"] == "form" and form["step_id"] == "init"
+
+    fields = _schema_fields(form["data_schema"])
+    # the route answered models: the field is a choice list, and the
+    # empty choice — no model — is on it (a bare vol.In(models) would
+    # reject it)
+    assert fields[const.CONF_MODEL]("") == ""
+    assert fields[const.CONF_MODEL]("gpt-test") == "gpt-test"
+    # the poll interval floor: 30 s passes, 0 is refused. The error
+    # type is whichever voluptuous is in play: the real one raises
+    # vol.Invalid, the stand-in raises ValueError.
+    assert fields[const.CONF_POLL_INTERVAL](30) == 30
+    with pytest.raises(getattr(vol, "Invalid", ValueError)):
+        fields[const.CONF_POLL_INTERVAL](0)
+
+    # and the step saves the form as HA hands it back after
+    # validating: empty model, new poll interval, nothing else moved
+    result = asyncio.run(flow.async_step_init({
+        const.CONF_MODEL: "",
+        const.CONF_PROMPT: "",
+        const.CONF_HA_LLM_API: "assist",
+        const.CONF_MAX_TOKENS: 4096,
+        const.CONF_TEMPERATURE: 0.7,
+        const.CONF_POLL_INTERVAL: 30,
+        const.CONF_BREAKDOWN_ENABLED: False,
+        const.CONF_BREAKDOWN_LABEL: "agent",
+        const.CONF_WINDOW: "24h",
+        const.CONF_TOP_N: 8,
+        const.CONF_LLM_ONLY_BREAKDOWN: True,
+    }))
+    assert result["type"] == "create_entry"
+    assert result["data"][const.CONF_MODEL] == ""
+    assert result["data"][const.CONF_POLL_INTERVAL] == 30
+
+
 # --- the rule that broke CI (issue #12) ---------------------------------------
 
 def test_config_flow_leaves_real_homeassistant_modules_alone():
@@ -455,6 +679,59 @@ def test_config_flow_leaves_real_homeassistant_modules_alone():
             assert sys.modules.get(name) is before, (
                 "this file removed or replaced the real %r module "
                 "that was already in sys.modules" % name)
+
+
+# --- the rule that errored every test in the rework rounds ---------------------
+
+@pytest.mark.skipif(
+    not _HARNESS,
+    reason="without the harness plugin nothing asks for event_loop, and "
+           "tests/conftest.py registers its shim only with the plugin")
+def test_event_loop_fixture_resolves_when_the_harness_is_installed(
+        event_loop):  # verifier: guard-test
+    """The harness plugin (0.13.109/0.13.11x line) installs autouse
+    fixtures over every test that take an event_loop argument —
+    enable_event_loop_debug and verify_cleanup — but does not provide
+    that fixture itself, and pytest-asyncio 1.x removed it (a venv
+    without any pytest-asyncio never had it). With nothing to answer
+    the request, EVERY test in the suite errored at setup with
+    "fixture 'event_loop' not found" — both rework rounds of this
+    issue. tests/conftest.py registers a plain-loop shim exactly when
+    no registered plugin owns the fixture; this pins that whenever the
+    harness plugin is installed the name resolves to a usable event
+    loop, whichever pytest-asyncio (or none) the venv resolved."""
+    assert isinstance(event_loop, asyncio.AbstractEventLoop)
+
+
+@pytest.mark.skipif(
+    not _HARNESS,
+    reason="nothing to drive or override when the harness package is "
+           "absent")
+def test_harness_loop_fixtures_are_driven_or_overridden(request):
+    """The newer harness lines autouse loop fixtures an undriven run
+    turns into a setup error for EVERY test: configure_event_loop and
+    enable_event_loop_debug are async def on plain @pytest.fixture
+    (only pytest-asyncio in auto mode runs those), and verify_cleanup
+    calls asyncio.get_event_loop(), which from Python 3.14 on raises
+    when no loop is current. This sync test only gets to run at all if
+    tests/conftest.py overrode them (or a driver owns them); pin which
+    of the two this run is, so a future conftest cannot quietly drop
+    the override and re-error the whole suite."""
+    if getattr(request.config, "_agw_async_driven", True):
+        pytest.skip("a registered pytest-asyncio in auto mode drives "
+                    "the harness's real fixtures; no override by design")
+    harness = sys.modules.get(
+        "pytest_homeassistant_custom_component.plugins")
+    if harness is None:
+        pytest.skip("the harness package is installed but its plugin "
+                    "did not load, so it autouses nothing")
+    for name in ("configure_event_loop", "configure_session_event_loop",
+                 "enable_event_loop_debug", "verify_cleanup"):
+        if hasattr(harness, name):
+            assert request.config.pluginmanager.hasplugin(
+                "agw_harness_loop_overrides"), (
+                "the harness autouse fixture %r was left undriven and "
+                "un-overridden: every test would error at setup" % name)
 
 
 # --- the reconfigure flow, without Home Assistant -----------------------------

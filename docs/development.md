@@ -21,13 +21,13 @@ pytest
 ```
 
 The suite needs no Home Assistant install and no network. The Home Assistant glue is compile-
-and structure-checked; everything that can run without Home Assistant is tested against
-`agw_client`.
+and structure-checked, and the config flow and whole conversation turns are driven against HA
+stand-ins; everything else that can run without Home Assistant is tested against `agw_client`.
 
 ## Releases
 
 The `version` in `custom_components/agentgateway/manifest.json` is the
 release version, and the release tag is `v` followed by it: version
-`0.2.2` is tagged `v0.2.2`. HACS and the Home Assistant Marketplace
+`0.2.3` is tagged `v0.2.3`. HACS and the Home Assistant Marketplace
 read both, so they must agree; bump the manifest and tag the same
 commit.
