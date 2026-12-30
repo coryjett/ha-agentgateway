@@ -23,7 +23,12 @@ _spec.loader.exec_module(_core)
 
 # The public surface, re-exported by name so `agw_client.X` resolves.
 DEFAULT_TIMEOUT = _core.DEFAULT_TIMEOUT
-CHAT_READ_TIMEOUT = _core.CHAT_READ_TIMEOUT
+# getattr, not an attribute read: on a source tree from before the
+# chat read timeout existed this loader must still import, so the
+# test that exercises the constant fails on the missing value itself
+# instead of an AttributeError here taking every module that imports
+# this loader down with a collection error.
+CHAT_READ_TIMEOUT = getattr(_core, "CHAT_READ_TIMEOUT", None)
 TOKEN_USAGE = _core.TOKEN_USAGE
 REQUEST_DURATION = _core.REQUEST_DURATION
 TIME_TO_FIRST_TOKEN = _core.TIME_TO_FIRST_TOKEN

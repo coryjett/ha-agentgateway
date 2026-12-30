@@ -162,6 +162,14 @@ def _install_homeassistant_stand_in():
         def __init__(self, config=None):
             self.config = dict(config) if config else {}
 
+        def __call__(self, value):
+            # the real Selector is callable — it validates the value
+            # and returns it — and voluptuous accepts a schema value
+            # only if it is; with the real voluptuous installed (the
+            # harness brings it) a non-callable stand-in would make
+            # the flow's own vol.Schema fail to compile
+            return value
+
     def TextSelectorConfig(**kwargs):
         return kwargs
 
@@ -490,15 +498,24 @@ def _schema_fields(data_schema):
 
 
 # --- the HACS review fixes (masked key, metrics probe, options) ---------------
+#
+# These run against the stand-in ConfigFlow AND the real one: the
+# steps they drive need only an async_add_executor_job on hass and
+# the plain dicts async_show_form / async_create_entry return — the
+# real FlowManager builds those without a flow context. The real
+# reconfigure step is the exception: its _get_reconfigure_entry
+# resolves through the flow context and the entry manager, so the
+# reconfigure scans below are stand-in-only (the _REAL_HA tests
+# further down drive reconfigure against a real hass).
 
-@_STAND_IN
 def test_api_key_fields_are_password_selectors():
     """The review: the bearer key is a secret, so every flow schema
     field that asks for CONF_API_KEY is a TextSelector of type
     PASSWORD — masked in the UI — not a bare str. The user step is
     the step that asks for it (the reconfigure step does not: the
-    key is the entry's identity there); both forms are scanned, so a
-    step that starts offering the key cannot offer it unmasked."""
+    key is the entry's identity there); with HA stood in the
+    reconfigure form is scanned too, so a step that starts offering
+    the key cannot offer it unmasked."""
     flow = cf.AgentgatewayConfigFlow()
     flow.hass = FakeHass()
     fields = _schema_fields(
@@ -511,9 +528,15 @@ def test_api_key_fields_are_password_selectors():
     assert selector.config.get("type") == "password", (
         "the API key field is not masked: config %r" % selector.config)
 
-    fields = _schema_fields(asyncio.run(
-        _reconfigure_flow(_entry(), {}).async_step_reconfigure())
-        ["data_schema"])
+    if not _HA:
+        # stand-in only: the real step's _get_reconfigure_entry
+        # needs the flow context and the entry manager (the
+        # _REAL_HA tests drive that path against a real hass)
+        fields = _schema_fields(asyncio.run(
+            _reconfigure_flow(_entry(), {}).async_step_reconfigure())
+            ["data_schema"])
+    else:
+        fields = {}
     if const.CONF_API_KEY in fields:
         selector = fields[const.CONF_API_KEY]
         assert isinstance(selector, cf.TextSelector), (
@@ -522,7 +545,6 @@ def test_api_key_fields_are_password_selectors():
             "the reconfigure step's API key field is not masked")
 
 
-@_STAND_IN
 def test_probe_returns_false_on_a_non_metrics_page():
     """The review: an endpoint that answers 200 with something that is
     not exposition text — an HTML proxy page — makes
@@ -547,21 +569,25 @@ def test_probe_returns_false_on_a_non_metrics_page():
     assert result["type"] == "form"
     assert result["errors"] == {"base": "invalid_metrics"}
 
-    entry = _entry()
-    result = asyncio.run(_reconfigure_flow(entry, routes)
-                          .async_step_reconfigure({
-                              const.CONF_DEPLOYMENT_MODE:
-                                  const.MODE_STANDALONE,
-                              const.CONF_METRICS_ENDPOINTS: METRICS_URL,
-                              const.CONF_ADMIN_URL: "",
-                          }))
-    assert result["type"] == "form"
-    assert result["errors"] == {"base": "invalid_metrics"}
-    # refused: the entry keeps the source it had
-    assert entry.data[const.CONF_METRICS_ENDPOINTS] == [METRICS_URL]
+    if not _HA:
+        # stand-in only: the real step's _get_reconfigure_entry
+        # needs the flow context and the entry manager (the
+        # _REAL_HA tests drive that path against a real hass)
+        entry = _entry()
+        result = asyncio.run(_reconfigure_flow(entry, routes)
+                              .async_step_reconfigure({
+                                  const.CONF_DEPLOYMENT_MODE:
+                                      const.MODE_STANDALONE,
+                                  const.CONF_METRICS_ENDPOINTS:
+                                      METRICS_URL,
+                                  const.CONF_ADMIN_URL: "",
+                              }))
+        assert result["type"] == "form"
+        assert result["errors"] == {"base": "invalid_metrics"}
+        # refused: the entry keeps the source it had
+        assert entry.data[const.CONF_METRICS_ENDPOINTS] == [METRICS_URL]
 
 
-@_STAND_IN
 def test_options_save_without_a_model_and_poll_interval_has_a_minimum():
     """The review: the options step's model field carries the empty
     choice, so the options can be saved to change only the poll
@@ -584,9 +610,11 @@ def test_options_save_without_a_model_and_poll_interval_has_a_minimum():
     # reject it)
     assert fields[const.CONF_MODEL]("") == ""
     assert fields[const.CONF_MODEL]("gpt-test") == "gpt-test"
-    # the poll interval floor: 30 s passes, 0 is refused
+    # the poll interval floor: 30 s passes, 0 is refused. The error
+    # type is whichever voluptuous is in play: the real one raises
+    # vol.Invalid, the stand-in raises ValueError.
     assert fields[const.CONF_POLL_INTERVAL](30) == 30
-    with pytest.raises(ValueError):
+    with pytest.raises(getattr(vol, "Invalid", ValueError)):
         fields[const.CONF_POLL_INTERVAL](0)
 
     # and the step saves the form as HA hands it back after
