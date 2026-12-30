@@ -293,6 +293,11 @@ _HA_BEFORE = {name: sys.modules.get(name) for name in _HA_NAMES}
 # importable the flow is loaded against the real thing and no
 # homeassistant name is touched at all.
 _HA = importlib.util.find_spec("homeassistant") is not None
+# the harness PLUGIN, whose autouse fixtures (0.13.109/0.13.11x line)
+# request an event_loop fixture the installed pytest-asyncio may not
+# provide — tests/conftest.py shims that; the test below pins it
+_HARNESS = (importlib.util.find_spec(
+    "pytest_homeassistant_custom_component") is not None)
 
 _ha_installed = set()
 if not _HA:
@@ -348,13 +353,20 @@ _STAND_IN = pytest.mark.skipif(
 # skip, not fail: the reconfigure flow these tests drive is built
 # through the flow context's SOURCE_RECONFIGURE and the real
 # _get_reconfigure_entry, an API older cores simply do not have.
-# Same rule as test_init.py's skip marks — a core too old for the
-# HA-backed tests is reported with a reason, never as a failure.
+# And the steps are async def, so they need a pytest-asyncio to
+# drive them at all: a venv with the harness but without that
+# plugin (the harness line up to 0.13.11x never installs it) cannot
+# run them, and pytest without it reports an async test as a
+# failure. Same rule as test_init.py's skip marks — an environment
+# that cannot run the HA-backed tests reports a reason, never a
+# failure.
 _REAL_HA = pytest.mark.skipif(
     MockConfigEntry is None
-    or not hasattr(_ha_config_entries, "SOURCE_RECONFIGURE"),
+    or not hasattr(_ha_config_entries, "SOURCE_RECONFIGURE")
+    or importlib.util.find_spec("pytest_asyncio") is None,
     reason="needs homeassistant and pytest-homeassistant-custom-component, "
-           "with a core new enough to carry the reconfigure API")
+           "with a core new enough to carry the reconfigure API, and "
+           "pytest-asyncio to drive the async steps")
 
 
 # --- the fakes a driven step needs --------------------------------------------
@@ -664,6 +676,28 @@ def test_config_flow_leaves_real_homeassistant_modules_alone():
             assert sys.modules.get(name) is before, (
                 "this file removed or replaced the real %r module "
                 "that was already in sys.modules" % name)
+
+
+# --- the rule that errored every test in the rework rounds ---------------------
+
+@pytest.mark.skipif(
+    not _HARNESS,
+    reason="without the harness plugin nothing asks for event_loop, and "
+           "tests/conftest.py registers its shim only with the plugin")
+def test_event_loop_fixture_resolves_when_the_harness_is_installed(
+        event_loop):  # verifier: guard-test
+    """The harness plugin (0.13.109/0.13.11x line) installs autouse
+    fixtures over every test that take an event_loop argument —
+    enable_event_loop_debug and verify_cleanup — but does not provide
+    that fixture itself, and pytest-asyncio 1.x removed it (a venv
+    without any pytest-asyncio never had it). With nothing to answer
+    the request, EVERY test in the suite errored at setup with
+    "fixture 'event_loop' not found" — both rework rounds of this
+    issue. tests/conftest.py registers a plain-loop shim exactly when
+    no registered plugin owns the fixture; this pins that whenever the
+    harness plugin is installed the name resolves to a usable event
+    loop, whichever pytest-asyncio (or none) the venv resolved."""
+    assert isinstance(event_loop, asyncio.AbstractEventLoop)
 
 
 # --- the reconfigure flow, without Home Assistant -----------------------------
