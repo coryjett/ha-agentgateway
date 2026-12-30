@@ -1,4 +1,4 @@
-"""The config flow's reconfigure step, driven for real — two ways.
+"""The config flow's steps — reconfigure, setup and options — driven for real, two ways.
 
 The reconfigure step's promise — an existing entry keeps its id,
 unique id and entity ids while its mode, metrics fields and admin

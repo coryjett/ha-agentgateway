@@ -21,7 +21,7 @@ pytest
 ```
 
 The suite needs no Home Assistant install and no network. The Home Assistant glue is compile-
-and structure-checked, and the config flow and one conversation turn are driven against HA
+and structure-checked, and the config flow and whole conversation turns are driven against HA
 stand-ins; everything else that can run without Home Assistant is tested against `agw_client`.
 
 ## Releases

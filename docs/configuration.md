@@ -47,7 +47,7 @@ Open the integration's **⋮ → Configure** menu. Saving reloads the entry, so 
 |---|---|---|
 | Model | (none) | The model Assist uses, listed from the route. Picking one turns the conversation agent on; leaving it empty keeps it off. |
 | System prompt | | Instructions sent with every conversation. |
-| Home Assistant LLM API | `assist` | `assist` gives the model Home Assistant's tools; `none` is plain chat. |
+| Home Assistant LLM API | `assist` | `assist` gives the model Home Assistant's tools and adds the API's own instructions to the system prompt; leaving it empty is plain chat. |
 | Max tokens | 4096 | Reply length limit. |
 | Temperature | 0.7 | Sampling temperature. |
 | Poll interval | 60 s | How often metrics are read; at least 10 s. |
