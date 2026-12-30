@@ -343,9 +343,18 @@ except ImportError:
 _STAND_IN = pytest.mark.skipif(
     _HA, reason="with homeassistant installed the flow is driven "
                 "against the real ConfigFlow instead")
+# The harness pin decides which core runs here (requirements_test.txt
+# — 2026.10.4 today), but a venv that resolved an older core must
+# skip, not fail: the reconfigure flow these tests drive is built
+# through the flow context's SOURCE_RECONFIGURE and the real
+# _get_reconfigure_entry, an API older cores simply do not have.
+# Same rule as test_init.py's skip marks — a core too old for the
+# HA-backed tests is reported with a reason, never as a failure.
 _REAL_HA = pytest.mark.skipif(
-    MockConfigEntry is None,
-    reason="needs homeassistant and pytest-homeassistant-custom-component")
+    MockConfigEntry is None
+    or not hasattr(_ha_config_entries, "SOURCE_RECONFIGURE"),
+    reason="needs homeassistant and pytest-homeassistant-custom-component, "
+           "with a core new enough to carry the reconfigure API")
 
 
 # --- the fakes a driven step needs --------------------------------------------

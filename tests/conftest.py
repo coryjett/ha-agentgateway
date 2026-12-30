@@ -18,10 +18,13 @@ requests.exceptions module. Nothing else is faked: the session is
 always the tests' own fake, and where the real package is installed
 the stand-in changes nothing.
 
-The one HA-side piece this file carries is the enabling of custom-
+The two HA-side pieces this file carries are the enabling of custom-
 integration loading for the HA-backed tests in test_init.py, through
-the harness's own enable_custom_integrations fixture (below).
+the harness's own enable_custom_integrations fixture, and an
+event_loop fixture for the harness plugin's autouse fixtures when
+the installed pytest-asyncio no longer provides one (both below).
 """
+import asyncio
 import importlib.util
 import sys
 import types
@@ -67,6 +70,47 @@ if importlib.util.find_spec(
         """Enable custom integrations for HA-backed tests only."""
         if "hass" in request.fixturenames:
             request.getfixturevalue("enable_custom_integrations")
+
+    # --- the event_loop fixture the harness's autouse fixtures ask for -----
+    #
+    # The harness plugin installs autouse fixtures over EVERY test, and
+    # two of them — enable_event_loop_debug and verify_cleanup — take
+    # an `event_loop` argument. pytest-asyncio < 1.0 ships that
+    # fixture; 1.0 removed it (loops became per-scope runners), so a
+    # venv with the plugin and a modern pytest-asyncio errors every
+    # test in the suite at setup with "fixture 'event_loop' not
+    # found" — all ~180 HA-free tests included, for a loop object no
+    # HA-free test ever touches. (The pinned CI stack pairs the two
+    # releases that agree; a venv that resolved them differently must
+    # still be able to run the suite.)
+    #
+    # So hand the plugin a plain loop — but only when pytest-asyncio
+    # does not provide one itself. The probe is the plugin's own
+    # fixture, not a version string: with the pinned stack this file
+    # must NOT shadow pytest-asyncio's event_loop, whose loop the
+    # harness's hass machinery rides on. A fresh loop per test is all
+    # those two fixtures do anything with: set_debug(True),
+    # all_tasks(loop), and run_until_complete of the loop's own
+    # executor shutdown at teardown — and a fixture's finalizer runs
+    # after the fixtures that depend on it, so verify_cleanup gets a
+    # live loop and the close comes after it.
+    _pa_plugin = None
+    try:
+        import pytest_asyncio.plugin as _pa_plugin
+    except ImportError:
+        pass  # no pytest-asyncio: the plugin itself cannot load, so
+              # there is nothing here to hand a loop to
+
+    if _pa_plugin is not None and not hasattr(_pa_plugin, "event_loop"):
+
+        @pytest.fixture
+        def event_loop():
+            """Stand in for the fixture pytest-asyncio 1.x removed."""
+            loop = asyncio.new_event_loop()
+            try:
+                yield loop
+            finally:
+                loop.close()
 
 
 def _install_requests_stand_in():
