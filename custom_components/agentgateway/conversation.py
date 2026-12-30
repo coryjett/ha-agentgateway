@@ -20,12 +20,13 @@ joins the system prompt after the configured one; the loop runs at
 most TOOL_CALL_ROUNDS (10) rounds; with no LLM API the model just
 answers.
 
-This module is HA glue: test_glue.py pins it to the entity.py /
-llm.py / chat_log.py shapes above, test_init.py runs it inside real
-HA, and test_chat.py drives a whole turn — the streamed read, the
-chat log's continue_conversation, the LLM API prompt — against HA
-stand-ins the way test_config_flow.py drives the config flow. The
-route's answer is read from the streamed
+This module is HA glue: test_glue.py pins it to the shapes of the
+HA core modules cited above — conversation's entity and chat log,
+helpers' llm — test_init.py runs it inside real HA, and test_chat.py
+drives a whole turn — the streamed read, the chat log's
+continue_conversation, the LLM API prompt — against HA stand-ins the
+way test_config_flow.py drives the config flow. The route's answer
+is read from the streamed
 SSE body (chat_stream_events): the blocking read runs in an executor
 job that hands stream_events events to the event loop through a queue,
 and the text deltas and tool calls go into HA's chat log through
